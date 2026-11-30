@@ -501,10 +501,9 @@ Nel modellismo è una curiosità tecnica; in uno stabilimento produttivo è la d
 risolvere un fermo linea in dieci minuti o tenerlo bloccato mezza giornata aspettando l'unico
 tecnico senior che si ricorda di quel guasto.
 
-Da questa osservazione è nato il passo successivo, già interamente progettato nel progetto
-gemello `z21-OpenSearch` e pronto a partire: costruire sopra i dati vivi di Z21-Terminal una
-dimostrazione completa di **ricerca ibrida, agenti AI e controllo decisionale per flotte
-IoT**.
+Da questa osservazione nasce il livello successivo, che vive nel progetto gemello
+`z21-OpenSearch`: sopra i dati vivi di Z21-Terminal, un blocco di **ricerca ibrida, agenti AI e
+controllo decisionale per flotte IoT**.
 
 L'architettura rispetta una separazione ferrea delle responsabilità:
 

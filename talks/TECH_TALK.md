@@ -236,9 +236,8 @@ condensatore, e che quel decoder non supporta la lettura delle CV in corsa.
 
 Nel modellismo è una curiosità; in una fabbrica è la differenza fra risolvere un fermo linea in
 dieci minuti o restare fermi mezza giornata aspettando l'unico tecnico che si ricorda di quel
-problema. Per questo il passo successivo del progetto (`z21-OpenSearch`) aggiunge sopra al database
-condiviso un modulo di ricerca e diagnosi che **legge i dati senza mai interferire con
-Z21-Terminal**:
+problema. Per questo il progetto gemello `z21-OpenSearch` aggiunge sopra al database condiviso un
+modulo di ricerca e diagnosi che **legge i dati senza mai interferire con Z21-Terminal**:
 
 1. **Raccogliere numeri e documenti in un unico motore di ricerca (OpenSearch)**: un servizio legge
    in automatico i nuovi eventi dal database sul Raspberry Pi (senza mai modificarlo) e li copia
@@ -249,7 +248,7 @@ Z21-Terminal**:
    OpenSearch unisce due ricerche in una: quella esatta per parola chiave (indispensabile per
    trovare una sigla precisa come `CV67` o `POM`) e quella semantica per significato (che trova una
    nota su una *"perdita di spunto a caldo"* o su un condensatore difettoso anche se nella domanda
-   usiamo parole diverse).
+   usi parole diverse).
 3. **Un assistente AI che incrocia lo storico con i manuali**: invece di generare risposte a caso,
    l'assistente usa quattro funzioni dedicate (collegate tramite lo standard MCP) per interrogare i
    dati: controlla nelle sessioni passate a quali regimi la locomotiva 7 accumula ritardo, recupera
