@@ -11,7 +11,7 @@ Comandi tastiera:
     1-9     - Velocità 10%-90%
     0       - Velocità 100% (massima)
     SPACE   - STOP graduale (solo questa loco)
-    TAB     - 🚨 EMERGENCY STOP toggle (on: toglie corrente / off: riaccende)
+    TAB     - EMERGENCY STOP toggle (on: toglie corrente / off: riaccende)
     d       - Cambia direzione (avanti/indietro)
     l       - Lista locomotive/consist disponibili
     c       - Cambia locomotiva
@@ -39,6 +39,12 @@ sys.path.insert(0, '/Users/riccardosallusti/Documents/_PROGETTI/z21-Terminal/bac
 from z21 import Z21
 from config_loader import stored_document
 from services.data_db import DataDB
+
+# Simboli: uno per significato, col colore accanto (verde ok, rosso errore, giallo avviso)
+OK = "\033[92m✔\033[0m"
+ERR = "\033[91m✖\033[0m"
+WARN = "\033[93m⚠\033[0m"
+HEAD = "\033[90m▸\033[0m"
 
 
 def load_locomotives(document: Dict) -> Dict[int, dict]:
@@ -146,7 +152,7 @@ class LocoController:
 
         serial = self.z21.get_serial_number()
         if not serial:
-            print("\n❌ ERROR: Z21 not reachable!")
+            print(f"\n{ERR} ERROR: Z21 not reachable!")
             print("   Check:")
             print("   - Z21 powered on and connected")
             print("   - Correct IP (192.168.1.111)")
@@ -154,13 +160,13 @@ class LocoController:
             sys.exit(1)
 
         # Locomotive, consist e modalità vengono tutti dal database
-        print("\n📂 Loading roster from the database...")
+        print("\nLoading roster from the database...")
         try:
             document = stored_document()
             if not document:
                 raise RuntimeError("No configuration document stored in database")
         except RuntimeError as e:
-            print(f"\n❌ ERROR: cannot read the roster from the database: {e}")
+            print(f"\n{ERR} ERROR: cannot read the roster from the database: {e}")
             print("   The roster lives in the Postgres database (DATABASE_URL in backend/.env).")
             print("   config.seed.json is not used here: it would drive the wrong addresses.")
             sys.exit(1)
@@ -176,7 +182,7 @@ class LocoController:
         for consist_num, locos in self.consists.items():
             if locos:
                 loco_names = " + ".join([l['name'].split()[0] for l in locos[:2]])
-                self.all_addresses[consist_num] = f"CONSIST {consist_num} ({loco_names}) 🚂🚂"
+                self.all_addresses[consist_num] = f"CONSIST {consist_num} ({loco_names})"
 
         # Marca le locomotive in consist e ricorda a quale consist appartiene ognuna
         self.loco_consist = {}
@@ -190,10 +196,10 @@ class LocoController:
         # Function states (local tracking)
         self.function_states = {i: False for i in range(29)}  # F0-F28
 
-        print(f"✅ Loaded {len(self.locomotives)} locomotives and {len(self.consists)} consists")
+        print(f"{OK} Loaded {len(self.locomotives)} locomotives and {len(self.consists)} consists")
 
         if not self.all_addresses:
-            print("\n❌ ERROR: No locomotives found in roster!")
+            print(f"\n{ERR} ERROR: No locomotives found in roster!")
             print("   Check the locomotives in the stored configuration.")
             sys.exit(1)
 
@@ -202,30 +208,31 @@ class LocoController:
         else:
             # Validate address provided as parameter
             if address not in self.all_addresses:
-                print(f"\n❌ ERROR: Address {address} not found in roster!")
-                print("\n📋 Available locomotives and consists:")
+                print(f"\n{ERR} ERROR: Address {address} not found in roster!")
+                print("\nAvailable locomotives and consists:")
 
                 # Show complete list
-                consists = {a: n for a, n in self.all_addresses.items() if "CONSIST" in n and "🚂🚂" in n}
+                consists = {a: self.all_addresses[a] for a in self.consists
+                            if a in self.all_addresses}
                 in_consist = {a: n for a, n in self.all_addresses.items() if "[IN CONSIST" in n}
                 singles = {a: n for a, n in self.all_addresses.items() if a not in consists and a not in in_consist}
 
                 if singles:
-                    print("\n🚂 Single locomotives:")
+                    print(f"\n{HEAD} Single locomotives:")
                     for addr, name in sorted(singles.items()):
                         print(f"  {addr} - {name}")
 
                 if consists:
-                    print("\n🚂🚂 Consists:")
+                    print(f"\n{HEAD} Consists:")
                     for addr, name in sorted(consists.items()):
                         print(f"  {addr} - {name}")
 
                 if in_consist:
-                    print("\n⚠️  Locomotives in a consist:")
+                    print(f"\n{WARN}  Locomotives in a consist:")
                     for addr, name in sorted(in_consist.items()):
                         print(f"  {addr} - {name}")
 
-                print(f"\n💡 Usage: python3 z21_controller.py [address]")
+                print("\nUsage: python3 z21_controller.py [address]")
                 print(f"   Example: python3 z21_controller.py 1")
                 sys.exit(1)
 
@@ -234,7 +241,7 @@ class LocoController:
 
             # Read actual state from locomotive
             self._sync_function_states()
-            print(f"\n✅ Selected: {self.all_addresses[address]}")
+            print(f"\n{OK} Selected: {self.all_addresses[address]}")
 
     def _configure_consist_mode(self, address: int):
         """
@@ -252,10 +259,10 @@ class LocoController:
             self.lead_address, self.rear_address = lead, rear
             if self.consist_modes.get(address, True):
                 self.is_virtual_consist = True
-                print(f"🔀 Virtual consist: lead {lead} and rear {rear} driven separately.")
+                print(f"Virtual consist: lead {lead} and rear {rear} driven separately.")
             else:
                 self.is_virtual_consist = False
-                print(f"🔗 DCC consist (CV19): speed goes to address {address} only.")
+                print(f"DCC consist (CV19): speed goes to address {address} only.")
         else:
             # Loco singola, o un consist senza entrambe le estremità
             self.is_virtual_consist = False
@@ -274,7 +281,7 @@ class LocoController:
         consists = {}
 
         for addr, name in sorted(self.all_addresses.items()):
-            if "CONSIST" in name and "🚂🚂" in name:
+            if addr in self.consists:
                 consists[addr] = name
             elif "[IN CONSIST" in name:
                 in_consist[addr] = name
@@ -282,17 +289,17 @@ class LocoController:
                 singles[addr] = name
 
         if singles:
-            print("\n🚂 Single locomotives (not in consist):")
+            print(f"\n{HEAD} Single locomotives (not in consist):")
             for addr, name in singles.items():
                 print(f"  {addr} - {name}")
 
         if in_consist:
-            print("\n⚠️  Locomotives in a consist:")
+            print(f"\n{WARN}  Locomotives in a consist:")
             for addr, name in in_consist.items():
                 print(f"  {addr} - {name}")
 
         if consists:
-            print("\n🚂🚂 Consists (control both locos together):")
+            print(f"\n{HEAD} Consists (control both locos together):")
             for addr, name in consists.items():
                 print(f"  {addr} - {name}")
 
@@ -310,12 +317,12 @@ class LocoController:
                     # Read actual state from locomotive
                     self._sync_function_states()
 
-                    print(f"\n✅ Selected: {self.all_addresses[addr]}")
+                    print(f"\n{OK} Selected: {self.all_addresses[addr]}")
                     return
                 else:
-                    print(f"❌ Invalid address {addr}")
+                    print(f"{ERR} Invalid address {addr}")
             except (ValueError, KeyboardInterrupt):
-                print("\n❌ Invalid input")
+                print(f"\n{ERR} Invalid input")
 
     def show_help(self):
         """Show available commands."""
@@ -332,7 +339,7 @@ SPEED CONTROL:
   SPACE      Gradual STOP (this loco only, with braking)
 
 EMERGENCY:
-  TAB        🚨 EMERGENCY STOP toggle
+  TAB        EMERGENCY STOP toggle
              - Power ON  → STOP all + power off
              - Power OFF → Power on
 
@@ -374,19 +381,20 @@ OTHER:
             loco_name = loco_name[:37] + "..."
 
         # Indicatore stato corrente
-        power_indicator = "⚡ \033[92mPOWER\033[0m" if self.track_power_on else "\033[91m⚡ OFF\033[0m  "
+        power_indicator = ("\033[92mPOWER\033[0m" if self.track_power_on
+                           else "\033[91mOFF\033[0m  ")
 
         # Appartenenza a un consist: solo la modalità DCC toglie il movimento
         consist_warning = ""
         consist_id = self.loco_consist.get(self.address)
         if consist_id:
             if self.consist_modes.get(consist_id, True):
-                consist_warning = f" \033[93m⚠️ IN CONSIST {consist_id}\033[0m"
+                consist_warning = f" {WARN} IN CONSIST {consist_id}"
             else:
-                consist_warning = " \033[93m⚠️ FUNCTIONS ONLY\033[0m"
+                consist_warning = f" {WARN} FUNCTIONS ONLY"
 
         # Status line
-        status_line = (f"🚂 {loco_name:40s} | "
+        status_line = (f"{loco_name:40s} | "
                       f"{direction:15s} | "
                       f"[{bar}] {speed_pct:3d}% ({self.speed:3d}/126) | {power_indicator}{consist_warning}")
 
@@ -457,7 +465,7 @@ OTHER:
             if row < total:
                 func1_num, func1_data = sorted_funcs[row]
                 func1_state = self.function_states.get(func1_num, False)
-                func1_indicator = "🟢" if func1_state else "🔴"
+                func1_indicator = "\033[92m●\033[0m" if func1_state else "\033[91m○\033[0m"
                 func1_key = get_key_for_func(func1_num)
                 func1_label = func1_data['label']
                 line = f"[{func1_key:2s}] {func1_indicator} F{func1_num:2d}: {func1_label:20s}"
@@ -469,7 +477,7 @@ OTHER:
             if second_idx < total:
                 func2_num, func2_data = sorted_funcs[second_idx]
                 func2_state = self.function_states.get(func2_num, False)
-                func2_indicator = "🟢" if func2_state else "🔴"
+                func2_indicator = "\033[92m●\033[0m" if func2_state else "\033[91m○\033[0m"
                 func2_key = get_key_for_func(func2_num)
                 func2_label = func2_data['label']
                 line += f"    [{func2_key:2s}] {func2_indicator} F{func2_num:2d}: {func2_label:20s}"
@@ -491,7 +499,7 @@ OTHER:
                     query_address = loco['address']
                     break
             if not query_address:
-                print("⚠️  Loco lead non trovata, stato funzioni non sincronizzato")
+                print(f"{WARN}  Lead loco not found, function state not synced")
                 return
         else:
             # Per loco singola, leggi direttamente (anche se è in un consist)
@@ -505,11 +513,11 @@ OTHER:
             self.function_states = loco_info['functions']
             active_funcs = [f"F{k}" for k, v in self.function_states.items() if v]
             if active_funcs:
-                print(f" ✅ Active: {', '.join(active_funcs)}")
+                print(f" {OK} Active: {', '.join(active_funcs)}")
             else:
-                print(f" ✅ No functions active")
+                print(f" {OK} No functions active")
         else:
-            print(" ⚠️  Cannot read state (using default: all OFF)")
+            print(f" {WARN}  Cannot read state (using default: all OFF)")
 
     def _sync_state(self) -> bool:
         """
@@ -716,18 +724,18 @@ OTHER:
             partner = next((l['address'] for l in self.consists[consist_id]
                             if l['address'] != self.address), None)
             if self.consist_modes.get(consist_id, True):
-                print(f"\n⚠️  Loco {self.address} belongs to virtual consist {consist_id}.")
+                print(f"\n{WARN}  Loco {self.address} belongs to virtual consist {consist_id}.")
                 print(f"   It answers its own address, so it can be driven here alone;"
                       f" consist {consist_id} drives it together with {partner}.\n")
             else:
-                print(f"\n⚠️  Loco {self.address} belongs to DCC consist {consist_id} (CV19).")
+                print(f"\n{WARN}  Loco {self.address} belongs to DCC consist {consist_id} (CV19).")
                 print(f"   Its speed answers only to consist address {consist_id};"
                       f" only functions reach it here.\n")
         else:
-            print("\n⚠️  IMPORTANT:")
+            print(f"\n{WARN}  IMPORTANT:")
             print("   - Locomotive must be on track")
             print("   - \\ = 0% | 1-9 = 10-90% | 0 = 100%")
-            print("   - SPACE = gradual stop | TAB = EMERGENCY STOP toggle 🚨")
+            print("   - SPACE = gradual stop | TAB = EMERGENCY STOP toggle")
             print("   - Press 'h' for command help")
             print("   - Can coexist with JMRI (last command has priority)\n")
 
@@ -844,7 +852,7 @@ OTHER:
                         # Ridisegna display
                         self.show_status()
                     elif cmd.lower() == 'q':
-                        print("\n\n👋 Exiting...")
+                        print("\n\nExiting...")
                         self.emergency_stop()
                         time.sleep(0.5)
                         self.running = False
@@ -859,7 +867,7 @@ OTHER:
                     self.last_poll = now
 
         except KeyboardInterrupt:
-            print("\n\n🛑 CTRL+C detected - STOP!")
+            print("\n\n\033[91mCTRL+C detected - STOP!\033[0m")
         finally:
             # Restore terminal settings
             termios.tcsetattr(sys.stdin, termios.TCSADRAIN, old_settings)
@@ -867,7 +875,7 @@ OTHER:
             self.emergency_stop()
             time.sleep(0.3)
             self.z21.close()
-            print("\n\n✅ Controller closed. Locomotive stopped.\n")
+            print(f"\n\n{OK} Controller closed. Locomotive stopped.\n")
 
 
 def main():
@@ -877,7 +885,7 @@ def main():
         try:
             address = int(sys.argv[1])
         except ValueError:
-            print(f"❌ Address non valido: {sys.argv[1]}")
+            print(f"{ERR} Invalid address: {sys.argv[1]}")
             sys.exit(1)
 
     controller = LocoController(address)

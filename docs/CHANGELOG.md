@@ -21,6 +21,11 @@ Active changelog for recent changes. Entries older than ~30 days are moved to
   The old `MOVEMENT: not controllable` line was false for virtual consists.
 - The interactive function menu nobody ever called (195 lines) is gone; `f` re-reads the
   function state, which is what it always did.
+- The output uses six monochrome symbols with colour instead of emoji: `✔` green for done,
+  `✖` red for an error, `⚠` yellow for something that limits you, `▸` for a section header,
+  `●` and `○` for a function on and off. The decorative ones (train, folder, bulb, chain,
+  shuffle) are gone. Whether an address is a consist is now read from the consist list instead
+  of from a glyph in its name.
 
 ---
 
