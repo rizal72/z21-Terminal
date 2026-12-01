@@ -25,16 +25,16 @@ software sbaglia. È **una linea industriale in scala 1:87** chiusa nell'altra s
 
 ## 2. Un impianto che non si può toccare
 
-Il plastico è in scala HO, ha **due tracciati indipendenti** ed è chiuso dentro un armadio: il
-tracciato esterno è un anello regolare, quello interno è disegnato a otto. Il paesaggio è finito,
-illuminato e incassato nel mobile.
+Il plastico è in scala HO, ha **due tracciati indipendenti** ed è incassato in un armadio: il
+tracciato esterno è un anello regolare, quello interno è disegnato a otto. È completo e illuminato,
+e non è un banco di lavoro su cui passare cavi volanti.
 
 Nel ferromodellismo classico, per sapere dove si trovano i treni si taglia il binario per creare
-tratte isolate, oppure si cablano sensori magnetici e fotocellule sotto le traversine. Sul mio
-plastico avrebbe voluto dire **smontare l'armadio e rovinare un paesaggio finito**. È lo stesso
-vincolo degli impianti industriali già in esercizio, che nessuno ti lascia fermare o forare per
-aggiungere un sensore. L'unica strada praticabile era osservare l'impianto da fuori, trasformando
-**una telecamera di rete in un sensore non invasivo**.
+tratte isolate, oppure si cablano sensori magnetici e fotocellule sotto le traversine. Un sensore
+vero richiederebbe di intervenire sul plastico, e sul mio vorrebbe dire **smontare l'armadio e
+rovinare un lavoro finito**. È lo stesso vincolo degli impianti industriali già in esercizio, che
+nessuno ti lascia fermare o forare per aggiungere un sensore. **Decido di guardarlo da fuori, con
+una telecamera**: una telecamera di rete al posto del sensore che non posso installare.
 
 A questo si è aggiunto un secondo vincolo decisivo: **il plastico sta al piano di sopra, io scrivo
 il codice al piano di sotto**. Finché sei davanti all'armadio regoli le distanze a occhio; da un

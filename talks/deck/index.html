@@ -96,6 +96,293 @@
     transform-origin: left;
   }
   .slide--terminal .lead, .slide--terminal h1 { text-shadow: 0 0 60px rgba(0,0,0,.35); }
+
+  /* ---- split slides: testo a sinistra, scena a destra ---- */
+  .slide--split {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, .95fr);
+    align-items: center; gap: clamp(20px, 3.5vw, 56px);
+  }
+  .slide--split h1 { font-size: clamp(36px, 5.2vw, 88px); }
+  .slide--split .defs { margin-top: 26px; max-width: 46ch; }
+  .copy { min-width: 0; }
+  .scene { position: relative; width: 100%; height: min(72vh, 600px); }
+  .scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  .scene__rails { filter: drop-shadow(0 0 7px rgba(255,149,0,.35)); }
+  .scene__rails .rail { stroke: var(--amber); stroke-width: 2.4; opacity: .62; transition: opacity .8s ease-in-out; }
+  .scene__rails .sleeper { stroke: var(--steel); stroke-width: 2; opacity: .45; }
+  .scene__rails .rail-end { opacity: 0; transition: opacity .8s ease-in-out .2s; }
+  [data-scene="terminal"][data-step="2"] .rail-end { opacity: .85; }
+
+  .scene__station { opacity: 0; transition: opacity .8s ease-in-out; }
+  .scene__station .slab { fill: #121417; }
+  .scene__station .edge { stroke: var(--steel); stroke-width: 1.5; opacity: .6; }
+  .scene__station .buffer { fill: var(--amber); opacity: .9; }
+  .scene__station .mast { stroke: var(--steel); stroke-width: 2; }
+  .scene__station .lamp { fill: var(--red); }
+  .scene__label {
+    position: absolute; right: 1%; bottom: 2%; margin: 0;
+    font-family: var(--mono); font-size: clamp(9px, .8vw, 12px); letter-spacing: .22em;
+    text-transform: uppercase; color: rgba(255,255,255,.62); opacity: 0;
+    transition: opacity .8s ease-in-out;
+  }
+  [data-scene="terminal"][data-step="2"] .scene__label { opacity: 1; }
+
+  .cursor { fill: var(--amber-soft); opacity: 0; transition: opacity .5s ease-in-out; }
+  .term {
+    position: absolute; left: 4%; bottom: 30%; width: 54%; border-radius: 10px; overflow: hidden;
+    background: linear-gradient(180deg, rgba(26,26,26,.97), rgba(15,15,15,.97));
+    border: 1px solid rgba(255,255,255,.13);
+    box-shadow: 0 22px 60px rgba(0,0,0,.6), 0 0 0 1px rgba(255,149,0,.06);
+    font-family: var(--mono);
+    transition: opacity .8s ease-in-out, translate .8s ease-in-out, filter .8s ease-in-out;
+  }
+  .term__bar { display: flex; align-items: center; gap: 6px; padding: 9px 12px; border-bottom: 1px solid rgba(255,255,255,.08); }
+  .term__dot { width: 8px; height: 8px; border-radius: 50%; background: #3a3a3a; }
+  .term__dot:nth-child(1) { background: #e63946; }
+  .term__dot:nth-child(2) { background: #ff9500; }
+  .term__dot:nth-child(3) { background: #06d6a0; }
+  .term__path { margin-left: 8px; font-size: 10px; letter-spacing: .08em; color: rgba(255,255,255,.32); }
+  .term__body { padding: 13px 15px 17px; font-size: clamp(9px, .85vw, 12px); line-height: 1.7; color: rgba(255,255,255,.68); }
+  .term__body b { color: var(--amber); font-weight: 500; }
+  .term__body i { color: var(--green); font-style: normal; }
+  .term__line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .term__caret { display: inline-block; width: .55em; height: 1.05em; margin-left: .15em; vertical-align: -.16em; background: var(--amber-soft); animation: blink 1.05s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  [data-scene="terminal"][data-step="0"] .term { opacity: 0; translate: 0 14px; filter: blur(8px); }
+  [data-scene="terminal"][data-step="2"] .term { opacity: 0; translate: 3% -4%; filter: blur(7px); }
+  [data-scene="terminal"][data-step="2"] .scene__station { opacity: 1; }
+  [data-scene="terminal"][data-step="2"] .scene__rails .rail { opacity: .85; }
+
+  /* ---- scena: pianta dell'impianto ---- */
+  .scene--map .plan { stroke: var(--amber); stroke-width: 2; opacity: .5; }
+  .scene--map .loco { fill: var(--amber); }
+  .scene--map .loco--inner { fill: #d3d9e2; }
+  .scene--map .plan-inner { stroke: #d3d9e2; stroke-width: 1.6; opacity: .8; }
+  .scene--map .cabinet { stroke: rgba(255,255,255,.24); stroke-width: 1.2; opacity: 0; transition: opacity .9s ease-in-out; }
+  .scene--map .cabinet-lbl { fill: rgba(255,255,255,.45); font-family: var(--mono); font-size: 10px; letter-spacing: .2em; opacity: 0; transition: opacity .9s ease-in-out; }
+  .scene--map .sensor, .scene--map .sensor-x, .scene--map .sensor-lbl { opacity: 0; transition: opacity .6s ease-in-out; }
+  .scene--map .sensor { stroke: var(--red); stroke-width: 2; }
+  .scene--map .sensor-x { stroke: var(--red); stroke-width: 2; }
+  .scene--map .sensor-lbl { fill: var(--red); font-family: var(--mono); font-size: 11px; letter-spacing: .16em; }
+  .scene--map .cone { opacity: 0; transition: opacity 1s ease-in-out; stroke: rgba(255,149,0,.45); stroke-width: 1; }
+  .scene--map .lens { fill: var(--amber); opacity: 0; transition: opacity .6s ease-in-out; }
+  [data-scene="map"][data-step="3"] .lens { opacity: 1; }
+  [data-scene="map"]:not([data-step="0"]) .cabinet,
+  [data-scene="map"]:not([data-step="0"]) .cabinet-lbl { opacity: 1; }
+  [data-scene="map"]:is([data-step="2"], [data-step="3"]) .sensor,
+  [data-scene="map"]:is([data-step="2"], [data-step="3"]) .sensor-x,
+  [data-scene="map"]:is([data-step="2"], [data-step="3"]) .sensor-lbl { opacity: 1; }
+  [data-scene="map"][data-step="3"] .cone { opacity: 1; }
+
+  /* ---- scena: un database ---- */
+  .scene--db .db { position: relative; width: 100%; height: 100%; }
+  .db__files { position: absolute; left: 0; top: 18%; display: grid; gap: 10px; opacity: 0; transition: opacity .7s ease-in-out; }
+  .db__file { border: 1px solid rgba(255,255,255,.18); border-radius: 6px; padding: 8px 14px; font-family: var(--mono); font-size: 11px; color: rgba(255,255,255,.6); background: rgba(20,20,22,.9); }
+  .db__file b { display: block; color: var(--amber); font-size: 10px; letter-spacing: .18em; }
+  .db__pg { position: absolute; right: 0; top: 26%; width: 56%; text-align: center; opacity: 0; transform: translateY(10px); transition: opacity .7s ease-in-out, transform .7s cubic-bezier(.22,.61,.36,1); }
+  .db__cyl { width: 92px; height: 96px; margin: 0 auto 14px; border: 2px solid var(--green); border-radius: 50% / 18%; position: relative; }
+  .db__cyl::before, .db__cyl::after { content: ""; position: absolute; left: 0; right: 0; height: 26px; border-bottom: 2px solid rgba(6,214,160,.55); border-radius: 50% / 50%; }
+  .db__cyl::before { top: 18px; }
+  .db__cyl::after { top: 40px; }
+  .db__name { margin: 0; font-family: var(--mono); font-size: 12px; color: rgba(255,255,255,.75); }
+  .db__lock { margin: 10px 0 0; font-family: var(--mono); font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--green); opacity: 0; transition: opacity .6s ease-in-out; }
+  [data-scene="db"]:not([data-step="0"]) .db__files { opacity: 1; }
+  [data-scene="db"]:is([data-step="2"], [data-step="3"]) .db__pg { opacity: 1; transform: translateY(0); }
+  [data-scene="db"]:is([data-step="2"], [data-step="3"]) .db__files { opacity: .35; }
+  [data-scene="db"][data-step="3"] .db__lock { opacity: 1; }
+
+  /* ---- scena: i confini ---- */
+  .scene--limits .row > rect:first-child { stroke: rgba(255,255,255,.14); stroke-width: 1; }
+  .scene--limits .row { opacity: 0; transition: opacity .7s ease-in-out; }
+  .scene--limits .loco-fade { fill: rgba(255,149,0,.35); }
+  .scene--limits .row-txt { fill: rgba(255,255,255,.6); font-family: var(--mono); font-size: 12px; letter-spacing: .1em; }
+  .scene--limits .chips rect { stroke: rgba(211,217,226,.4); stroke-width: 1; }
+  .scene--limits .chips text { fill: rgba(211,217,226,.8); font-family: var(--mono); font-size: 12px; text-anchor: middle; }
+  .scene--limits .chip--no { stroke: var(--red); }
+  .scene--limits .chip--no + text { fill: var(--red); }
+  .scene--limits .stop { fill: var(--red); }
+  [data-scene="limits"]:not([data-step="0"]) .row--1 { opacity: 1; }
+  [data-scene="limits"]:is([data-step="2"], [data-step="3"]) .row--2 { opacity: 1; }
+  [data-scene="limits"][data-step="3"] .row--3 { opacity: 1; }
+
+  /* ---- scena: ricerca ---- */
+  .scene--search .srch { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+  .srch__q { margin: 0; font-family: var(--mono); font-size: clamp(11px, 1vw, 14px); color: rgba(255,255,255,.8); border: 1px solid rgba(255,255,255,.16); border-radius: 6px; padding: 10px 14px; opacity: 0; transition: opacity .7s ease-in-out; }
+  .srch__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; opacity: 0; transition: opacity .7s ease-in-out; }
+  .srch__col { border: 1px solid rgba(255,149,0,.28); border-radius: 6px; padding: 12px; font-family: var(--mono); font-size: 10px; color: rgba(255,255,255,.5); }
+  .srch__col b { display: block; margin-bottom: 8px; color: var(--amber); letter-spacing: .18em; text-transform: uppercase; }
+  .srch__out { margin: 0; font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--green); border: 1px solid rgba(6,214,160,.4); border-radius: 6px; padding: 10px 14px; opacity: 0; transition: opacity .7s ease-in-out; }
+  [data-scene="search"]:not([data-step="0"]) .srch__q { opacity: 1; }
+  [data-scene="search"]:is([data-step="2"], [data-step="3"]) .srch__cols { opacity: 1; }
+  [data-scene="search"][data-step="3"] .srch__out { opacity: 1; }
+
+  /* ---- scena: CV e POM ---- */
+  .scene--cv .bar { fill: var(--amber); opacity: 0; transition: opacity .8s ease-in-out; }
+  .scene--cv .bar--hot { fill: var(--green); }
+  .scene--cv .cv-lbl { fill: rgba(255,255,255,.45); font-family: var(--mono); font-size: 10px; letter-spacing: .16em; opacity: 0; transition: opacity .6s ease-in-out; }
+  .scene--cv .pom rect, .scene--cv .synced rect { fill: rgba(26,26,26,.9); stroke: var(--green); stroke-width: 1.2; }
+  .scene--cv .pom text, .scene--cv .synced text { fill: var(--green); font-family: var(--mono); font-size: 11px; letter-spacing: .14em; }
+  .scene--cv .pom, .scene--cv .synced { opacity: 0; transition: opacity .7s ease-in-out; }
+  [data-scene="cv"]:not([data-step="0"]) .bar { opacity: .55; }
+  [data-scene="cv"]:not([data-step="0"]) .cv-lbl { opacity: 1; }
+  [data-scene="cv"]:is([data-step="2"], [data-step="3"]) .pom { opacity: 1; }
+  [data-scene="cv"]:is([data-step="2"], [data-step="3"]) .bar--hot { opacity: 1; }
+  [data-scene="cv"][data-step="3"] .synced { opacity: 1; }
+
+  /* ---- scena: telemetria ---- */
+  .scene--telemetry .chart { stroke: rgba(255,255,255,.14); stroke-width: 1; }
+  .scene--telemetry .bands rect { fill: rgba(255,149,0,.06); stroke: rgba(255,149,0,.14); stroke-width: 1; opacity: 0; transition: opacity .7s ease-in-out; }
+  .scene--telemetry .line { stroke: var(--amber); stroke-width: 1.6; opacity: 0; transition: opacity .8s ease-in-out; }
+  .scene--telemetry .line-smooth { stroke: #d3d9e2; stroke-width: 2; opacity: 0; transition: opacity .8s ease-in-out; }
+  .scene--telemetry .axis { fill: rgba(255,255,255,.35); font-family: var(--mono); font-size: 10px; letter-spacing: .18em; text-transform: uppercase; }
+  [data-scene="telemetry"]:not([data-step="0"]) .line { opacity: .85; }
+  [data-scene="telemetry"]:is([data-step="2"], [data-step="3"]) .bands rect { opacity: 1; }
+  [data-scene="telemetry"][data-step="3"] .line-smooth { opacity: 1; }
+
+  /* ---- scena: gate e Delta t ---- */
+  .scene--gate .rail { stroke: var(--amber); stroke-width: 2.4; opacity: .6; }
+  .scene--gate .sleeper { stroke: var(--steel); stroke-width: 2; opacity: .45; }
+  .scene--gate .gate { fill: none; stroke: var(--green); stroke-width: 2; opacity: 0; transition: opacity .7s ease-in-out; }
+  .scene--gate .stamp { fill: rgba(255,255,255,.75); font-family: var(--mono); font-size: 12px; opacity: 0; transition: opacity .6s ease-in-out .15s; }
+  .scene--gate .delta { opacity: 0; transition: opacity .7s ease-in-out; }
+  .scene--gate .delta-lbl { fill: rgba(255,255,255,.45); font-family: var(--mono); font-size: 10px; letter-spacing: .22em; text-transform: uppercase; }
+  .scene--gate .delta-val { fill: var(--amber); font-family: var(--mono); font-size: 26px; }
+  [data-scene="gate"]:not([data-step="0"]) .gate { opacity: 1; }
+  [data-scene="gate"]:is([data-step="2"], [data-step="3"]) .stamp { opacity: 1; }
+  [data-scene="gate"][data-step="3"] .delta { opacity: 1; }
+
+  /* ---- scena: il modello ---- */
+  .scene--yolo .frame { stroke: rgba(255,255,255,.18); stroke-width: 1.2; }
+  .scene--yolo .frame-lbl { fill: rgba(255,255,255,.4); font-family: var(--mono); font-size: 10px; letter-spacing: .18em; }
+  .scene--yolo .loco { fill: var(--amber); opacity: .9; }
+  .scene--yolo .loco--wagon { fill: rgba(255,149,0,.55); }
+  .scene--yolo .bbox { stroke: var(--steel); stroke-width: 1.6; stroke-dasharray: 6 5; opacity: 0; transition: opacity .7s ease-in-out; }
+  .scene--yolo .bbox-lbl { fill: var(--steel); font-family: var(--mono); font-size: 12px; opacity: 0; transition: opacity .7s ease-in-out; }
+  .scene--yolo .bbox-rot-g { opacity: 0; transition: opacity .8s ease-in-out; }
+  .scene--yolo .bbox-rot { stroke: #d3d9e2; stroke-width: 1.8; }
+  .scene--yolo .handle { fill: #d3d9e2; }
+  .scene--yolo .chips rect { stroke: rgba(211,217,226,.35); stroke-width: 1; }
+  .scene--yolo .chips text { fill: rgba(211,217,226,.7); font-family: var(--mono); font-size: 11px; }
+  .scene--yolo .chips { opacity: 0; transition: opacity .7s ease-in-out; }
+  [data-scene="yolo"]:not([data-step="0"]) .bbox,
+  [data-scene="yolo"]:not([data-step="0"]) .bbox-lbl { opacity: 1; }
+  [data-scene="yolo"]:is([data-step="2"], [data-step="3"]) .chips { opacity: 1; }
+  [data-scene="yolo"][data-step="3"] .bbox-rot-g { opacity: 1; }
+  [data-scene="yolo"][data-step="3"] .bbox,
+  [data-scene="yolo"][data-step="3"] .bbox-lbl { opacity: .3; }
+
+  /* ---- scena: motion detection ---- */
+  .scene--motion .rail { stroke: var(--amber); stroke-width: 2.4; opacity: .6; }
+  .scene--motion .sleeper { stroke: var(--steel); stroke-width: 2; opacity: .45; }
+  .scene--motion .train { fill: var(--amber); opacity: 0; transition: opacity .7s ease-in-out; }
+  .scene--motion .train--white { fill: #d3d9e2; }
+  .scene--motion .burst { fill: var(--red); opacity: 0; filter: blur(5px); }
+  .scene--motion .blob-lbl { fill: var(--red); font-family: var(--mono); font-size: 26px; opacity: 0; transition: opacity .6s ease-in-out; }
+  [data-scene="motion"]:not([data-step="0"]) .train { opacity: .9; }
+  [data-scene="motion"][data-step="3"] .blob-lbl { opacity: 1; }
+
+  /* ---- scena: il browser e i dispositivi ---- */
+  .scene--browser .browser {
+    position: absolute; left: 0; top: 10%; width: 88%; border-radius: 10px; overflow: hidden;
+    background: rgba(18,18,20,.96); border: 1px solid rgba(255,255,255,.14);
+    box-shadow: 0 24px 60px rgba(0,0,0,.55);
+    opacity: 0; transition: opacity .8s ease-in-out;
+  }
+  .browser__bar { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,.1); }
+  .browser__dot { width: 7px; height: 7px; border-radius: 50%; background: #3a3a3a; }
+  .browser__dot:nth-child(1) { background: #e63946; }
+  .browser__dot:nth-child(2) { background: #ff9500; }
+  .browser__dot:nth-child(3) { background: #06d6a0; }
+  .browser__url { margin-left: 8px; font-family: var(--mono); font-size: 10px; color: rgba(255,255,255,.35); letter-spacing: .06em; }
+  .browser__body { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px; }
+  .panel { border: 1px solid rgba(255,149,0,.25); border-radius: 8px; padding: 10px 12px 14px; opacity: 0; transform: translateY(10px); transition: opacity .6s ease-in-out, transform .7s cubic-bezier(.22,.61,.36,1); }
+  .panel:nth-child(2) { transition-delay: .18s; }
+  .panel__title { margin: 0 0 4px; font-family: var(--mono); font-size: 10px; letter-spacing: .18em; color: var(--amber); }
+  .panel__loco { margin: 0 0 12px; font-size: 11px; color: rgba(255,255,255,.55); }
+  .panel__slider { height: 3px; background: rgba(255,255,255,.12); border-radius: 2px; }
+  .panel__slider i { display: block; width: 42%; height: 100%; background: var(--amber); border-radius: 2px; }
+  .scene--browser .phone {
+    position: absolute; right: 0; bottom: 0; width: 20%; aspect-ratio: 9 / 18;
+    border: 1px solid rgba(255,255,255,.2); border-radius: 8px; background: rgba(18,18,20,.96);
+    box-shadow: 0 18px 40px rgba(0,0,0,.6);
+    opacity: 0; transform: translateY(14px);
+    transition: opacity .7s ease-in-out, transform .8s cubic-bezier(.22,.61,.36,1);
+  }
+  .phone__notch { position: absolute; top: 4%; left: 50%; transform: translateX(-50%); width: 34%; height: 5px; border-radius: 3px; background: rgba(255,255,255,.14); }
+  .phone span { position: absolute; inset: 16% 12%; border: 1px solid rgba(255,149,0,.35); border-radius: 4px; padding: 12% 10%; display: block; }
+  .phone__title { display: block; font-family: var(--mono); font-style: normal; font-size: 7px; letter-spacing: .16em; color: var(--amber); margin-bottom: 12%; }
+  .phone__slider { display: block; height: 2px; width: 100%; background: rgba(255,255,255,.14); position: relative; }
+  .phone__slider::after { content: ""; position: absolute; left: 0; top: 0; width: 55%; height: 100%; background: var(--amber); }
+  [data-scene="browser"]:not([data-step="0"]) .browser { opacity: 1; }
+  [data-scene="browser"]:not([data-step="0"]) .panel { opacity: 1; transform: translateY(0); }
+  [data-scene="browser"][data-step="3"] .phone { opacity: 1; transform: translateY(0); }
+
+  /* ---- scena: JMRI e terminale ---- */
+  .scene--jmri .jmri {
+    position: absolute; left: 0; top: 8%; width: 64%; border-radius: 8px; overflow: hidden;
+    background: rgba(32,32,34,.94); border: 1px solid rgba(255,255,255,.16);
+    font-family: var(--mono); opacity: 0; transition: opacity .8s ease-in-out;
+  }
+  .jmri__bar { padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,.12); color: rgba(255,255,255,.5); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+  .jmri__body { padding: 10px 12px 14px; }
+  .jmri__row { margin: 0; padding: 5px 0; font-size: 11px; color: rgba(255,255,255,.55); border-bottom: 1px solid rgba(255,255,255,.06); }
+  .jmri__row span { display: inline-block; width: 26px; color: rgba(255,255,255,.3); }
+  .scene--jmri .cli {
+    position: absolute; right: 0; top: 46%; width: 68%; border-radius: 10px; overflow: hidden;
+    background: linear-gradient(180deg, rgba(26,26,26,.98), rgba(15,15,15,.98));
+    border: 1px solid rgba(255,255,255,.13);
+    box-shadow: 0 20px 50px rgba(0,0,0,.6), 0 0 0 1px rgba(255,149,0,.08);
+    font-family: var(--mono); opacity: 0; transform: translateY(16px);
+    transition: opacity .7s ease-in-out, transform .8s cubic-bezier(.22,.61,.36,1);
+  }
+  .cli__line { font-size: clamp(9px, .85vw, 12px); line-height: 1.9; color: rgba(255,255,255,.7); white-space: pre; }
+  .cli__line--on { color: var(--amber); opacity: 0; transition: opacity .5s ease-in-out .2s; }
+  .cli__line--off { color: rgba(255,255,255,.28); opacity: 0; transition: opacity .5s ease-in-out .35s; }
+  [data-scene="jmri"]:not([data-step="0"]) .jmri { opacity: 1; }
+  [data-scene="jmri"]:is([data-step="2"], [data-step="3"]) .cli { opacity: 1; transform: translateY(0); }
+  [data-scene="jmri"][data-step="3"] .cli__line--on,
+  [data-scene="jmri"][data-step="3"] .cli__line--off { opacity: 1; }
+
+  /* ---- scena: il binario come bus ---- */
+  .scene--bus .rail-line { stroke: var(--amber); stroke-width: 2.4; opacity: .6; }
+  .scene--bus .sleeper { stroke: var(--steel); stroke-width: 2; opacity: .45; }
+  .scene--bus .wave { stroke: #d3d9e2; stroke-width: 2; opacity: 0; transition: opacity .8s ease-in-out; }
+  .scene--bus .bit-dot { fill: var(--green); opacity: 0; transition: opacity .6s ease-in-out; }
+  [data-scene="bus"]:not([data-step="0"]) .bit-dot { opacity: 1; }
+  .scene--bus .bit { fill: rgba(211,217,226,.8); font-family: var(--mono); font-size: 12px; opacity: 0; transition: opacity .6s ease-in-out; }
+  .scene--bus .node { fill: var(--amber); opacity: 0; transform: translateX(-360px); transition: opacity .35s ease-in-out, transform .95s cubic-bezier(.22,.61,.36,1); }
+  .scene--bus .node-lbl { fill: #0a0a0a; font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: .08em; opacity: 0; transform: translateX(-360px); transition: opacity .35s ease-in-out .15s, transform .95s cubic-bezier(.22,.61,.36,1); }
+  .scene--bus .gateway { fill: rgba(26,26,26,.85); stroke: var(--steel); stroke-width: 1.4; opacity: 0; transition: opacity .8s ease-in-out; }
+  .scene--bus .gw-lbl { fill: rgba(255,255,255,.8); font-family: var(--mono); font-size: 13px; letter-spacing: .16em; opacity: 0; transition: opacity .8s ease-in-out; }
+  .scene--bus .gw-sub { fill: rgba(255,255,255,.45); font-family: var(--mono); font-size: 10px; letter-spacing: .12em; opacity: 0; transition: opacity .8s ease-in-out; }
+  .scene--bus .arrow { stroke: var(--green); stroke-width: 1.6; opacity: 0; transition: opacity .8s ease-in-out; }
+  [data-scene="bus"]:not([data-step="0"]) .wave,
+  [data-scene="bus"]:not([data-step="0"]) .bit { opacity: 1; }
+  [data-scene="bus"]:is([data-step="2"], [data-step="3"]) .node,
+  [data-scene="bus"]:is([data-step="2"], [data-step="3"]) .node-lbl { opacity: 1; transform: translateX(0); }
+  [data-scene="bus"][data-step="3"] .gateway,
+  [data-scene="bus"][data-step="3"] .gw-lbl,
+  [data-scene="bus"][data-step="3"] .gw-sub,
+  [data-scene="bus"][data-step="3"] .arrow { opacity: 1; }
+
+  .slide--split .points { margin-top: 26px; font-size: clamp(17px, 1.9vw, 24px); max-width: 42ch; }
+  #gl { transition: opacity 1s ease-in-out; }
+  .no-rails #gl { opacity: 0; }
+
+  @media (max-width: 1100px) {
+    .slide--split { gap: 24px; }
+    .slide--split h1 { font-size: clamp(32px, 6vw, 64px); }
+    .scene { height: min(48vh, 380px); }
+  }
+  @media (max-width: 760px) {
+    .slide--split { grid-template-columns: 1fr; align-content: center; gap: 12px; }
+    .slide--split h1 { font-size: clamp(32px, 7vw, 52px); }
+    .slide--split .defs { margin-top: 12px; max-width: none; }
+    .scene { height: min(32vh, 260px); }
+    .term { top: 2%; width: 60%; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .slide, [data-reveal] { transition: none; }
     .slide:not(.is-active) { display: none; }
@@ -121,16 +408,512 @@
         <span data-reveal>Due tracciati.</span>
         <span data-reveal>Una telecamera.</span>
       </div>
-      <p class="hint">clic o → per continuare</p>
+      <p class="hint">→ per cominciare</p>
     </section>
-    <section class="slide slide--terminal" data-slide="1" aria-hidden="true">
-      <p class="eyebrow">01 · Il nome</p>
-      <h1>z21 <em>Terminal</em></h1>
-      <div class="defs">
-        <p class="def" data-reveal><span class="num">01</span><span class="word">Terminal</span><span class="desc">La finestra nera sul mio Mac.</span></p>
-        <p class="def" data-reveal><span class="num">02</span><span class="word">Terminal</span><span class="desc">La stazione di testa in ferrovia.</span></p>
+    <section class="slide slide--terminal slide--split" data-slide="1" data-bg="plain" data-scene="terminal" data-step="0" aria-hidden="true">
+      <div class="copy">
+        <p class="eyebrow">01 · Il nome</p>
+        <h1>z21 <em>Terminal</em></h1>
+        <div class="defs">
+          <p class="def" data-reveal><span class="num">01</span><span class="word">Terminal</span><span class="desc">La finestra del mio terminale.</span></p>
+          <p class="def" data-reveal><span class="num">02</span><span class="word">Terminal</span><span class="desc">Anche una stazione ferroviaria è un terminal.</span></p>
+        </div>
       </div>
-      <p class="hint">clic · ← indietro · → avanti</p>
+      <div class="scene" aria-hidden="true">
+        <svg viewBox="0 0 640 420" preserveAspectRatio="none" fill="none">
+          <g class="scene__rails">
+            <path class="rail" d="M0 368 L575 80"/>
+            <path class="rail" d="M0 392 L575 104"/>
+            <path class="rail rail-end" d="M575 80 L612 62"/>
+            <path class="rail rail-end" d="M575 104 L612 86"/>
+            <line class="sleeper" x1="-29.4" y1="0" x2="29.4" y2="0" transform="translate(21.2 369.4) rotate(63)"/>
+            <line class="sleeper" x1="-28.5" y1="0" x2="28.5" y2="0" transform="translate(52.2 353.9) rotate(63)"/>
+            <line class="sleeper" x1="-27.7" y1="0" x2="27.7" y2="0" transform="translate(79.3 340.3) rotate(63)"/>
+            <line class="sleeper" x1="-26.9" y1="0" x2="26.9" y2="0" transform="translate(104.5 327.7) rotate(63)"/>
+            <line class="sleeper" x1="-26.2" y1="0" x2="26.2" y2="0" transform="translate(128.4 315.8) rotate(63)"/>
+            <line class="sleeper" x1="-25.5" y1="0" x2="25.5" y2="0" transform="translate(151.4 304.3) rotate(63)"/>
+            <line class="sleeper" x1="-24.9" y1="0" x2="24.9" y2="0" transform="translate(173.6 293.2) rotate(63)"/>
+            <line class="sleeper" x1="-24.2" y1="0" x2="24.2" y2="0" transform="translate(195.2 282.4) rotate(63)"/>
+            <line class="sleeper" x1="-23.6" y1="0" x2="23.6" y2="0" transform="translate(216.3 271.8) rotate(63)"/>
+            <line class="sleeper" x1="-23.0" y1="0" x2="23.0" y2="0" transform="translate(237.0 261.5) rotate(63)"/>
+            <line class="sleeper" x1="-22.4" y1="0" x2="22.4" y2="0" transform="translate(257.3 251.4) rotate(63)"/>
+            <line class="sleeper" x1="-21.8" y1="0" x2="21.8" y2="0" transform="translate(277.2 241.4) rotate(63)"/>
+            <line class="sleeper" x1="-21.2" y1="0" x2="21.2" y2="0" transform="translate(296.8 231.6) rotate(63)"/>
+            <line class="sleeper" x1="-20.7" y1="0" x2="20.7" y2="0" transform="translate(316.1 221.9) rotate(63)"/>
+            <line class="sleeper" x1="-20.1" y1="0" x2="20.1" y2="0" transform="translate(335.2 212.4) rotate(63)"/>
+            <line class="sleeper" x1="-19.5" y1="0" x2="19.5" y2="0" transform="translate(354.1 203.0) rotate(63)"/>
+            <line class="sleeper" x1="-19.0" y1="0" x2="19.0" y2="0" transform="translate(372.7 193.7) rotate(63)"/>
+            <line class="sleeper" x1="-18.4" y1="0" x2="18.4" y2="0" transform="translate(391.1 184.4) rotate(63)"/>
+            <line class="sleeper" x1="-17.9" y1="0" x2="17.9" y2="0" transform="translate(409.3 175.3) rotate(63)"/>
+            <line class="sleeper" x1="-17.4" y1="0" x2="17.4" y2="0" transform="translate(427.4 166.3) rotate(63)"/>
+            <line class="sleeper" x1="-16.8" y1="0" x2="16.8" y2="0" transform="translate(445.3 157.4) rotate(63)"/>
+            <line class="sleeper" x1="-16.3" y1="0" x2="16.3" y2="0" transform="translate(463.0 148.5) rotate(63)"/>
+            <line class="sleeper" x1="-15.8" y1="0" x2="15.8" y2="0" transform="translate(480.6 139.7) rotate(63)"/>
+            <line class="sleeper" x1="-15.3" y1="0" x2="15.3" y2="0" transform="translate(498.1 131.0) rotate(63)"/>
+            <line class="sleeper" x1="-14.8" y1="0" x2="14.8" y2="0" transform="translate(515.4 122.3) rotate(63)"/>
+            <line class="sleeper" x1="-14.3" y1="0" x2="14.3" y2="0" transform="translate(532.6 113.7) rotate(63)"/>
+            <line class="sleeper" x1="-13.8" y1="0" x2="13.8" y2="0" transform="translate(549.6 105.2) rotate(63)"/>
+            <line class="sleeper" x1="-13.2" y1="0" x2="13.2" y2="0" transform="translate(566.6 96.7) rotate(63)"/>
+          </g>
+          <g class="scene__station">
+            <rect class="buffer" x="604" y="50" width="8" height="28" rx="2"/>
+            <path class="mast" d="M596 96 L596 40"/>
+            <circle class="lamp" cx="596" cy="36" r="5"/>
+          </g>
+        </svg>
+        <div class="term">
+          <div class="term__bar">
+            <i class="term__dot"></i><i class="term__dot"></i><i class="term__dot"></i>
+            <span class="term__path">~/z21-Terminal</span>
+          </div>
+          <div class="term__body">
+            <div class="term__line">$ python3 scripts/z21_controller.py</div>
+            <div class="term__line"><b>z21-Terminal - INTERACTIVE CONTROLLER</b></div>
+            <div class="term__line">Loading JMRI roster...</div>
+            <div class="term__line"><i>Loaded 7 locomotives and 2 consists</i><span class="term__caret"></span></div>
+          </div>
+        </div>
+        <p class="scene__label">Binario 1 · Terminal</p>
+      </div>
+      <p class="hint">← indietro · → avanti</p>
+    </section>
+    <section class="slide slide--split" data-slide="2" data-bg="plain" data-scene="map" data-step="0" aria-hidden="true">
+      <div class="copy">
+        <p class="eyebrow">02 · Il vincolo</p>
+        <h1>Niente sensori<br><em>sul plastico</em></h1>
+        <div class="defs">
+          <p class="def" data-reveal><span class="num">01</span><span class="desc">Il plastico è completo ed è incassato in un armadio.</span></p>
+          <p class="def" data-reveal><span class="num">02</span><span class="desc">Un sensore vero richiederebbe di intervenire sul plastico.</span></p>
+          <p class="def" data-reveal><span class="num">03</span><span class="desc">Decido di guardarlo da fuori. Con una telecamera.</span></p>
+        </div>
+      </div>
+      <div class="scene scene--map" aria-hidden="true">
+        <svg viewBox="0 0 640 420" preserveAspectRatio="none" fill="none">
+          <defs>
+            <linearGradient id="coneGrad" x1="1" y1="0" x2="0" y2="0">
+              <stop offset="0" stop-color="#ff9500" stop-opacity=".14"/>
+              <stop offset="1" stop-color="#ff9500" stop-opacity=".02"/>
+            </linearGradient>
+          </defs>
+          <path id="path-outer" class="plan" d="M194 74 H446 A136 136 0 0 1 446 346 H194 A136 136 0 0 1 194 74 Z"/>
+          <path id="path-inner" class="plan-inner" d="M320 210 C 410 70.5 532.4 70.5 532.4 210 C 532.4 349.5 410 349.5 320 210 C 230 70.5 106.4 70.5 106.4 210 C 106.4 349.5 230 349.5 320 210"/>
+          <rect class="loco" x="-9" y="-3.5" width="18" height="7" rx="2.5">
+            <animateMotion dur="11s" repeatCount="indefinite" rotate="auto"><mpath href="#path-outer"/></animateMotion>
+          </rect>
+          <rect class="loco" x="-9" y="-3.5" width="18" height="7" rx="2.5">
+            <animateMotion dur="11s" begin="-5.5s" repeatCount="indefinite" rotate="auto"><mpath href="#path-outer"/></animateMotion>
+          </rect>
+          <rect class="loco loco--inner" x="-9" y="-3.5" width="18" height="7" rx="2.5">
+            <animateMotion dur="8s" begin="-1s" repeatCount="indefinite" rotate="auto"><mpath href="#path-inner"/></animateMotion>
+          </rect>
+          <rect class="loco loco--inner" x="-9" y="-3.5" width="18" height="7" rx="2.5">
+            <animateMotion dur="8s" begin="-5s" repeatCount="indefinite" rotate="auto"><mpath href="#path-inner"/></animateMotion>
+          </rect>
+          <rect class="cabinet" x="32" y="48" width="576" height="324" rx="12"/>
+          <text class="cabinet-lbl" x="40" y="40">ARMADIO</text>
+          <g>
+            <rect class="sensor" x="470" y="92" width="22" height="22" rx="4"/>
+            <path class="sensor-x" d="M470 92 L492 114 M492 92 L470 114"/>
+            <text class="sensor-lbl" x="500" y="108">NO</text>
+          </g>
+          <path class="cone" d="M624 30 L286 148 L286 300 Z" fill="url(#coneGrad)"/>
+          <circle class="lens" cx="622" cy="32" r="5"/>
+        </svg>
+      </div>
+      <p class="hint">← indietro · → avanti</p>
+    </section>
+    <section class="slide slide--split" data-slide="3" data-bg="plain" data-scene="bus" data-step="0" aria-hidden="true">
+      <div class="copy">
+        <p class="eyebrow">03 · Il DCC</p>
+        <h1>Il binario è<br><em>un bus</em></h1>
+        <div class="defs">
+          <p class="def" data-reveal><span class="num">01</span><span class="desc">Sulle rotaie viaggiano corrente e comandi insieme.</span></p>
+          <p class="def" data-reveal><span class="num">02</span><span class="desc">Ogni locomotiva è un nodo con il suo indirizzo.</span></p>
+          <p class="def" data-reveal><span class="num">03</span><span class="desc">La centralina riceve i comandi dalla rete e li traduce in DCC.</span></p>
+        </div>
+      </div>
+      <div class="scene scene--bus" aria-hidden="true">
+        <svg viewBox="0 0 640 420" preserveAspectRatio="none" fill="none">
+          <g class="scene__sleepers">
+          <line class="sleeper" x1="0" y1="-18" x2="0" y2="18" transform="translate(36 262)"/>
+          <line class="sleeper" x1="0" y1="-18" x2="0" y2="18" transform="translate(58 262)"/>
+          <line class="sleeper" x1="0" y1="-18" x2="0" y2="18" transform="translate(80 262)"/>
+          <line class="sleeper" x1="0" y1="-18" x2="0" y2="18" transform="translate(102 262)"/>
+          <line class="sleeper" x1="0" y1="-18" x2="0" y2="18" transform="translate(124 262)"/>
+          <line class="sleeper" x1="0" y1="-18" x2="0" y2="18" transform="translate(146 262)"/>
+          <line class="sleeper" x1="0" y1="-18" x2="0" y2="18" transform="translate(168 262)"/>
+          <line class="sleeper" x1="0" y1="-18" x2="0" y2="18" transform="translate(190 262)"/>
+          <line class="sleeper" x1="0" y1="-18" x2="0" y2="18" transform="translate(212 262)"/>
+          <line class="sleeper" x1="0" y1="-18" x2="0" y2="18" transform="translate(234 262)"/>
+          <line class="sleeper" x1="0" y1="-18" x2="0" y2="18" transform="translate(256 262)"/>
+          <line class="sleeper" x1="0" y1="-18" x2="0" y2="18" transform="translate(278 262)"/>
+          <line class="sleeper" x1="0" y1="-18" x2="0" y2="18" transform="translate(300 262)"/>
+          <line class="sleeper" x1="0" y1="-18" x2="0" y2="18" transform="translate(322 262)"/>
+          <line class="sleeper" x1="0" y1="-18" x2="0" y2="18" transform="translate(344 262)"/>
+          <line class="sleeper" x1="0" y1="-18" x2="0" y2="18" transform="translate(366 262)"/>
+          <line class="sleeper" x1="0" y1="-18" x2="0" y2="18" transform="translate(388 262)"/>
+          <line class="sleeper" x1="0" y1="-18" x2="0" y2="18" transform="translate(410 262)"/>
+          <line class="sleeper" x1="0" y1="-18" x2="0" y2="18" transform="translate(432 262)"/>
+          <line class="sleeper" x1="0" y1="-18" x2="0" y2="18" transform="translate(454 262)"/>
+          <line class="sleeper" x1="0" y1="-18" x2="0" y2="18" transform="translate(476 262)"/>
+          <line class="sleeper" x1="0" y1="-18" x2="0" y2="18" transform="translate(498 262)"/>
+          <line class="sleeper" x1="0" y1="-18" x2="0" y2="18" transform="translate(520 262)"/>
+          <line class="sleeper" x1="0" y1="-18" x2="0" y2="18" transform="translate(542 262)"/>
+          <line class="sleeper" x1="0" y1="-18" x2="0" y2="18" transform="translate(564 262)"/>
+          <line class="sleeper" x1="0" y1="-18" x2="0" y2="18" transform="translate(586 262)"/>
+          <line class="sleeper" x1="0" y1="-18" x2="0" y2="18" transform="translate(608 262)"/>
+          </g>
+          <path class="rail-line" d="M16 252 H624"/>
+          <path class="rail-line" d="M16 272 H624"/>
+          <path id="path-wave" class="wave" d="M190 220 V200 h20 V220 h20 V200 h20 V220 h20 V200 h20 V220 h20 V200 h20 V220 h20 V200 h20 V220 h20 V200 h20 V220 h20 V200 h20 V220 h20"/>
+          <circle class="bit-dot" r="3.5"><animateMotion dur="4s" repeatCount="indefinite"><mpath href="#path-wave"/></animateMotion></circle>
+          <text class="bit" x="196" y="196">0</text>
+          <text class="bit" x="236" y="196">1</text>
+          <text class="bit" x="276" y="196">0</text>
+          <text class="bit" x="316" y="196">1</text>
+          <text class="bit" x="356" y="196">0</text>
+          <text class="bit" x="396" y="196">1</text>
+          <rect class="node" x="296" y="248" width="84" height="26" rx="3"/>
+          <text class="node-lbl" x="338" y="266" text-anchor="middle">7</text>
+          <rect class="gateway" x="24" y="48" width="126" height="86" rx="8"/>
+          <text class="gw-lbl" x="40" y="78">Z21</text>
+          <text class="gw-sub" x="40" y="98">UDP 21105</text>
+          <path class="arrow" d="M87 138 V244"/>
+          <path class="arrow" d="M80 234 L87 246 L94 234"/>
+        </svg>
+      </div>
+      <p class="hint">← indietro · → avanti</p>
+    </section>
+    <section class="slide slide--split" data-slide="4" data-bg="plain" data-scene="jmri" data-step="0" aria-hidden="true">
+      <div class="copy">
+        <p class="eyebrow">04 · Prima di me</p>
+        <h1>JMRI e la<br><em>riga di comando</em></h1>
+        <div class="defs">
+          <p class="def" data-reveal><span class="num">01</span><span class="desc">JMRI sa tutto del mio plastico, ma l'interfaccia sembra fatta negli anni 90.</span></p>
+          <p class="def" data-reveal><span class="num">02</span><span class="desc">La prima applicazione che ho sviluppato è stata un controller da terminale che conviveva con JMRI.</span></p>
+          <p class="def" data-reveal><span class="num">03</span><span class="desc">Ma comandava una locomotiva alla volta.</span></p>
+        </div>
+      </div>
+      <div class="scene scene--jmri" aria-hidden="true">
+        <div class="jmri">
+          <div class="jmri__bar"><span>JMRI · DecoderPro</span></div>
+          <div class="jmri__body">
+            <p class="jmri__row"><span>1</span> Gr.675 017</p>
+            <p class="jmri__row"><span>5</span> D645 014</p>
+            <p class="jmri__row"><span>7</span> E656 239</p>
+            <p class="jmri__row"><span>8</span> E444 056</p>
+          </div>
+        </div>
+        <div class="cli">
+          <div class="term__bar">
+            <i class="term__dot"></i><i class="term__dot"></i><i class="term__dot"></i>
+            <span class="term__path">z21_controller.py</span>
+          </div>
+          <div class="term__body">
+            <div class="cli__line">&gt; select 7</div>
+            <div class="cli__line cli__line--on">&gt; speed 60<span class="term__caret"></span></div>
+            <div class="cli__line cli__line--off">  8  [premi 8 per passare]</div>
+          </div>
+        </div>
+      </div>
+      <p class="hint">← indietro · → avanti</p>
+    </section>
+    <section class="slide slide--split" data-slide="5" data-bg="plain" data-scene="browser" data-step="0" aria-hidden="true">
+      <div class="copy">
+        <p class="eyebrow">05 · La sala controllo</p>
+        <h1>Dal terminale<br><em>al browser</em></h1>
+        <div class="defs">
+          <p class="def" data-reveal><span class="num">01</span><span class="desc">Il controllo si è spostato in una pagina web.</span></p>
+          <p class="def" data-reveal><span class="num">02</span><span class="desc">Più pannelli aperti insieme, uno per locomotiva.</span></p>
+          <p class="def" data-reveal><span class="num">03</span><span class="desc">E gli stessi comandi da web, telefono e tablet.</span></p>
+        </div>
+      </div>
+      <div class="scene scene--browser" aria-hidden="true">
+        <div class="browser">
+          <div class="browser__bar"><span class="browser__dot"></span><span class="browser__dot"></span><span class="browser__dot"></span><span class="browser__url">gaming-pc · z21 Terminal</span></div>
+          <div class="browser__body">
+            <div class="panel"><p class="panel__title">INTERNAL TRACK</p><p class="panel__loco">Loco 1 + Loco 4</p><div class="panel__slider"><i></i></div></div>
+            <div class="panel"><p class="panel__title">EXTERNAL TRACK</p><p class="panel__loco">Loco 7 + Loco 8</p><div class="panel__slider"><i></i></div></div>
+          </div>
+        </div>
+        <div class="phone">
+          <b class="phone__notch"></b>
+          <span>
+            <em class="phone__title">EXTERNAL</em>
+            <em class="phone__slider"></em>
+          </span>
+        </div>
+      </div>
+      <p class="hint">← indietro · → avanti</p>
+    </section>
+    <section class="slide slide--split" data-slide="6" data-bg="plain" data-scene="motion" data-step="0" aria-hidden="true">
+      <div class="copy">
+        <p class="eyebrow">06 · Il primo tentativo</p>
+        <h1>Vedere non<br><em>basta</em></h1>
+        <div class="defs">
+          <p class="def" data-reveal><span class="num">01</span><span class="desc">Ad ogni giro il treno più veloce guadagna centimetri.</span></p>
+          <p class="def" data-reveal><span class="num">02</span><span class="desc">Il motion detection vede una macchia, non una locomotiva.</span></p>
+          <p class="def" data-reveal><span class="num">03</span><span class="desc">Serve riconoscere, non solo vedere.</span></p>
+        </div>
+      </div>
+      <div class="scene scene--motion" aria-hidden="true">
+        <svg viewBox="0 0 640 420" preserveAspectRatio="none" fill="none">
+          <path class="rail" d="M0 368 L575 80"/>
+          <path class="rail" d="M0 392 L575 104"/>
+          <line class="sleeper" x1="-14" y1="0" x2="14" y2="0" transform="translate(90 335) rotate(63)"/>
+          <line class="sleeper" x1="-14" y1="0" x2="14" y2="0" transform="translate(160 300) rotate(63)"/>
+          <line class="sleeper" x1="-13" y1="0" x2="13" y2="0" transform="translate(230 265) rotate(63)"/>
+          <line class="sleeper" x1="-12" y1="0" x2="12" y2="0" transform="translate(300 230) rotate(63)"/>
+          <line class="sleeper" x1="-11" y1="0" x2="11" y2="0" transform="translate(370 195) rotate(63)"/>
+          <line class="sleeper" x1="-10" y1="0" x2="10" y2="0" transform="translate(440 160) rotate(63)"/>
+          <line class="sleeper" x1="-9" y1="0" x2="9" y2="0" transform="translate(510 125) rotate(63)"/>
+          <g class="train" id="train-amber">
+            <rect x="360" y="184" width="66" height="18" rx="3" transform="rotate(-26.6 393 193)"/>
+            <rect x="300" y="214" width="50" height="16" rx="3" transform="rotate(-26.6 325 222)"/>
+          </g>
+          <g class="train train--white" id="train-white">
+            <rect x="140" y="286" width="66" height="18" rx="3" transform="rotate(-26.6 173 295)"/>
+            <rect x="86" y="310" width="48" height="15" rx="3" transform="rotate(-26.6 110 317)"/>
+          </g>
+          <circle class="burst" cx="306" cy="206" r="22"/>
+          <text class="blob-lbl" x="470" y="150">?</text>
+        </svg>
+      </div>
+      <p class="hint">← indietro · → avanti</p>
+    </section>
+    <section class="slide slide--split" data-slide="7" data-bg="plain" data-scene="yolo" data-step="0" aria-hidden="true">
+      <div class="copy">
+        <p class="eyebrow">07 · Il modello</p>
+        <h1>Quattro nomi<br><em>imparati a mano</em></h1>
+        <div class="defs">
+          <p class="def" data-reveal><span class="num">01</span><span class="desc">Per addestrare il modello servono esempi: ho filmato qualche giro e ho segnato a mano dove si trovava ogni locomotiva.</span></p>
+          <p class="def" data-reveal><span class="num">02</span><span class="desc">Il nome della classe è l'indirizzo DCC: 1, 5, 7 e 8.</span></p>
+          <p class="def" data-reveal><span class="num">03</span><span class="desc">I riquadri ruotati seguono la locomotiva anche in curva.</span></p>
+        </div>
+      </div>
+      <div class="scene scene--yolo" aria-hidden="true">
+        <svg viewBox="0 0 640 420" preserveAspectRatio="none" fill="none">
+          <rect class="frame" x="24" y="60" width="592" height="286" rx="6"/>
+          <text class="frame-lbl" x="36" y="50">CAM 1 · 1920×1080</text>
+          <g transform="translate(300 210) rotate(-18)">
+            <rect class="loco" x="-90" y="-22" width="120" height="30" rx="4"/>
+            <rect class="loco loco--wagon" x="34" y="-18" width="52" height="24" rx="3"/>
+          </g>
+          <rect class="bbox" x="176" y="160" width="230" height="80" rx="2"/>
+          <text class="bbox-lbl" x="182" y="152">7</text>
+          <g class="bbox-rot-g" transform="rotate(-18 298 206)">
+            <rect class="bbox-rot" x="205" y="183" width="186" height="46" rx="2"/>
+            <rect class="handle" x="201" y="179" width="8" height="8" rx="1"/>
+            <rect class="handle" x="387" y="179" width="8" height="8" rx="1"/>
+            <rect class="handle" x="201" y="225" width="8" height="8" rx="1"/>
+            <rect class="handle" x="387" y="225" width="8" height="8" rx="1"/>
+          </g>
+          <g class="chips">
+            <rect x="180" y="366" width="46" height="22" rx="3"/><text x="203" y="381" text-anchor="middle">1</text>
+            <rect x="238" y="366" width="46" height="22" rx="3"/><text x="261" y="381" text-anchor="middle">5</text>
+            <rect x="296" y="366" width="46" height="22" rx="3"/><text x="319" y="381" text-anchor="middle">7</text>
+            <rect x="354" y="366" width="46" height="22" rx="3"/><text x="377" y="381" text-anchor="middle">8</text>
+          </g>
+        </svg>
+      </div>
+      <p class="hint">← indietro · → avanti</p>
+    </section>
+    <section class="slide slide--split" data-slide="8" data-bg="plain" data-scene="gate" data-step="0" aria-hidden="true">
+      <div class="copy">
+        <p class="eyebrow">08 · La misura</p>
+        <h1>Misurare<br><em>il tempo</em></h1>
+        <div class="defs">
+          <p class="def" data-reveal><span class="num">01</span><span class="desc">In prospettiva cento pixel davanti e cento pixel in fondo non sono la stessa distanza.</span></p>
+          <p class="def" data-reveal><span class="num">02</span><span class="desc">Allora misuro il tempo: due traguardi disegnati sul binario.</span></p>
+          <p class="def" data-reveal><span class="num">03</span><span class="desc">Il treno più lento passa in ritardo. Quello scarto è il numero che conta.</span></p>
+        </div>
+      </div>
+      <div class="scene scene--gate" aria-hidden="true">
+        <svg viewBox="0 0 640 420" preserveAspectRatio="none" fill="none">
+          <path class="rail" d="M0 368 L575 80"/>
+          <path class="rail" d="M0 392 L575 104"/>
+          <line class="sleeper" x1="-14" y1="0" x2="14" y2="0" transform="translate(80 340) rotate(63)"/>
+          <line class="sleeper" x1="-13" y1="0" x2="13" y2="0" transform="translate(160 300) rotate(63)"/>
+          <line class="sleeper" x1="-12" y1="0" x2="12" y2="0" transform="translate(240 260) rotate(63)"/>
+          <line class="sleeper" x1="-12" y1="0" x2="12" y2="0" transform="translate(320 220) rotate(63)"/>
+          <line class="sleeper" x1="-11" y1="0" x2="11" y2="0" transform="translate(400 180) rotate(63)"/>
+          <line class="sleeper" x1="-10" y1="0" x2="10" y2="0" transform="translate(480 140) rotate(63)"/>
+          <line class="sleeper" x1="-9" y1="0" x2="9" y2="0" transform="translate(550 105) rotate(63)"/>
+          <rect class="gate" x="215" y="228" width="80" height="12" rx="2" transform="rotate(63 255 234)"/>
+          <rect class="gate" x="395" y="132" width="80" height="12" rx="2" transform="rotate(63 435 138)"/>
+          <text class="stamp" x="272" y="208">12.04</text>
+          <text class="stamp" x="452" y="112">13.51</text>
+          <g class="delta">
+            <text class="delta-lbl" x="316" y="300">scarto</text>
+            <text class="delta-val" x="316" y="330">+1.47 s</text>
+          </g>
+        </svg>
+      </div>
+      <p class="hint">← indietro · → avanti</p>
+    </section>
+    <section class="slide slide--split" data-slide="9" data-bg="plain" data-scene="cv" data-step="0" aria-hidden="true">
+      <div class="copy">
+        <p class="eyebrow">09 · Dentro il decoder</p>
+        <h1>Ventotto registri<br><em>in corsa</em></h1>
+        <div class="defs">
+          <p class="def" data-reveal><span class="num">01</span><span class="desc">La tabella di velocità sono 28 registri dentro il decoder.</span></p>
+          <p class="def" data-reveal><span class="num">02</span><span class="desc">Li riscrivo mentre il treno gira, in meno di 3 secondi.</span></p>
+          <p class="def" data-reveal><span class="num">03</span><span class="desc">E il database resta allineato: è lui la copia di riferimento.</span></p>
+        </div>
+      </div>
+      <div class="scene scene--cv" aria-hidden="true">
+        <svg viewBox="0 0 640 420" preserveAspectRatio="none" fill="none">
+          <rect class="bar" x="30.0" y="324.0" width="12" height="26.0" rx="2"/>
+          <rect class="bar" x="50.8" y="312.5" width="12" height="37.5" rx="2"/>
+          <rect class="bar" x="71.6" y="303.2" width="12" height="46.8" rx="2"/>
+          <rect class="bar" x="92.4" y="294.6" width="12" height="55.4" rx="2"/>
+          <rect class="bar" x="113.2" y="286.5" width="12" height="63.5" rx="2"/>
+          <rect class="bar" x="134.0" y="278.7" width="12" height="71.3" rx="2"/>
+          <rect class="bar" x="154.8" y="271.1" width="12" height="78.9" rx="2"/>
+          <rect class="bar" x="175.6" y="263.7" width="12" height="86.3" rx="2"/>
+          <rect class="bar" x="196.4" y="256.4" width="12" height="93.6" rx="2"/>
+          <rect class="bar" x="217.2" y="249.3" width="12" height="100.7" rx="2"/>
+          <rect class="bar" x="238.0" y="242.3" width="12" height="107.7" rx="2"/>
+          <rect class="bar" x="258.8" y="235.4" width="12" height="114.6" rx="2"/>
+          <rect class="bar" x="279.6" y="228.6" width="12" height="121.4" rx="2"/>
+          <rect class="bar bar--hot" x="300.4" y="221.9" width="12" height="128.1" rx="2"/>
+          <rect class="bar" x="321.2" y="215.3" width="12" height="134.7" rx="2"/>
+          <rect class="bar" x="342.0" y="208.7" width="12" height="141.3" rx="2"/>
+          <rect class="bar" x="362.8" y="202.2" width="12" height="147.8" rx="2"/>
+          <rect class="bar" x="383.6" y="195.8" width="12" height="154.2" rx="2"/>
+          <rect class="bar" x="404.4" y="189.4" width="12" height="160.6" rx="2"/>
+          <rect class="bar" x="425.2" y="183.1" width="12" height="166.9" rx="2"/>
+          <rect class="bar" x="446.0" y="176.8" width="12" height="173.2" rx="2"/>
+          <rect class="bar" x="466.8" y="170.5" width="12" height="179.5" rx="2"/>
+          <rect class="bar" x="487.6" y="164.4" width="12" height="185.6" rx="2"/>
+          <rect class="bar" x="508.4" y="158.2" width="12" height="191.8" rx="2"/>
+          <rect class="bar" x="529.2" y="152.1" width="12" height="197.9" rx="2"/>
+          <rect class="bar" x="550.0" y="146.0" width="12" height="204.0" rx="2"/>
+          <rect class="bar" x="570.8" y="140.0" width="12" height="210.0" rx="2"/>
+          <rect class="bar" x="591.6" y="134.0" width="12" height="216.0" rx="2"/>
+          <text class="cv-lbl" x="30" y="384">CV 67</text>
+          <text class="cv-lbl" x="548" y="384">CV 94</text>
+          <g class="pom">
+            <rect x="486" y="40" width="128" height="30" rx="4"/>
+            <text x="550" y="60" text-anchor="middle">POM · 3 s</text>
+          </g>
+          <g class="synced">
+            <rect x="30" y="40" width="188" height="30" rx="4"/>
+            <text x="124" y="60" text-anchor="middle">database allineato</text>
+          </g>
+        </svg>
+      </div>
+      <p class="hint">← indietro · → avanti</p>
+    </section>
+    <section class="slide slide--split" data-slide="10" data-bg="plain" data-scene="telemetry" data-step="0" aria-hidden="true">
+      <div class="copy">
+        <p class="eyebrow">10 · I dati</p>
+        <h1>Quello che il<br><em>plastico racconta</em></h1>
+        <div class="defs">
+          <p class="def" data-reveal><span class="num">01</span><span class="desc">Ogni evento viene registrato con il suo tipo: scarto, visione, comandi, ore di moto.</span></p>
+          <p class="def" data-reveal><span class="num">02</span><span class="desc">Gli eventi si raccolgono in sessioni, e una sessione vale solo dal primo scarto calcolato.</span></p>
+          <p class="def" data-reveal><span class="num">03</span><span class="desc">I grafici lunghi si comprimono senza perdere i picchi.</span></p>
+        </div>
+      </div>
+      <div class="scene scene--telemetry" aria-hidden="true">
+        <svg viewBox="0 0 640 420" preserveAspectRatio="none" fill="none">
+          <rect class="chart" x="24" y="60" width="592" height="300" rx="6"/>
+          <g class="bands">
+            <rect x="48" y="70" width="170" height="280"/>
+            <rect x="232" y="70" width="170" height="280"/>
+            <rect x="416" y="70" width="170" height="280"/>
+          </g>
+          <path class="line" d="M48 250 L70 232 L92 262 L114 214 L136 246 L158 200 L180 236 L202 190 L224 228 L246 176 L268 214 L290 158 L312 200 L334 168 L356 226 L378 186 L400 240 L422 196 L444 250 L466 210 L488 268 L510 224 L532 276 L554 236 L576 290 L598 250"/>
+          <path class="line-smooth" d="M48 248 L120 226 L192 236 L264 190 L336 198 L408 232 L480 236 L552 270 L598 262"/>
+          <text class="axis" x="48" y="52">sessioni</text>
+          <text class="axis" x="520" y="52">Δ t</text>
+        </svg>
+      </div>
+      <p class="hint">← indietro · → avanti</p>
+    </section>
+    <section class="slide slide--split" data-slide="11" data-bg="plain" data-scene="db" data-step="0" aria-hidden="true">
+      <div class="copy">
+        <p class="eyebrow">11 · I dati, in un posto solo</p>
+        <h1>Un database<br><em>per due macchine</em></h1>
+        <div class="defs">
+          <p class="def" data-reveal><span class="num">01</span><span class="desc">Per mesi Mac e PC hanno tenuto due copie di tutto.</span></p>
+          <p class="def" data-reveal><span class="num">02</span><span class="desc">Oggi c'è un solo PostgreSQL su un Raspberry Pi sempre acceso.</span></p>
+          <p class="def" data-reveal><span class="num">03</span><span class="desc">Il primo che scrive prende il lock, il secondo legge e basta.</span></p>
+        </div>
+      </div>
+      <div class="scene scene--db" aria-hidden="true">
+        <div class="db">
+          <div class="db__files">
+            <div class="db__file"><b>Mac</b><span>data.db</span></div>
+            <div class="db__file"><b>PC</b><span>data.db</span></div>
+          </div>
+          <div class="db__pg">
+            <div class="db__cyl"></div>
+            <p class="db__name">PostgreSQL · pi4</p>
+            <p class="db__lock">lock esclusivo</p>
+          </div>
+        </div>
+      </div>
+      <p class="hint">← indietro · → avanti</p>
+    </section>
+    <section class="slide slide--split" data-slide="12" data-bg="plain" data-scene="limits" data-step="0" aria-hidden="true">
+      <div class="copy">
+        <p class="eyebrow">12 · I confini</p>
+        <h1>Dove il sistema<br><em>si ferma</em></h1>
+        <div class="defs">
+          <p class="def" data-reveal><span class="num">01</span><span class="desc">Una locomotiva lontana o in controluce può sparire per qualche fotogramma.</span></p>
+          <p class="def" data-reveal><span class="num">02</span><span class="desc">Il modello conosce solo le quattro locomotive addestrate.</span></p>
+          <p class="def" data-reveal><span class="num">03</span><span class="desc">Non è un sistema di sicurezza: c'è sempre una persona che guarda.</span></p>
+        </div>
+      </div>
+      <div class="scene scene--limits" aria-hidden="true">
+        <svg viewBox="0 0 640 420" preserveAspectRatio="none" fill="none">
+          <g class="row row--1">
+            <rect x="24" y="60" width="592" height="88" rx="6"/>
+            <rect x="60" y="86" width="96" height="36" rx="4" class="loco-fade"/>
+            <text x="196" y="110" class="row-txt">luce e distanza</text>
+          </g>
+          <g class="row row--2">
+            <rect x="24" y="164" width="592" height="88" rx="6"/>
+            <g class="chips">
+              <rect x="56" y="192" width="34" height="28" rx="3"/><text x="73" y="211">1</text>
+              <rect x="98" y="192" width="34" height="28" rx="3"/><text x="115" y="211">5</text>
+              <rect x="140" y="192" width="34" height="28" rx="3"/><text x="157" y="211">7</text>
+              <rect x="182" y="192" width="34" height="28" rx="3"/><text x="199" y="211">8</text>
+              <rect x="236" y="192" width="34" height="28" rx="3" class="chip--no"/><text x="253" y="211">6</text>
+            </g>
+            <text x="300" y="212" class="row-txt">solo queste quattro</text>
+          </g>
+          <g class="row row--3">
+            <rect x="24" y="268" width="592" height="88" rx="6"/>
+            <circle cx="86" cy="312" r="16" class="stop"/>
+            <text x="196" y="318" class="row-txt">una persona, sempre</text>
+          </g>
+        </svg>
+      </div>
+      <p class="hint">← indietro · → avanti</p>
+    </section>
+    <section class="slide slide--split" data-slide="13" data-bg="plain" data-scene="search" data-step="0" aria-hidden="true">
+      <div class="copy">
+        <p class="eyebrow">13 · Il passo dopo</p>
+        <h1>Chiedere<br><em>al sistema</em></h1>
+        <div class="defs">
+          <p class="def" data-reveal><span class="num">01</span><span class="desc">"Perché la 7 è sempre in ritardo?" La risposta sta in due posti diversi.</span></p>
+          <p class="def" data-reveal><span class="num">02</span><span class="desc">Nei numeri delle sessioni e nelle note di manutenzione.</span></p>
+          <p class="def" data-reveal><span class="num">03</span><span class="desc">Un assistente li unisce, e la modifica resta una proposta.</span></p>
+        </div>
+      </div>
+      <div class="scene scene--search" aria-hidden="true">
+        <div class="srch">
+          <p class="srch__q">perché la 7 è sempre in ritardo?</p>
+          <div class="srch__cols">
+            <div class="srch__col"><b>sessioni</b><span>60 · 70 · 80 %</span></div>
+            <div class="srch__col"><b>note</b><span>decoder · condensatore</span></div>
+          </div>
+          <p class="srch__out">proposta · aspetta un ok</p>
+        </div>
+      </div>
+      <p class="hint">← indietro · → avanti</p>
     </section>
   </main>
   <div class="progress"><i></i></div>
@@ -141,6 +924,7 @@
   const canvas = document.querySelector("#gl");
   const gl = canvas.getContext("webgl", { antialias: true, alpha: false });
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const still = new URLSearchParams(location.search).get("still") === "1";
   const slides = [...document.querySelectorAll(".slide")];
   const bar = document.querySelector(".progress i");
   const motionButton = document.querySelector("#motion");
@@ -260,9 +1044,9 @@
   }
 
   function animateSlideIn() {
-    const items = [...slides[index].querySelectorAll(":scope > .eyebrow, :scope > h1")];
+    const items = [...slides[index].querySelectorAll(".eyebrow, h1")];
     gsap.killTweensOf(items);
-    if (reduced.matches) {
+    if (reduced.matches || still) {
       gsap.set(items, { autoAlpha: 1, y: 0, filter: "blur(0px)" });
       return;
     }
@@ -288,12 +1072,21 @@
         ease: "power2.inOut",
         overwrite: true
       };
-      if (!animate || reduced.matches) gsap.set(el, to);
+      if (!animate || reduced.matches || still) gsap.set(el, to);
       else gsap.to(el, to);
     });
     const total = slides.reduce((n, slide) => n + slide.querySelectorAll("[data-reveal]").length, 0);
     const before = slides.slice(0, index).reduce((n, slide) => n + slide.querySelectorAll("[data-reveal]").length, 0);
     bar.style.transform = `scaleX(${Math.min(1, (before + step) / Math.max(1, total))})`;
+    slides[index].dataset.step = String(step);
+    if (slides[index].dataset.scene === "motion") {
+      if (step === 0) { slides[index].dataset.crash = ""; resetCrash(); }
+      else if (!slides[index].dataset.crash) { slides[index].dataset.crash = "1"; playCrash(); }
+    }
+  }
+
+  function syncBackdrop() {
+    document.body.classList.toggle("no-rails", slides[index].dataset.bg === "plain");
   }
 
   function goSlide(next, direction) {
@@ -307,6 +1100,7 @@
     step = direction < 0 ? [...slides[index].querySelectorAll("[data-reveal]")].length : 0;
     slides[index].classList.add("is-active");
     slides[index].setAttribute("aria-hidden", "false");
+    syncBackdrop();
     applyStep(false);
     animateSlideIn();
   }
@@ -322,25 +1116,72 @@
   }
 
   addEventListener("keydown", (e) => {
-    if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); advance(1); }
+    if (["ArrowRight", "PageDown"].includes(e.key)) { e.preventDefault(); advance(1); }
     if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); advance(-1); }
     if (e.key === "p" || e.key === "P") { motionButton.click(); }
   });
-  addEventListener("click", (e) => {
-    if (e.target.closest("button")) return;
-    advance(1);
-  });
+  function playCrash() {
+    const white = document.querySelector("#train-white");
+    const amber = document.querySelector("#train-amber");
+    const burst = document.querySelector(".burst");
+    if (!white || !amber || !burst) return;
+    gsap.killTweensOf([white, amber, burst]);
+    gsap.set(white, { x: 0, y: 0, rotate: 0, transformOrigin: "50% 50%" });
+    gsap.set(amber, { x: -60, y: 30, rotate: 0, transformOrigin: "50% 50%" });
+    gsap.set(burst, { opacity: 0, scale: .3, transformOrigin: "50% 50%" });
+    if (reduced.matches || still) {
+      gsap.set(white, { x: 101, y: -28, rotate: 20 });
+      gsap.set(amber, { x: 8, y: -4, rotate: -12 });
+      return;
+    }
+    gsap.timeline()
+      .to(white, { x: 92, y: -46, duration: 6.5, ease: "none" }, 0)
+      .to(amber, { x: 0, y: 0, duration: 6.5, ease: "none" }, 0)
+      .to(burst, { opacity: 1, scale: 1.15, duration: .16, ease: "power2.out" })
+      .to(burst, { opacity: 0, duration: .7, ease: "power2.in" }, "+=.1")
+      .to(white, { x: 101, y: -28, rotate: 20, duration: .8, ease: "power2.out" }, "-=.55")
+      .to(amber, { x: 8, y: -4, rotate: -12, duration: .8, ease: "power2.out" }, "<");
+  }
+
+  function resetCrash() {
+    const white = document.querySelector("#train-white");
+    const amber = document.querySelector("#train-amber");
+    const burst = document.querySelector(".burst");
+    if (white) gsap.set(white, { x: 0, y: 0, rotate: 0 });
+    if (amber) gsap.set(amber, { x: 0, y: 0, rotate: 0 });
+    if (burst) gsap.set(burst, { opacity: 0 });
+  }
+
+  function syncSmil() {
+    document.querySelectorAll(".scene svg").forEach((svg) => {
+      if (typeof svg.pauseAnimations !== "function") return;
+      if (paused || reduced.matches) svg.pauseAnimations();
+      else svg.unpauseAnimations();
+    });
+  }
   motionButton.addEventListener("click", () => {
     paused = !paused;
     motionButton.textContent = paused ? "Riprendi" : "Pausa";
     startLoop();
+    syncSmil();
   });
-  reduced.addEventListener("change", () => { applyStep(false); animateSlideIn(); startLoop(); });
+  reduced.addEventListener("change", () => { applyStep(false); animateSlideIn(); startLoop(); syncSmil(); });
   slides[0].classList.add("is-active");
   gsap.set("[data-reveal]", { autoAlpha: 0, y: 18, filter: "blur(6px)" });
+  syncBackdrop();
   applyStep(false);
   animateSlideIn();
   startLoop();
+  syncSmil();
+
+  const params = new URLSearchParams(location.search);
+  const wanted = Number(params.get("slide"));
+  if (Number.isInteger(wanted) && wanted > 0 && wanted < slides.length) goSlide(wanted, 1);
+  const wantedStep = Number(params.get("step"));
+  if (Number.isInteger(wantedStep) && wantedStep > 0) {
+    step = Math.min(wantedStep, currentReveals().length);
+    applyStep(false);
+  }
 })();
 </script>
 </body>

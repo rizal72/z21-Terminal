@@ -36,11 +36,10 @@ linea industriale, con il vantaggio che sta nell'altra stanza.
 
 ## 2. Un impianto che non si può toccare
 
-Il plastico è costruito in scala HO, ha due tracciati indipendenti, ed è chiuso dentro un armadio.
+Il plastico è costruito in scala HO, ha due tracciati indipendenti ed è incassato in un armadio.
 Il tracciato esterno è un anello regolare; quello interno è disegnato a otto, un dettaglio
-geometrico che più avanti cambierà il modo stesso di misurare il tempo. Il paesaggio intorno ai
-binari è finito, illuminato, incassato nel mobile. Non è un banco di lavoro aperto su cui passare
-cavi volanti.
+geometrico che più avanti cambierà il modo stesso di misurare il tempo. Il plastico è completo e
+illuminato. Non è un banco di lavoro aperto su cui passare cavi volanti.
 
 Per questo l'architettura del sistema non è nata da una preferenza tecnologica, ma da un vincolo
 fisico.
@@ -49,14 +48,14 @@ Chiunque automatizzi un plastico ferroviario sa come si fa di solito: si interro
 creare una tratta isolata che sente l'assorbimento di corrente, oppure si nasconde un contatto
 magnetico o una barriera ottica tra le traversine. È una soluzione solida, collaudata da decenni. Ma
 richiede di intervenire sull'impianto: tagliare il metallo, forare il legno, tirare fili sotto il
-paesaggio e poi ricostruire la massicciata. Sul mio plastico avrebbe significato smontare l'armadio
-e rovinare un lavoro finito.
+paesaggio e poi ricostruire la massicciata. Un sensore vero richiederebbe di intervenire sul plastico,
+e sul mio avrebbe significato smontare l'armadio e rovinare un lavoro finito.
 
 In ingegneria industriale è il classico problema degli impianti già in esercizio, quelli che nessuno
 ti lascia fermare o bucare per aggiungere un sensore nuovo. La domanda, quindi, si è ribaltata
 subito: come faccio a sapere dove si trova ogni treno e a che velocità viaggia senza toccare un solo
-millimetro di binario. L'unica risposta possibile era guardare l'impianto da fuori, usando una
-telecamera di rete come sensore non invasivo.
+millimetro di binario. Ho deciso di guardarlo da fuori, con una telecamera: una telecamera di rete al
+posto del sensore che non posso installare.
 
 A quel primo vincolo se ne è sommato più tardi un secondo, che ha reso indispensabile tutto il
 resto: il plastico sta al piano di sopra, mentre io scrivo il codice al piano di sotto. Finché
@@ -106,9 +105,10 @@ la Z21 bianca non ha un comando di **lettura** diretto delle CV mentre la locomo
 tracciato di marcia, e tutto quello che sa fare è mandare un valore e farsi confermare se è quello
 giusto. Con i decoder ESU basta a ricostruire la curva a tentativi; con il **decoder Hornby della
 locomotiva 7** no, perché quel decoder non risponde affatto alla lettura in corsa e l'unica strada
-resta l'app Bluetooth della Hornby o il binario di programmazione. La **scrittura** in corsa, che il protocollo chiama POM (Programming on the
-Main), funziona invece alla perfezione: puoi riscrivere un registro nella memoria della locomotiva
-mentre sta viaggiando, e il motore cambia comportamento all'istante.
+resta l'app Bluetooth della Hornby o il binario di programmazione. La **scrittura** in corsa, che
+il protocollo chiama POM (Programming on the Main), funziona invece alla perfezione: puoi riscrivere
+un registro nella memoria della locomotiva mentre sta viaggiando, e il motore cambia comportamento
+all'istante.
 
 Quel limite asimmetrico, cieco in lettura ma aperto in scrittura, ha disegnato l'architettura che
 uso ancora oggi: i valori iniziali dei registri si leggono una volta sola dal file XML sul computer
@@ -200,8 +200,8 @@ ti accorgi che sono vicini si sono già tamponati. Il software doveva smettere d
 telecomando e diventare un regolatore automatico di distanza.
 
 La prima strada che ho imboccato è stata quella più intuitiva e, col senno di poi, la più ingenua:
-il motion detection classico con OpenCV. L'idea sembrava lineare: la telecamera inquadra un
-paesaggio immobile, quindi tutto ciò che cambia da un fotogramma all'altro è un treno. Ho scritto e
+il motion detection classico con OpenCV. L'idea sembrava lineare: la telecamera inquadra un plastico
+immobile, quindi tutto ciò che cambia da un fotogramma all'altro è un treno. Ho scritto e
 affinato quattro varianti diverse dell'algoritmo di sottrazione dello sfondo, regolando soglie,
 filtri morfologici e contorni. Nessuna ha funzionato.
 
@@ -437,8 +437,8 @@ impedirlo alla radice, all'avvio il backend chiede a PostgreSQL un lock esclusiv
 (`pg_try_advisory_lock`). Il primo che parte ottiene il lock e diventa l'unico scrittore
 autorizzato; se un secondo backend si accende su un'altra macchina, trova il lock occupato, lo
 dichiara nei log e passa automaticamente in modalità di sola lettura sulle sessioni: non ne crea,
-non ne chiude e non ne cancella. Non è una procedura affidata alla memoria dell'operatore: è un vincolo atomico
-garantito dal motore del database.
+non ne chiude e non ne cancella. Non è una procedura affidata alla memoria dell'operatore: è un
+vincolo atomico garantito dal motore del database.
 
 Il secondo passo ha risolto il problema della configurazione. Il vecchio file `config.json`, che
 veniva continuamente riscritto dall'interfaccia web e puntualmente sovrascritto ogni volta che
