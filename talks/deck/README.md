@@ -52,6 +52,8 @@ tracks look like one.
 
 ## URL parameters
 
+Only useful while editing, and they need the local server:
+
 - `?slide=N` opens slide N (0 is the cover)
 - `?step=M` stops at step M
 - `?still=1` no animations
@@ -68,10 +70,20 @@ These are for the talk itself, which is Italian:
 
 ## How to view it
 
+Open `index.html` in Chrome, straight from the file system, no server: the page needs nothing but
+itself and `vendor/gsap.min.js`, both next to each other, and every path is relative. Then
+`⌃⌘F` (macOS) or `F11` for full screen. That is the whole setup for the talk.
+
+A local server is only needed for the URL parameters below, which are a work tool, not part of the
+presentation:
+
 ```sh
-python3 -m http.server 8899
-# http://localhost:8899/talks/deck/index.html
+cd talks/deck && python3 -m http.server 8899
+# http://localhost:8899/index.html?slide=14&step=6
 ```
+
+Stop it with `Ctrl+C` in the terminal that runs it, or `lsof -nP -iTCP:8899 -sTCP:LISTEN` to find
+it and `kill <pid>`. Nothing else in the project depends on it.
 
 The deck is designed for 16:9 full screen in Chrome. Below 760 px the scene stacks under the text
 instead of disappearing, so it can be checked in the narrow panel too.
