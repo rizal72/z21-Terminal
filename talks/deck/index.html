@@ -102,7 +102,7 @@
   .close p:last-child { color: var(--amber); }
   .close__list span { display: inline-block; }
 
-  /* ---- split slides: testo a sinistra, scena a destra ---- */
+  /* ---- split slides: copy on the left, scene on the right ---- */
   .slide--split {
     grid-template-columns: minmax(0, 1.1fr) minmax(260px, .9fr);
     align-items: center; gap: clamp(20px, 3vw, 48px);
@@ -161,7 +161,7 @@
   [data-scene="terminal"][data-step="2"] .scene__station { opacity: 1; }
   [data-scene="terminal"][data-step="2"] .scene__rails .rail { opacity: .85; }
 
-  /* ---- scena: pianta dell'impianto ---- */
+  /* ---- scene: the layout plan ---- */
   .scene--map .plan { stroke: var(--amber); stroke-width: 2; opacity: .5; }
   .scene--map .loco { fill: var(--amber); }
   .scene--map .loco--inner { fill: #d3d9e2; }
@@ -182,7 +182,7 @@
   [data-scene="map"]:is([data-step="2"], [data-step="3"]) .sensor-lbl { opacity: 1; }
   [data-scene="map"][data-step="3"] .cone { opacity: 1; }
 
-  /* ---- scena: un database ---- */
+  /* ---- scene: a database ---- */
   .scene--db { container-type: size; }
   .scene--db .db { width: 100%; height: 100%; display: grid; grid-template-columns: auto minmax(40px, 36cqw) 28cqw; justify-content: center; align-items: center; }
   .db__files { display: grid; gap: 3.6cqw; justify-self: start; opacity: 0; transition: opacity .7s ease-in-out; }
@@ -203,7 +203,7 @@
   [data-scene="db"]:is([data-step="2"], [data-step="3"]) .db__files { opacity: .35; }
   [data-scene="db"][data-step="3"] .db__lock { opacity: 1; }
 
-  /* ---- scena: i confini ---- */
+  /* ---- scene: the boundaries ---- */
   .scene--limits .row > rect:first-child { stroke: rgba(255,255,255,.14); stroke-width: 1; }
   .scene--limits .row { opacity: 0; transition: opacity .7s ease-in-out; }
   .scene--limits .loco-fade { fill: rgba(255,149,0,.35); }
@@ -217,7 +217,7 @@
   [data-scene="limits"]:is([data-step="2"], [data-step="3"]) .row--2 { opacity: 1; }
   [data-scene="limits"][data-step="3"] .row--3 { opacity: 1; }
 
-  /* ---- scena: ricerca ---- */
+  /* ---- scene: search ---- */
   .scene--search .srch { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
   .srch__q { margin: 0; font-family: var(--mono); font-size: clamp(11px, 1vw, 14px); color: rgba(255,255,255,.8); border: 1px solid rgba(255,255,255,.16); border-radius: 6px; padding: 10px 14px; opacity: 0; transition: opacity .7s ease-in-out; }
   .srch__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; opacity: 0; transition: opacity .7s ease-in-out; }
@@ -228,7 +228,7 @@
   [data-scene="search"]:is([data-step="2"], [data-step="3"]) .srch__cols { opacity: 1; }
   [data-scene="search"][data-step="3"] .srch__out { opacity: 1; }
 
-  /* ---- scena: la curva di velocità ---- */
+  /* ---- scene: the speed curve ---- */
   .scene--cv .bar { fill: var(--amber); opacity: 0; transition: opacity .8s ease-in-out; }
   .scene--cv .bar--hot { fill: var(--amber); }
   .scene--cv .cv-lbl { fill: rgba(255,255,255,.45); font-family: var(--mono); font-size: 10px; letter-spacing: .16em; opacity: 0; transition: opacity .6s ease-in-out; }
@@ -248,7 +248,7 @@
   [data-scene="cv"][data-step="3"] .bar--hot { opacity: 1; fill: var(--green); }
   [data-scene="cv"][data-step="3"] .note--prop { opacity: 1; }
 
-  /* ---- scena: telemetria ---- */
+  /* ---- scene: telemetry ---- */
   .scene--telemetry .chart { stroke: rgba(255,255,255,.14); stroke-width: 1; }
   .scene--telemetry .bands rect { fill: rgba(255,149,0,.06); stroke: none; opacity: 0; transition: opacity .7s ease-in-out; }
   .scene--telemetry .line { stroke: var(--amber); stroke-width: 1.6; opacity: 0; transition: opacity .8s ease-in-out; }
@@ -262,10 +262,10 @@
   [data-scene="telemetry"]:is([data-step="2"], [data-step="3"]) .bands rect { opacity: 1; }
   [data-scene="telemetry"][data-step="3"] .line-smooth { opacity: 1; }
 
-  /* ---- scena: gate e Delta t ---- */
+  /* ---- scene: gates and Δt ---- */
   .scene--gate .rail { stroke: var(--amber); stroke-width: 2.4; opacity: .6; }
   .scene--gate .sleeper { stroke: var(--steel); stroke-width: 2; opacity: .45; }
-  .scene--gate .gate { fill: none; stroke: var(--green); stroke-width: 2; opacity: 0; transition: opacity .7s ease-in-out; }
+  .scene--gate .gate { fill: rgba(6,214,160,.16); stroke: var(--green); stroke-width: 2; opacity: 0; transition: opacity .7s ease-in-out; }
   .scene--gate .stamp { fill: rgba(255,255,255,.75); font-family: var(--mono); font-size: 12px; opacity: 0; transition: opacity .6s ease-in-out .15s; }
   .scene--gate .delta { opacity: 0; transition: opacity .7s ease-in-out; }
   .scene--gate .delta-lbl { fill: rgba(255,255,255,.45); font-family: var(--mono); font-size: 10px; letter-spacing: .22em; text-transform: uppercase; }
@@ -274,7 +274,7 @@
   [data-scene="gate"]:is([data-step="2"], [data-step="3"]) .stamp { opacity: 1; }
   [data-scene="gate"][data-step="3"] .delta { opacity: 1; }
 
-  /* ---- scena: il modello ---- */
+  /* ---- scene: the model ---- */
   .scene--yolo .frame { stroke: rgba(255,255,255,.18); stroke-width: 1.2; }
   .scene--yolo .frame-lbl { fill: rgba(255,255,255,.4); font-family: var(--mono); font-size: 10px; letter-spacing: .18em; }
   .scene--yolo .loco { fill: var(--amber); opacity: .9; }
@@ -294,7 +294,7 @@
   [data-scene="yolo"][data-step="3"] .bbox,
   [data-scene="yolo"][data-step="3"] .bbox-lbl { opacity: .3; }
 
-  /* ---- scena: motion detection ---- */
+  /* ---- scene: motion detection ---- */
   .scene--motion .rail { stroke: var(--amber); stroke-width: 2.4; opacity: .6; }
   .scene--motion .sleeper { stroke: var(--steel); stroke-width: 2; opacity: .45; }
   .scene--motion .train { fill: var(--amber); opacity: 0; transition: opacity .7s ease-in-out; }
@@ -304,7 +304,7 @@
   [data-scene="motion"]:not([data-step="0"]) .train { opacity: .9; }
   [data-scene="motion"][data-step="3"] .blob-lbl { opacity: 1; }
 
-  /* ---- scena: il browser e i dispositivi ---- */
+  /* ---- scene: the browser and the devices ---- */
   .scene--browser .browser {
     position: absolute; left: 0; top: 10%; width: 88%; border-radius: 10px; overflow: hidden;
     background: rgba(18,18,20,.96); border: 1px solid rgba(255,255,255,.14);
@@ -340,7 +340,7 @@
   [data-scene="browser"]:not([data-step="0"]) .panel { opacity: 1; transform: translateY(0); }
   [data-scene="browser"][data-step="3"] .phone { opacity: 1; transform: translateY(0); }
 
-  /* ---- scena: JMRI e terminale ---- */
+  /* ---- scene: JMRI and the terminal ---- */
   .scene--jmri .jmri {
     position: absolute; left: 0; top: 8%; width: 64%; border-radius: 8px; overflow: hidden;
     background: rgba(32,32,34,.94); border: 1px solid rgba(255,255,255,.16);
@@ -366,7 +366,7 @@
   [data-scene="jmri"][data-step="3"] .cli__line--on,
   [data-scene="jmri"][data-step="3"] .cli__line--off { opacity: 1; }
 
-  /* ---- scena: il binario come bus ---- */
+  /* ---- scene: the track as a bus ---- */
   .scene--bus .rail-line { stroke: var(--amber); stroke-width: 2.4; opacity: .6; }
   .scene--bus .sleeper { stroke: var(--steel); stroke-width: 2; opacity: .45; }
   .scene--bus .wave { stroke: #d3d9e2; stroke-width: 2; opacity: 0; transition: opacity .8s ease-in-out; }
@@ -443,38 +443,35 @@
       <div class="scene" aria-hidden="true">
         <svg viewBox="0 0 640 420" preserveAspectRatio="none" fill="none">
           <g class="scene__rails">
-            <path class="rail" d="M0 368 L575 80"/>
-            <path class="rail" d="M0 392 L575 104"/>
-            <path class="rail rail-end" d="M575 80 L612 62"/>
-            <path class="rail rail-end" d="M575 104 L612 86"/>
-            <line class="sleeper" x1="-29.4" y1="0" x2="29.4" y2="0" transform="translate(21.2 369.4) rotate(63)"/>
-            <line class="sleeper" x1="-28.5" y1="0" x2="28.5" y2="0" transform="translate(52.2 353.9) rotate(63)"/>
-            <line class="sleeper" x1="-27.7" y1="0" x2="27.7" y2="0" transform="translate(79.3 340.3) rotate(63)"/>
-            <line class="sleeper" x1="-26.9" y1="0" x2="26.9" y2="0" transform="translate(104.5 327.7) rotate(63)"/>
-            <line class="sleeper" x1="-26.2" y1="0" x2="26.2" y2="0" transform="translate(128.4 315.8) rotate(63)"/>
-            <line class="sleeper" x1="-25.5" y1="0" x2="25.5" y2="0" transform="translate(151.4 304.3) rotate(63)"/>
-            <line class="sleeper" x1="-24.9" y1="0" x2="24.9" y2="0" transform="translate(173.6 293.2) rotate(63)"/>
-            <line class="sleeper" x1="-24.2" y1="0" x2="24.2" y2="0" transform="translate(195.2 282.4) rotate(63)"/>
-            <line class="sleeper" x1="-23.6" y1="0" x2="23.6" y2="0" transform="translate(216.3 271.8) rotate(63)"/>
-            <line class="sleeper" x1="-23.0" y1="0" x2="23.0" y2="0" transform="translate(237.0 261.5) rotate(63)"/>
-            <line class="sleeper" x1="-22.4" y1="0" x2="22.4" y2="0" transform="translate(257.3 251.4) rotate(63)"/>
-            <line class="sleeper" x1="-21.8" y1="0" x2="21.8" y2="0" transform="translate(277.2 241.4) rotate(63)"/>
-            <line class="sleeper" x1="-21.2" y1="0" x2="21.2" y2="0" transform="translate(296.8 231.6) rotate(63)"/>
-            <line class="sleeper" x1="-20.7" y1="0" x2="20.7" y2="0" transform="translate(316.1 221.9) rotate(63)"/>
-            <line class="sleeper" x1="-20.1" y1="0" x2="20.1" y2="0" transform="translate(335.2 212.4) rotate(63)"/>
-            <line class="sleeper" x1="-19.5" y1="0" x2="19.5" y2="0" transform="translate(354.1 203.0) rotate(63)"/>
-            <line class="sleeper" x1="-19.0" y1="0" x2="19.0" y2="0" transform="translate(372.7 193.7) rotate(63)"/>
-            <line class="sleeper" x1="-18.4" y1="0" x2="18.4" y2="0" transform="translate(391.1 184.4) rotate(63)"/>
-            <line class="sleeper" x1="-17.9" y1="0" x2="17.9" y2="0" transform="translate(409.3 175.3) rotate(63)"/>
-            <line class="sleeper" x1="-17.4" y1="0" x2="17.4" y2="0" transform="translate(427.4 166.3) rotate(63)"/>
-            <line class="sleeper" x1="-16.8" y1="0" x2="16.8" y2="0" transform="translate(445.3 157.4) rotate(63)"/>
-            <line class="sleeper" x1="-16.3" y1="0" x2="16.3" y2="0" transform="translate(463.0 148.5) rotate(63)"/>
-            <line class="sleeper" x1="-15.8" y1="0" x2="15.8" y2="0" transform="translate(480.6 139.7) rotate(63)"/>
-            <line class="sleeper" x1="-15.3" y1="0" x2="15.3" y2="0" transform="translate(498.1 131.0) rotate(63)"/>
-            <line class="sleeper" x1="-14.8" y1="0" x2="14.8" y2="0" transform="translate(515.4 122.3) rotate(63)"/>
-            <line class="sleeper" x1="-14.3" y1="0" x2="14.3" y2="0" transform="translate(532.6 113.7) rotate(63)"/>
-            <line class="sleeper" x1="-13.8" y1="0" x2="13.8" y2="0" transform="translate(549.6 105.2) rotate(63)"/>
-            <line class="sleeper" x1="-13.2" y1="0" x2="13.2" y2="0" transform="translate(566.6 96.7) rotate(63)"/>
+            <path class="rail" d="M-103.1 360.9 L562.4 93.6"/>
+            <path class="rail" d="M-46.7 387.2 L577.8 96.0"/>
+            <line class="sleeper" x1="29.6" y1="297.6" x2="107.0" y2="326.4"/>
+            <line class="sleeper" x1="108.7" y1="267.1" x2="180.7" y2="290.8"/>
+            <line class="sleeper" x1="171.3" y1="242.9" x2="238.4" y2="262.8"/>
+            <line class="sleeper" x1="222.1" y1="223.2" x2="284.8" y2="240.3"/>
+            <line class="sleeper" x1="264.1" y1="207.0" x2="322.8" y2="222.0"/>
+            <line class="sleeper" x1="299.5" y1="193.3" x2="354.6" y2="206.5"/>
+            <line class="sleeper" x1="329.8" y1="181.6" x2="381.5" y2="193.5"/>
+            <line class="sleeper" x1="355.9" y1="171.5" x2="404.8" y2="182.3"/>
+            <line class="sleeper" x1="378.5" y1="162.8" x2="424.8" y2="172.5"/>
+            <line class="sleeper" x1="398.5" y1="155.0" x2="442.5" y2="164.0"/>
+            <line class="sleeper" x1="416.2" y1="148.1" x2="458.1" y2="156.4"/>
+            <line class="sleeper" x1="432.0" y1="142.0" x2="472.0" y2="149.7"/>
+            <line class="sleeper" x1="446.2" y1="136.5" x2="484.4" y2="143.7"/>
+            <line class="sleeper" x1="459.0" y1="131.6" x2="495.6" y2="138.2"/>
+            <line class="sleeper" x1="470.6" y1="127.0" x2="505.8" y2="133.4"/>
+            <line class="sleeper" x1="481.3" y1="122.9" x2="514.9" y2="128.9"/>
+            <line class="sleeper" x1="491.0" y1="119.1" x2="523.4" y2="124.9"/>
+            <line class="sleeper" x1="499.9" y1="115.7" x2="531.1" y2="121.1"/>
+            <line class="sleeper" x1="508.1" y1="112.6" x2="538.2" y2="117.7"/>
+            <line class="sleeper" x1="515.8" y1="109.6" x2="544.9" y2="114.4"/>
+            <line class="sleeper" x1="522.7" y1="106.8" x2="550.9" y2="111.5"/>
+            <line class="sleeper" x1="529.4" y1="104.4" x2="556.5" y2="108.7"/>
+            <line class="sleeper" x1="535.4" y1="102.0" x2="561.8" y2="106.2"/>
+            <line class="sleeper" x1="541.1" y1="99.7" x2="566.8" y2="103.8"/>
+            <line class="sleeper" x1="546.5" y1="97.7" x2="571.4" y2="101.6"/>
+            <line class="sleeper" x1="551.5" y1="95.7" x2="575.8" y2="99.4"/>
+            <line class="sleeper" x1="556.3" y1="93.9" x2="579.7" y2="97.5"/>
           </g>
           <g class="scene__station">
             <rect class="buffer" x="604" y="50" width="8" height="28" rx="2"/>
@@ -679,45 +676,44 @@
       </div>
       <div class="scene scene--motion" aria-hidden="true">
         <svg viewBox="0 0 640 420" preserveAspectRatio="none" fill="none">
-          <path class="rail" d="M0 368 L575 80"/>
-          <path class="rail" d="M0 392 L575 104"/>
-          <line class="sleeper" x1="-29.4" y1="0" x2="29.4" y2="0" transform="translate(21.2 369.4) rotate(63)"/>
-          <line class="sleeper" x1="-28.5" y1="0" x2="28.5" y2="0" transform="translate(52.2 353.9) rotate(63)"/>
-          <line class="sleeper" x1="-27.7" y1="0" x2="27.7" y2="0" transform="translate(79.3 340.3) rotate(63)"/>
-          <line class="sleeper" x1="-26.9" y1="0" x2="26.9" y2="0" transform="translate(104.5 327.7) rotate(63)"/>
-          <line class="sleeper" x1="-26.2" y1="0" x2="26.2" y2="0" transform="translate(128.4 315.8) rotate(63)"/>
-          <line class="sleeper" x1="-25.5" y1="0" x2="25.5" y2="0" transform="translate(151.4 304.3) rotate(63)"/>
-          <line class="sleeper" x1="-24.9" y1="0" x2="24.9" y2="0" transform="translate(173.6 293.2) rotate(63)"/>
-          <line class="sleeper" x1="-24.2" y1="0" x2="24.2" y2="0" transform="translate(195.2 282.4) rotate(63)"/>
-          <line class="sleeper" x1="-23.6" y1="0" x2="23.6" y2="0" transform="translate(216.3 271.8) rotate(63)"/>
-          <line class="sleeper" x1="-23.0" y1="0" x2="23.0" y2="0" transform="translate(237.0 261.5) rotate(63)"/>
-          <line class="sleeper" x1="-22.4" y1="0" x2="22.4" y2="0" transform="translate(257.3 251.4) rotate(63)"/>
-          <line class="sleeper" x1="-21.8" y1="0" x2="21.8" y2="0" transform="translate(277.2 241.4) rotate(63)"/>
-          <line class="sleeper" x1="-21.2" y1="0" x2="21.2" y2="0" transform="translate(296.8 231.6) rotate(63)"/>
-          <line class="sleeper" x1="-20.7" y1="0" x2="20.7" y2="0" transform="translate(316.1 221.9) rotate(63)"/>
-          <line class="sleeper" x1="-20.1" y1="0" x2="20.1" y2="0" transform="translate(335.2 212.4) rotate(63)"/>
-          <line class="sleeper" x1="-19.5" y1="0" x2="19.5" y2="0" transform="translate(354.1 203.0) rotate(63)"/>
-          <line class="sleeper" x1="-19.0" y1="0" x2="19.0" y2="0" transform="translate(372.7 193.7) rotate(63)"/>
-          <line class="sleeper" x1="-18.4" y1="0" x2="18.4" y2="0" transform="translate(391.1 184.4) rotate(63)"/>
-          <line class="sleeper" x1="-17.9" y1="0" x2="17.9" y2="0" transform="translate(409.3 175.3) rotate(63)"/>
-          <line class="sleeper" x1="-17.4" y1="0" x2="17.4" y2="0" transform="translate(427.4 166.3) rotate(63)"/>
-          <line class="sleeper" x1="-16.8" y1="0" x2="16.8" y2="0" transform="translate(445.3 157.4) rotate(63)"/>
-          <line class="sleeper" x1="-16.3" y1="0" x2="16.3" y2="0" transform="translate(463.0 148.5) rotate(63)"/>
-          <line class="sleeper" x1="-15.8" y1="0" x2="15.8" y2="0" transform="translate(480.6 139.7) rotate(63)"/>
-          <line class="sleeper" x1="-15.3" y1="0" x2="15.3" y2="0" transform="translate(498.1 131.0) rotate(63)"/>
-          <line class="sleeper" x1="-14.8" y1="0" x2="14.8" y2="0" transform="translate(515.4 122.3) rotate(63)"/>
-          <line class="sleeper" x1="-14.3" y1="0" x2="14.3" y2="0" transform="translate(532.6 113.7) rotate(63)"/>
-          <line class="sleeper" x1="-13.8" y1="0" x2="13.8" y2="0" transform="translate(549.6 105.2) rotate(63)"/>
-          <line class="sleeper" x1="-13.2" y1="0" x2="13.2" y2="0" transform="translate(566.6 96.7) rotate(63)"/>
+                    <path class="rail" d="M-103.1 360.9 L562.4 93.6"/>
+          <path class="rail" d="M-46.7 387.2 L577.8 96.0"/>
+          <line class="sleeper" x1="29.6" y1="297.6" x2="107.0" y2="326.4"/>
+          <line class="sleeper" x1="108.7" y1="267.1" x2="180.7" y2="290.8"/>
+          <line class="sleeper" x1="171.3" y1="242.9" x2="238.4" y2="262.8"/>
+          <line class="sleeper" x1="222.1" y1="223.2" x2="284.8" y2="240.3"/>
+          <line class="sleeper" x1="264.1" y1="207.0" x2="322.8" y2="222.0"/>
+          <line class="sleeper" x1="299.5" y1="193.3" x2="354.6" y2="206.5"/>
+          <line class="sleeper" x1="329.8" y1="181.6" x2="381.5" y2="193.5"/>
+          <line class="sleeper" x1="355.9" y1="171.5" x2="404.8" y2="182.3"/>
+          <line class="sleeper" x1="378.5" y1="162.8" x2="424.8" y2="172.5"/>
+          <line class="sleeper" x1="398.5" y1="155.0" x2="442.5" y2="164.0"/>
+          <line class="sleeper" x1="416.2" y1="148.1" x2="458.1" y2="156.4"/>
+          <line class="sleeper" x1="432.0" y1="142.0" x2="472.0" y2="149.7"/>
+          <line class="sleeper" x1="446.2" y1="136.5" x2="484.4" y2="143.7"/>
+          <line class="sleeper" x1="459.0" y1="131.6" x2="495.6" y2="138.2"/>
+          <line class="sleeper" x1="470.6" y1="127.0" x2="505.8" y2="133.4"/>
+          <line class="sleeper" x1="481.3" y1="122.9" x2="514.9" y2="128.9"/>
+          <line class="sleeper" x1="491.0" y1="119.1" x2="523.4" y2="124.9"/>
+          <line class="sleeper" x1="499.9" y1="115.7" x2="531.1" y2="121.1"/>
+          <line class="sleeper" x1="508.1" y1="112.6" x2="538.2" y2="117.7"/>
+          <line class="sleeper" x1="515.8" y1="109.6" x2="544.9" y2="114.4"/>
+          <line class="sleeper" x1="522.7" y1="106.8" x2="550.9" y2="111.5"/>
+          <line class="sleeper" x1="529.4" y1="104.4" x2="556.5" y2="108.7"/>
+          <line class="sleeper" x1="535.4" y1="102.0" x2="561.8" y2="106.2"/>
+          <line class="sleeper" x1="541.1" y1="99.7" x2="566.8" y2="103.8"/>
+          <line class="sleeper" x1="546.5" y1="97.7" x2="571.4" y2="101.6"/>
+          <line class="sleeper" x1="551.5" y1="95.7" x2="575.8" y2="99.4"/>
+          <line class="sleeper" x1="556.3" y1="93.9" x2="579.7" y2="97.5"/>
           <g class="train" id="train-amber">
-            <rect x="360" y="184" width="66" height="18" rx="3" transform="rotate(-26.6 393 193)"/>
-            <rect x="300" y="214" width="50" height="16" rx="3" transform="rotate(-26.6 325 222)"/>
+            <polygon points="348.8,180.2 376.6,186.0 437.2,159.8 409.4,154.0"/>
+            <polygon points="285.5,206.0 318.6,213.9 364.5,194.0 331.4,186.1"/>
           </g>
           <g class="train train--white" id="train-white">
-            <rect x="140" y="286" width="66" height="18" rx="3" transform="rotate(-26.6 173 295)"/>
-            <rect x="86" y="310" width="48" height="15" rx="3" transform="rotate(-26.6 110 317)"/>
+            <polygon points="84.1,288.0 127.3,302.2 187.9,276.0 144.7,261.8"/>
+            <polygon points="27.8,309.9 74.2,327.2 118.2,308.1 71.8,290.8"/>
           </g>
-          <circle class="burst" cx="306" cy="206" r="22"/>
+          <circle class="burst" cx="306" cy="208" r="22"/>
           <text class="blob-lbl" x="470" y="150">?</text>
         </svg>
       </div>
@@ -772,42 +768,41 @@
       </div>
       <div class="scene scene--gate" aria-hidden="true">
         <svg viewBox="0 0 640 420" preserveAspectRatio="none" fill="none">
-          <path class="rail" d="M0 368 L575 80"/>
-          <path class="rail" d="M0 392 L575 104"/>
-          <line class="sleeper" x1="-29.4" y1="0" x2="29.4" y2="0" transform="translate(21.2 369.4) rotate(63)"/>
-          <line class="sleeper" x1="-28.5" y1="0" x2="28.5" y2="0" transform="translate(52.2 353.9) rotate(63)"/>
-          <line class="sleeper" x1="-27.7" y1="0" x2="27.7" y2="0" transform="translate(79.3 340.3) rotate(63)"/>
-          <line class="sleeper" x1="-26.9" y1="0" x2="26.9" y2="0" transform="translate(104.5 327.7) rotate(63)"/>
-          <line class="sleeper" x1="-26.2" y1="0" x2="26.2" y2="0" transform="translate(128.4 315.8) rotate(63)"/>
-          <line class="sleeper" x1="-25.5" y1="0" x2="25.5" y2="0" transform="translate(151.4 304.3) rotate(63)"/>
-          <line class="sleeper" x1="-24.9" y1="0" x2="24.9" y2="0" transform="translate(173.6 293.2) rotate(63)"/>
-          <line class="sleeper" x1="-24.2" y1="0" x2="24.2" y2="0" transform="translate(195.2 282.4) rotate(63)"/>
-          <line class="sleeper" x1="-23.6" y1="0" x2="23.6" y2="0" transform="translate(216.3 271.8) rotate(63)"/>
-          <line class="sleeper" x1="-23.0" y1="0" x2="23.0" y2="0" transform="translate(237.0 261.5) rotate(63)"/>
-          <line class="sleeper" x1="-22.4" y1="0" x2="22.4" y2="0" transform="translate(257.3 251.4) rotate(63)"/>
-          <line class="sleeper" x1="-21.8" y1="0" x2="21.8" y2="0" transform="translate(277.2 241.4) rotate(63)"/>
-          <line class="sleeper" x1="-21.2" y1="0" x2="21.2" y2="0" transform="translate(296.8 231.6) rotate(63)"/>
-          <line class="sleeper" x1="-20.7" y1="0" x2="20.7" y2="0" transform="translate(316.1 221.9) rotate(63)"/>
-          <line class="sleeper" x1="-20.1" y1="0" x2="20.1" y2="0" transform="translate(335.2 212.4) rotate(63)"/>
-          <line class="sleeper" x1="-19.5" y1="0" x2="19.5" y2="0" transform="translate(354.1 203.0) rotate(63)"/>
-          <line class="sleeper" x1="-19.0" y1="0" x2="19.0" y2="0" transform="translate(372.7 193.7) rotate(63)"/>
-          <line class="sleeper" x1="-18.4" y1="0" x2="18.4" y2="0" transform="translate(391.1 184.4) rotate(63)"/>
-          <line class="sleeper" x1="-17.9" y1="0" x2="17.9" y2="0" transform="translate(409.3 175.3) rotate(63)"/>
-          <line class="sleeper" x1="-17.4" y1="0" x2="17.4" y2="0" transform="translate(427.4 166.3) rotate(63)"/>
-          <line class="sleeper" x1="-16.8" y1="0" x2="16.8" y2="0" transform="translate(445.3 157.4) rotate(63)"/>
-          <line class="sleeper" x1="-16.3" y1="0" x2="16.3" y2="0" transform="translate(463.0 148.5) rotate(63)"/>
-          <line class="sleeper" x1="-15.8" y1="0" x2="15.8" y2="0" transform="translate(480.6 139.7) rotate(63)"/>
-          <line class="sleeper" x1="-15.3" y1="0" x2="15.3" y2="0" transform="translate(498.1 131.0) rotate(63)"/>
-          <line class="sleeper" x1="-14.8" y1="0" x2="14.8" y2="0" transform="translate(515.4 122.3) rotate(63)"/>
-          <line class="sleeper" x1="-14.3" y1="0" x2="14.3" y2="0" transform="translate(532.6 113.7) rotate(63)"/>
-          <line class="sleeper" x1="-13.8" y1="0" x2="13.8" y2="0" transform="translate(549.6 105.2) rotate(63)"/>
-          <line class="sleeper" x1="-13.2" y1="0" x2="13.2" y2="0" transform="translate(566.6 96.7) rotate(63)"/>
-          <rect class="gate" x="215" y="228" width="80" height="12" rx="2" transform="rotate(63 255 234)"/>
-          <rect class="gate" x="395" y="132" width="80" height="12" rx="2" transform="rotate(63 435 138)"/>
-          <text class="stamp" x="272" y="208">12.04</text>
-          <text class="stamp" x="452" y="112">13.51</text>
+                    <path class="rail" d="M-103.1 360.9 L562.4 93.6"/>
+          <path class="rail" d="M-46.7 387.2 L577.8 96.0"/>
+          <line class="sleeper" x1="29.6" y1="297.6" x2="107.0" y2="326.4"/>
+          <line class="sleeper" x1="108.7" y1="267.1" x2="180.7" y2="290.8"/>
+          <line class="sleeper" x1="171.3" y1="242.9" x2="238.4" y2="262.8"/>
+          <line class="sleeper" x1="222.1" y1="223.2" x2="284.8" y2="240.3"/>
+          <line class="sleeper" x1="264.1" y1="207.0" x2="322.8" y2="222.0"/>
+          <line class="sleeper" x1="299.5" y1="193.3" x2="354.6" y2="206.5"/>
+          <line class="sleeper" x1="329.8" y1="181.6" x2="381.5" y2="193.5"/>
+          <line class="sleeper" x1="355.9" y1="171.5" x2="404.8" y2="182.3"/>
+          <line class="sleeper" x1="378.5" y1="162.8" x2="424.8" y2="172.5"/>
+          <line class="sleeper" x1="398.5" y1="155.0" x2="442.5" y2="164.0"/>
+          <line class="sleeper" x1="416.2" y1="148.1" x2="458.1" y2="156.4"/>
+          <line class="sleeper" x1="432.0" y1="142.0" x2="472.0" y2="149.7"/>
+          <line class="sleeper" x1="446.2" y1="136.5" x2="484.4" y2="143.7"/>
+          <line class="sleeper" x1="459.0" y1="131.6" x2="495.6" y2="138.2"/>
+          <line class="sleeper" x1="470.6" y1="127.0" x2="505.8" y2="133.4"/>
+          <line class="sleeper" x1="481.3" y1="122.9" x2="514.9" y2="128.9"/>
+          <line class="sleeper" x1="491.0" y1="119.1" x2="523.4" y2="124.9"/>
+          <line class="sleeper" x1="499.9" y1="115.7" x2="531.1" y2="121.1"/>
+          <line class="sleeper" x1="508.1" y1="112.6" x2="538.2" y2="117.7"/>
+          <line class="sleeper" x1="515.8" y1="109.6" x2="544.9" y2="114.4"/>
+          <line class="sleeper" x1="522.7" y1="106.8" x2="550.9" y2="111.5"/>
+          <line class="sleeper" x1="529.4" y1="104.4" x2="556.5" y2="108.7"/>
+          <line class="sleeper" x1="535.4" y1="102.0" x2="561.8" y2="106.2"/>
+          <line class="sleeper" x1="541.1" y1="99.7" x2="566.8" y2="103.8"/>
+          <line class="sleeper" x1="546.5" y1="97.7" x2="571.4" y2="101.6"/>
+          <line class="sleeper" x1="551.5" y1="95.7" x2="575.8" y2="99.4"/>
+          <line class="sleeper" x1="556.3" y1="93.9" x2="579.7" y2="97.5"/>
+          <path class="gate" d="M207.7 219.3 L299.2 244.2 L311.8 237.8 L222.3 213.9 Z"/>
+          <path class="gate" d="M450.6 130.1 L504.0 139.7 L507.4 138.1 L454.6 128.5 Z"/>
+          <text class="stamp" x="328.2" y="247.1">12.04</text>
+          <text class="stamp" x="533.5" y="140.0">13.51</text>
           <g class="delta">
-            <text class="delta-lbl" x="316" y="300">scarto</text>
+            <text class="delta-lbl" x="316" y="300">scarto <tspan style="text-transform:none">(Δt)</tspan></text>
             <text class="delta-val" x="316" y="330">+1.47 s</text>
           </g>
         </svg>
@@ -1220,29 +1215,29 @@
     const burst = document.querySelector(".burst");
     if (!white || !amber || !burst) return;
     gsap.killTweensOf([white, amber, burst]);
-    gsap.set(white, { x: 0, y: 0, rotate: 0, transformOrigin: "50% 50%" });
-    gsap.set(amber, { x: -60, y: 30, rotate: 0, transformOrigin: "50% 50%" });
+    gsap.set(white, { x: 0, y: 0, scale: 1.08, transformOrigin: "50% 50%" });
+    gsap.set(amber, { x: -55, y: 24, scale: 1.05, transformOrigin: "50% 50%" });
     gsap.set(burst, { opacity: 0, scale: .3, transformOrigin: "50% 50%" });
     if (reduced.matches || still) {
-      gsap.set(white, { x: 101, y: -28, rotate: 20 });
-      gsap.set(amber, { x: 8, y: -4, rotate: -12 });
+      gsap.set(white, { x: 136, y: -46, scale: .96 });
+      gsap.set(amber, { x: 6, y: 13, scale: .98 });
       return;
     }
     gsap.timeline()
-      .to(white, { x: 92, y: -46, duration: 6.5, ease: "none" }, 0)
-      .to(amber, { x: 0, y: 0, duration: 6.5, ease: "none" }, 0)
+      .to(white, { x: 131, y: -57, scale: .98, duration: 5.2, ease: "none" }, 0)
+      .to(amber, { x: 0, y: 0, scale: 1, duration: 5.2, ease: "none" }, 0)
       .to(burst, { opacity: 1, scale: 1.15, duration: .16, ease: "power2.out" })
       .to(burst, { opacity: 0, duration: .7, ease: "power2.in" }, "+=.1")
-      .to(white, { x: 101, y: -28, rotate: 20, duration: .8, ease: "power2.out" }, "-=.55")
-      .to(amber, { x: 8, y: -4, rotate: -12, duration: .8, ease: "power2.out" }, "<");
+      .to(white, { x: 136, y: -46, scale: .96, duration: .8, ease: "power2.out" }, "-=.55")
+      .to(amber, { x: 6, y: 13, scale: .98, duration: .8, ease: "power2.out" }, "<");
   }
 
   function resetCrash() {
     const white = document.querySelector("#train-white");
     const amber = document.querySelector("#train-amber");
     const burst = document.querySelector(".burst");
-    if (white) gsap.set(white, { x: 0, y: 0, rotate: 0 });
-    if (amber) gsap.set(amber, { x: 0, y: 0, rotate: 0 });
+    if (white) gsap.set(white, { x: 0, y: 0 });
+    if (amber) gsap.set(amber, { x: 0, y: 0 });
     if (burst) gsap.set(burst, { opacity: 0 });
   }
 
