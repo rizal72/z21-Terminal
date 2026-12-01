@@ -13,8 +13,12 @@ Per info essenziali, vedi `AGENTS.md`.
 - **CV67-94 Speed Table**: Stored in the `z21` Postgres database (`locomotive_speed_table`), editable via web UI
 - **CV19 Consist Management**: Virtual/DCC Mode toggle writes CV19 automatically
 - **Locomotive Metadata**: the stored configuration (name, decoder, color, cv_profiles)
-- **Consist Configuration**: the stored configuration (lead_address, rear_address, virtual_mode)
+- **Consist Configuration**: the stored configuration (lead_address, rear_address); the
+  operational mode lives in the `consist_state` table, which is the row the speed path reads
 - **Consist CRUD**: Create/edit/delete consists via web UI
+- **Terminal controller**: `scripts/z21_controller.py` reads locomotives, function labels and
+  consists from the stored configuration, and the mode from `consist_state`. It never opens
+  the JMRI files
 
 ### ❌ Dipendenza Rimasta
 
@@ -27,14 +31,17 @@ Per info essenziali, vedi `AGENTS.md`.
   risponde `404`, con il messaggio che spiega perche'.
 
 Le function labels F0-F28 stanno nella configurazione salvata
-(`locomotives[address]['functions']`): non sono piu' lette dal roster.
+(`locomotives[address]['functions']`): non sono piu' lette dal roster, ne' dalla
+dashboard ne' dal CLI.
 
 **Nota**: JMRI serve solo per il setup iniziale di una locomotiva, mai durante
 l'uso quotidiano.
 
 ## Coesistenza
 
-- **z21-Terminal NON richiede JMRI**: il roster viene dalla configurazione salvata; gli XML JMRI sono solo il fallback quando quella non ha locomotive
+- **z21-Terminal NON richiede JMRI**: il roster viene dalla configurazione salvata; gli XML
+  JMRI sono solo il fallback della dashboard quando quella non ha locomotive. Il CLI non ha
+  fallback: senza database si ferma, perche' il seed comanda indirizzi sbagliati
 - z21-Terminal e JMRI possono funzionare contemporaneamente (opzionale)
 - Entrambi comunicano con Z21 via protocollo LAN (UDP porta 21105)
 - Ultimo comando inviato ha priorità in caso di controllo simultaneo

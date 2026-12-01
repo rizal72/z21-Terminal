@@ -26,6 +26,12 @@ neither of its locos is on the layout. Two effects, both wanted:
 Drive them with their own UI panels, or with the `z21-terminal` CLI
 (`scripts/z21_controller.py`), which is quicker for single locos.
 
+The CLI stays permissive on purpose: a loco that belongs to a virtual consist
+still answers its own address, so selecting it drives that loco alone, while the
+dashboard keeps speed and direction locked for any loco in a consist. In DCC
+mode (CV19) the decoder ignores its own address and nothing moves: the CLI says
+so instead of blocking the command.
+
 Loco 6 has no YOLO class, so it can never be recognised; giving it one means
 retraining (`docs/archive/JEV_INTEGRATION_ANALYSIS.md`, section 3).
 

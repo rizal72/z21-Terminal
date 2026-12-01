@@ -5,6 +5,25 @@ Active changelog for recent changes. Entries older than ~30 days are moved to
 
 ---
 
+## 2026-12-01 — The terminal controller reads the database
+
+### Terminal controller
+
+- `scripts/z21_controller.py` no longer opens the JMRI roster or `consist.xml`: locomotives,
+  function labels and consists come from the stored configuration, the same document the
+  dashboard edits. A loco added in the UI appears in the CLI without touching JMRI.
+- The virtual/DCC mode comes from the `consist_state` table, the row `z21_manager.set_speed`
+  branches on, so the CLI and the backend cannot disagree. A missing row means virtual.
+- No fallback: an unreachable database, or one holding no document yet, stops the CLI with an
+  error instead of quietly serving `config.seed.json`, whose addresses are not the layout's.
+- The consist banner follows the mode: in DCC it says that speed answers only to the consist
+  address, in virtual it says the loco also answers its own address and can be driven alone.
+  The old `MOVEMENT: not controllable` line was false for virtual consists.
+- The interactive function menu nobody ever called (195 lines) is gone; `f` re-reads the
+  function state, which is what it always did.
+
+---
+
 ## 2026-11-26 — Configuration moved to the database
 
 ### Backend

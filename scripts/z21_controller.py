@@ -15,7 +15,7 @@ Comandi tastiera:
     d       - Cambia direzione (avanti/indietro)
     l       - Lista locomotive/consist disponibili
     c       - Cambia locomotiva
-    f       - Menu funzioni (F0-F28)
+    f       - Rileggi lo stato delle funzioni
     h       - Help comandi
     q       - Quit
 
@@ -32,128 +32,87 @@ import select
 import tty
 import termios
 import subprocess
-import xml.etree.ElementTree as ET
 from typing import Optional, Dict
-from pathlib import Path
 
 sys.path.insert(0, '/Users/riccardosallusti/Documents/_PROGETTI/z21-Terminal/scripts')
 sys.path.insert(0, '/Users/riccardosallusti/Documents/_PROGETTI/z21-Terminal/backend')
 from z21 import Z21
-from config_loader import load_config
+from config_loader import stored_document
+from services.data_db import DataDB
 
 
-# Percorsi JMRI
-ROSTER_PATH = Path.home() / "Library/Preferences/JMRI/La_mia_Ferrovia_in_JMRI.jmri/roster"
-CONSIST_FILE = ROSTER_PATH / "consist" / "consist.xml"
-
-
-def load_locomotives_from_roster() -> Dict[int, dict]:
-    """Carica locomotive dal roster JMRI con funzioni."""
+def load_locomotives(document: Dict) -> Dict[int, dict]:
+    """Locomotive dalla configurazione salvata: nome ed etichette delle funzioni."""
     locomotives = {}
 
-    if not ROSTER_PATH.exists():
-        print(f"⚠️  Warning: Roster path non trovato: {ROSTER_PATH}")
-        return locomotives
-
-    for xml_file in ROSTER_PATH.glob("*.xml"):
-        if xml_file.name.endswith('.bak'):
-            continue
-
+    for addr_str, loco in document.get('locomotives', {}).items():
         try:
-            tree = ET.parse(xml_file)
-            root = tree.getroot()
-            loco = root.find('locomotive')
-
-            name = loco.get('id', 'Unknown')
-            address = int(loco.get('dccAddress', '0'))
-            mfg = loco.get('mfg', '')
-            model = loco.get('model', '')
-
-            # Leggi functionlabels
-            functions = {}
-            functionlabels = loco.find('functionlabels')
-            if functionlabels is not None:
-                for func in functionlabels.findall('functionlabel'):
-                    num = int(func.get('num', '0'))
-                    label = func.text or f"F{num}"
-                    lockable = func.get('lockable', 'false') == 'true'
-                    functions[num] = {'label': label, 'lockable': lockable}
-
-            locomotives[address] = {
-                'name': f"{name} ({mfg} {model})",
-                'functions': functions
-            }
-        except Exception as e:
+            address = int(addr_str)
+        except (TypeError, ValueError):
             continue
+
+        functions = {}
+        for func in loco.get('functions') or []:
+            num = int(func.get('number', 0))
+            functions[num] = {
+                'label': func.get('label') or f"F{num}",
+                'lockable': func.get('lockable', True)
+            }
+
+        locomotives[address] = {
+            'name': loco.get('name') or str(address),
+            'functions': functions
+        }
 
     return locomotives
 
 
-def load_consists() -> Dict[int, Dict]:
-    """Carica consist configurati."""
+def load_consists(document: Dict, locomotives: Dict[int, dict]) -> Dict[int, Dict]:
+    """Consist dalla configurazione salvata, nella forma che il resto del file legge."""
     consists = {}
 
-    if not CONSIST_FILE.exists():
-        print(f"⚠️  Warning: Consist file non trovato: {CONSIST_FILE}")
-        return consists
+    for addr_str, consist in document.get('consists', {}).items():
+        try:
+            consist_address = int(addr_str)
+        except (TypeError, ValueError):
+            continue
 
-    try:
-        tree = ET.parse(CONSIST_FILE)
-        root = tree.getroot()
+        locos = []
+        for role in ('lead', 'rear'):
+            target = consist.get(f'{role}_address')
+            if not target:
+                continue
+            target = int(target)
+            locos.append({
+                'address': target,
+                'role': role,
+                'name': locomotives.get(target, {}).get('name', str(target))
+            })
 
-        for consist_elem in root.findall('.//consist'):
-            consist_num = int(consist_elem.get('consistNumber', '0'))
-
-            # Leggi locomotive nel consist
-            locos = []
-            for loco_elem in consist_elem.findall('loco'):
-                addr = int(loco_elem.get('dccLocoAddress', '0'))
-                role = loco_elem.get('locoName', '')
-                roster_id = loco_elem.get('locoRosterId', '')
-                locos.append({'address': addr, 'role': role, 'name': roster_id})
-
-            consists[consist_num] = locos
-
-    except Exception as e:
-        print(f"⚠️  Warning: Errore leggendo consist: {e}")
+        consists[consist_address] = locos
 
     return consists
 
 
-def load_consist_modes() -> Dict[int, Dict]:
+def load_consist_modes(consists: Dict[int, Dict]) -> Dict[int, bool]:
     """
-    Load consist configuration from the stored configuration (virtual_mode + locomotives).
+    Virtuale (True) o DCC (False) per ogni consist.
 
-    Returns:
-        dict: {
-            10: {
-                'virtual_mode': True,
-                'lead_address': 1,
-                'rear_address': 5
-            },
-            ...
-        }
+    Letto dalla tabella consist_state, la stessa riga su cui ramifica
+    z21_manager.set_speed, così CLI e backend non possono divergere. Una riga
+    mancante vale virtuale, il default che applica il backend.
     """
-    try:
-        config = load_config()
-        consists_config = config.get('consists', {})
+    modes = {}
 
-        result = {}
-        for consist_addr_str, consist_data in consists_config.items():
-            try:
-                consist_addr = int(consist_addr_str)
-                result[consist_addr] = {
-                    'virtual_mode': consist_data.get('virtual_mode', True),
-                    'lead_address': consist_data.get('lead_address'),
-                    'rear_address': consist_data.get('rear_address')
-                }
-            except (ValueError, KeyError):
-                continue
+    for consist_address in consists:
+        try:
+            state = DataDB.get_consist_state(consist_address)
+            modes[consist_address] = bool(state.get('virtual_mode', True))
+        except Exception as e:
+            print(f"Warning: state of consist {consist_address} unavailable, assuming virtual: {e}")
+            modes[consist_address] = True
 
-        return result
-    except Exception as e:
-        print(f"⚠️  Warning: Could not load consist config: {e}")
-        return {}
+    return modes
 
 
 class LocoController:
@@ -194,11 +153,20 @@ class LocoController:
             print("   - Network working")
             sys.exit(1)
 
-        # Load locomotives and consists from JMRI roster
-        print("\n📂 Loading JMRI roster...")
-        self.locomotives = load_locomotives_from_roster()
-        self.consists = load_consists()
-        self.consist_modes = load_consist_modes()  # Load virtual_mode config
+        # Locomotive, consist e modalità vengono tutti dal database
+        print("\n📂 Loading roster from the database...")
+        try:
+            document = stored_document()
+            if not document:
+                raise RuntimeError("No configuration document stored in database")
+        except RuntimeError as e:
+            print(f"\n❌ ERROR: cannot read the roster from the database: {e}")
+            print("   The roster lives in the Postgres database (DATABASE_URL in backend/.env).")
+            print("   config.seed.json is not used here: it would drive the wrong addresses.")
+            sys.exit(1)
+        self.locomotives = load_locomotives(document)
+        self.consists = load_consists(document, self.locomotives)
+        self.consist_modes = load_consist_modes(self.consists)
 
         # Create complete address list with consists
         self.all_addresses = {}
@@ -210,10 +178,12 @@ class LocoController:
                 loco_names = " + ".join([l['name'].split()[0] for l in locos[:2]])
                 self.all_addresses[consist_num] = f"CONSIST {consist_num} ({loco_names}) 🚂🚂"
 
-        # Mark locomotives in consists
+        # Marca le locomotive in consist e ricorda a quale consist appartiene ognuna
+        self.loco_consist = {}
         for consist_num, locos in self.consists.items():
             for loco in locos:
                 addr = loco['address']
+                self.loco_consist[addr] = consist_num
                 if addr in self.all_addresses:
                     self.all_addresses[addr] += f" [IN CONSIST {consist_num}]"
 
@@ -224,7 +194,7 @@ class LocoController:
 
         if not self.all_addresses:
             print("\n❌ ERROR: No locomotives found in roster!")
-            print("   Check that JMRI has configured locomotives.")
+            print("   Check the locomotives in the stored configuration.")
             sys.exit(1)
 
         if not address:
@@ -251,7 +221,7 @@ class LocoController:
                         print(f"  {addr} - {name}")
 
                 if in_consist:
-                    print("\n⚠️  Locomotives in consists (not individually controllable):")
+                    print("\n⚠️  Locomotives in a consist:")
                     for addr, name in sorted(in_consist.items()):
                         print(f"  {addr} - {name}")
 
@@ -268,25 +238,26 @@ class LocoController:
 
     def _configure_consist_mode(self, address: int):
         """
-        Configure consist mode (Virtual vs DCC) for given address.
+        Imposta is_virtual_consist, lead_address e rear_address per l'indirizzo scelto.
 
-        Sets self.is_virtual_consist, self.lead_address, self.rear_address
-        and prints mode info.
+        Un consist è un consist nella configurazione salvata; se poi le sue locomotive
+        si guidino una per una (virtuale) o tramite CV19 (DCC) cambia come arrivano i
+        comandi, non cos'è il consist.
         """
-        if address in self.consist_modes:
-            mode_config = self.consist_modes[address]
-            if mode_config['virtual_mode']:
+        locos = self.consists.get(address, [])
+        lead = next((l['address'] for l in locos if l['role'] == 'lead'), None)
+        rear = next((l['address'] for l in locos if l['role'] == 'rear'), None)
+
+        if lead and rear:
+            self.lead_address, self.rear_address = lead, rear
+            if self.consist_modes.get(address, True):
                 self.is_virtual_consist = True
-                self.lead_address = mode_config['lead_address']
-                self.rear_address = mode_config['rear_address']
-                print(f"🔀 Virtual Mode: Will control lead ({self.lead_address}) + rear ({self.rear_address}) separately")
+                print(f"🔀 Virtual consist: lead {lead} and rear {rear} driven separately.")
             else:
                 self.is_virtual_consist = False
-                self.lead_address = None
-                self.rear_address = None
-                print(f"🔗 DCC Mode: Consist address {address} configured in decoder (CV19)")
+                print(f"🔗 DCC consist (CV19): speed goes to address {address} only.")
         else:
-            # Single locomotive or unknown consist
+            # Loco singola, o un consist senza entrambe le estremità
             self.is_virtual_consist = False
             self.lead_address = None
             self.rear_address = None
@@ -316,7 +287,7 @@ class LocoController:
                 print(f"  {addr} - {name}")
 
         if in_consist:
-            print("\n⚠️  Locomotives in consist (don't respond individually):")
+            print("\n⚠️  Locomotives in a consist:")
             for addr, name in in_consist.items():
                 print(f"  {addr} - {name}")
 
@@ -405,10 +376,14 @@ OTHER:
         # Indicatore stato corrente
         power_indicator = "⚡ \033[92mPOWER\033[0m" if self.track_power_on else "\033[91m⚡ OFF\033[0m  "
 
-        # Indicatore loco in consist (movimento non controllabile)
+        # Appartenenza a un consist: solo la modalità DCC toglie il movimento
         consist_warning = ""
-        if "[IN CONSIST" in self.all_addresses.get(self.address, ""):
-            consist_warning = " \033[93m⚠️ FUNCTIONS ONLY\033[0m"
+        consist_id = self.loco_consist.get(self.address)
+        if consist_id:
+            if self.consist_modes.get(consist_id, True):
+                consist_warning = f" \033[93m⚠️ IN CONSIST {consist_id}\033[0m"
+            else:
+                consist_warning = " \033[93m⚠️ FUNCTIONS ONLY\033[0m"
 
         # Status line
         status_line = (f"🚂 {loco_name:40s} | "
@@ -719,201 +694,6 @@ OTHER:
         # Aggiorna display
         self.show_status()
 
-    def function_menu(self):
-        """Menu funzioni locomotive - interattivo."""
-        # IMPORTANTE: Controllare prima "[IN CONSIST" (specifico) poi "CONSIST" (generico)
-        # altrimenti "[IN CONSIST 10]" matcha il primo if!
-
-        if "[IN CONSIST" in self.all_addresses.get(self.address, ""):
-            # Locomotiva singola IN consist - può controllare le sue funzioni
-            function_address = self.address
-            loco_data = self.locomotives.get(self.address, {})
-            functions = loco_data.get('functions', {})
-            display_name = f"{self.all_addresses[self.address]} (solo funzioni)"
-        elif "CONSIST" in self.all_addresses.get(self.address, ""):
-            # Consist virtuale - usa la loco lead per le funzioni
-            consist_locos = self.consists.get(self.address, [])
-            lead_address = None
-            lead_name = None
-
-            for loco in consist_locos:
-                if loco['role'].lower() == 'lead':
-                    lead_address = loco['address']
-                    lead_name = loco['name']
-                    break
-
-            if not lead_address:
-                print("\n\n" + "="*60)
-                print("⚠️  LOCO LEAD NON TROVATA NEL CONSIST")
-                print("="*60)
-                print("\nImpossibile controllare funzioni per questo consist.")
-                input("\nPremi INVIO per continuare...")
-                return
-
-            # Usa l'address della loco lead per le funzioni
-            function_address = lead_address
-            loco_data = self.locomotives.get(lead_address, {})
-            functions = loco_data.get('functions', {})
-            display_name = f"{self.all_addresses[self.address]} → Lead: {lead_name}"
-        else:
-            # Locomotiva singola
-            function_address = self.address
-            loco_data = self.locomotives.get(self.address, {})
-            functions = loco_data.get('functions', {})
-            display_name = self.all_addresses[self.address]
-
-        if not functions:
-            print("\n\n" + "="*60)
-            print("⚠️  NESSUNA FUNZIONE DEFINITA")
-            print("="*60)
-            print(f"\nLocomotiva non ha funzioni nel roster.")
-            input("\nPremi INVIO per continuare...")
-            return
-
-        # Sincronizza stato reale funzioni dalla locomotiva
-        print("\n🔄 Lettura stato funzioni dalla locomotiva...", end="", flush=True)
-        loco_info = self.z21.get_loco_info(function_address)
-        if loco_info and 'functions' in loco_info:
-            self.function_states = loco_info['functions']
-            active_funcs = [f"F{k}" for k, v in self.function_states.items() if v]
-            if active_funcs:
-                print(f" ✅ Sincronizzato! Attive: {', '.join(active_funcs[:5])}")
-            else:
-                print(f" ✅ Sincronizzato! Nessuna funzione attiva")
-        else:
-            print(" ⚠️  Impossibile leggere stato (uso default: tutte OFF)")
-        time.sleep(1)
-
-        # Mappa funzioni -> tasti
-        def get_key_for_func(num):
-            if num <= 9:
-                return str(num)
-            else:
-                return chr(ord('a') + (num - 10))
-
-        # Funzione per disegnare menu
-        def draw_menu():
-            # Indicatore stato corrente
-            if self.track_power_on:
-                power_status = "⚡ \033[92mPOWER ON\033[0m"
-            else:
-                power_status = "⚡ \033[91mPOWER OFF\033[0m - Premi TAB per riaccendere"
-
-            print("\033[2J\033[H", end="", flush=True)
-            print("="*60)
-            print(f"FUNZIONI: {display_name}")
-            print(f"Stato: {power_status}")
-            print("="*60)
-            print("\n" + "-"*60)
-            for num in sorted(functions.keys()):
-                label = functions[num]['label']
-                key = get_key_for_func(num)
-                # Emoji + colore per rendere più visibile
-                if self.function_states[num]:
-                    state_display = "🟢 \033[92mON \033[0m"
-                else:
-                    state_display = "🔴 \033[91mOFF\033[0m"
-                print(f"  [{key}] F{num:2d} {label:25s} {state_display}")
-            print("-"*60)
-            print("\nPremi tasto per toggle | TAB = Emergency Stop | q = Esci")
-
-        # Disegna menu iniziale
-        draw_menu()
-
-        # Loop input carattere singolo
-        running = True
-        while running:
-            if select.select([sys.stdin], [], [], 0.1)[0]:
-                cmd = sys.stdin.read(1).lower()
-
-                if cmd == 'q':
-                    running = False
-                elif cmd == '\t':
-                    # Emergency stop (TAB) - sempre attivo anche nel menu funzioni
-                    if self.track_power_on:
-                        # Suono emergency stop (interruttore che scatta)
-                        subprocess.Popen(['afplay', '/System/Library/Sounds/Frog.aiff'],
-                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                        # Toglie corrente (emergenza immediata)
-                        self.z21.track_power_off()
-                        time.sleep(0.3)
-                        # Ferma tutto
-                        self.z21.emergency_stop_all()
-                        time.sleep(0.1)
-                        # Resetta velocità questa loco
-                        self.speed = 0
-                        self.send_speed()  # Uses virtual/DCC mode logic
-                        self.track_power_on = False
-                    else:
-                        # Suono power on
-                        subprocess.Popen(['afplay', '/System/Library/Sounds/Funk.aiff'],
-                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                        # Riaccende corrente
-                        self.z21.track_power_on()
-                        self.track_power_on = True
-                    # Ridisegna menu
-                    draw_menu()
-                elif cmd.isdigit():
-                    num = int(cmd)
-                    if num in functions:
-                        is_lockable = functions[num]['lockable']
-
-                        if is_lockable:
-                            # Funzione toggle (lockable)
-                            self.function_states[num] = not self.function_states[num]
-                            self.z21.set_loco_function(function_address, num,
-                                                      self.function_states[num],
-                                                      self.function_states)
-
-                            # F0 (luci) su consist: sincronizza su tutte le loco
-                            if num == 0 and "CONSIST" in self.all_addresses.get(self.address, ""):
-                                consist_locos = self.consists.get(self.address, [])
-                                for loco in consist_locos:
-                                    if loco['address'] != function_address:
-                                        # Invia F0 anche alle altre loco del consist
-                                        self.z21.set_loco_function(loco['address'], 0,
-                                                                  self.function_states[0],
-                                                                  self.function_states)
-                                        time.sleep(0.05)
-
-                            draw_menu()
-                        else:
-                            # Funzione momentanea (non lockable) - ON poi OFF
-                            self.function_states[num] = True
-                            self.z21.set_loco_function(function_address, num, True,
-                                                      self.function_states)
-                            draw_menu()
-                            time.sleep(0.8)  # Mantieni attivo per 800ms
-                            self.function_states[num] = False
-                            self.z21.set_loco_function(function_address, num, False,
-                                                      self.function_states)
-                            draw_menu()
-
-                elif 'a' <= cmd <= 's':
-                    # a=F10, b=F11, ..., s=F28
-                    num = 10 + (ord(cmd) - ord('a'))
-                    if num in functions:
-                        is_lockable = functions[num]['lockable']
-
-                        if is_lockable:
-                            # Funzione toggle (lockable)
-                            self.function_states[num] = not self.function_states[num]
-                            self.z21.set_loco_function(function_address, num,
-                                                      self.function_states[num],
-                                                      self.function_states)
-                            draw_menu()
-                        else:
-                            # Funzione momentanea (non lockable) - ON poi OFF
-                            self.function_states[num] = True
-                            self.z21.set_loco_function(function_address, num, True,
-                                                      self.function_states)
-                            draw_menu()
-                            time.sleep(0.8)  # Mantieni attivo per 800ms
-                            self.function_states[num] = False
-                            self.z21.set_loco_function(function_address, num, False,
-                                                      self.function_states)
-                            draw_menu()
-
     def list_locomotives(self):
         """List available locomotives."""
         print("\n\n" + "="*60)
@@ -930,12 +710,19 @@ OTHER:
         print(f"CONTROLLING: {self.all_addresses[self.address]}")
         print("="*60)
 
-        # Special warning for loco in consist
-        if "[IN CONSIST" in self.all_addresses.get(self.address, ""):
-            print("\n⚠️  LOCOMOTIVE IN CONSIST:")
-            print("   - MOVEMENT: ❌ Not controllable (use consist)")
-            print("   - FUNCTIONS: ✅ Controllable (press 'f')")
-            print("   - To control movement, select the consist\n")
+        # Loco dentro un consist: solo la modalità DCC le toglie il movimento
+        consist_id = self.loco_consist.get(self.address)
+        if consist_id:
+            partner = next((l['address'] for l in self.consists[consist_id]
+                            if l['address'] != self.address), None)
+            if self.consist_modes.get(consist_id, True):
+                print(f"\n⚠️  Loco {self.address} belongs to virtual consist {consist_id}.")
+                print(f"   It answers its own address, so it can be driven here alone;"
+                      f" consist {consist_id} drives it together with {partner}.\n")
+            else:
+                print(f"\n⚠️  Loco {self.address} belongs to DCC consist {consist_id} (CV19).")
+                print(f"   Its speed answers only to consist address {consist_id};"
+                      f" only functions reach it here.\n")
         else:
             print("\n⚠️  IMPORTANT:")
             print("   - Locomotive must be on track")
