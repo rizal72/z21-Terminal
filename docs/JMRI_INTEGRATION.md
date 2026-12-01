@@ -46,7 +46,10 @@ l'uso quotidiano.
 - Entrambi comunicano con Z21 via protocollo LAN (UDP porta 21105)
 - Ultimo comando inviato ha priorità in caso di controllo simultaneo
 - Eventuali conflitti si risolvono riavviando Z21 o JMRI
-- **Nota polling**: Sincronizzazione funzioni/power funziona perfettamente con JMRI
+- **Nota polling**: con un browser collegato la dashboard rilegge le funzioni dalla Z21 ogni 2
+  secondi, quindi un tasto premuto su JMRI o sul CLI compare da solo entro quel tempo. Gira solo
+  se c'è un client, si ferma se la Z21 non risponde, e non parte nei 1,5 s dopo un comando
+  mandato da noi. La corrente è già letta ogni 500 ms
   - Velocità/direzione: meglio usare solo Python O solo JMRI (non contemporaneamente)
 
 ## Complementarità

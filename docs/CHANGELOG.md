@@ -5,6 +5,53 @@ Active changelog for recent changes. Entries older than ~30 days are moved to
 
 ---
 
+## 2026-12-01 — The dashboard follows a function change made elsewhere
+
+### Backend
+
+- The dashboard read the function states from the Z21 only when a browser connected, so a
+  function turned on from the CLI or from JMRI stayed invisible until a reload. Worse than
+  wrong on screen: XpressNet sends the whole function group (F0-F4, F5-F8, ...), so pressing
+  F0 from the dashboard switched off an F1 that another throttle had turned on, because the
+  byte was built from memory.
+- `set_function` builds that byte from the station, read for the locomotive it is about to
+  address, and falls back to memory only when the station does not answer. Inside the 1.5 s
+  after a function command of ours it uses memory instead: the station may not have applied
+  that command yet, and reading it back would return the old value. Only a function command
+  marks that window; a speed command does not, because it never touches a function bit and
+  the tracking would otherwise keep the poll waiting at every gate crossing.
+- `poll_function_states` keeps the dashboard current. It runs a 0.5 s tick, does a cycle only
+  every 2 s, and only while a browser is connected, the station is online and the track is
+  powered. A cycle reads each physical address once, deduplicated, and broadcasts only the
+  addresses whose functions changed. It never reads in the 1.5 s after a command, and a
+  failed read doubles the gap up to 10 s, back to 2 s as soon as a cycle succeeds. Measured on
+  this layout: 29 to 35 ms per cycle.
+- `sync_changed_functions_from_z21` reads the whole roster before touching any state: a cycle
+  interrupted by a timeout returns with the memory untouched, so the change is reported on
+  the next good cycle instead of being lost. `sync_all_functions_from_z21` now delegates to
+  it, so there is one implementation and a WebSocket connect costs 7 reads, not 9.
+- `get_loco_info` checks the address inside the reply, and the socket is drained before every
+  request in `_send_packet`, not only before this one: a reply that arrives after a timeout
+  used to be read as if it belonged to the next call, and used to fail the track power poll.
+  It takes a timeout (1 s for a command, 0.25 s for the poll) and no longer leaves that
+  timeout set on the socket for the next caller.
+- A dead peer is reported as "no reply", not raised: on Windows an unreachable UDP peer comes
+  back as a socket error (`WinError 10054`) instead of a timeout, and a browser connecting
+  while the station was offline used to lose its WebSocket instead of receiving the initial
+  state.
+
+### Terminal controller
+
+- Nothing to change: it already polls the station every 500 ms, and it gets the stricter reply
+  check for free.
+- Its debug output, and the debug output of `scripts/z21.py` that the backend shares, is ASCII
+  with bracketed tags instead of emoji: the backend runs on the PC too, where a redirected
+  log is written with the system code page and a non-ASCII character raises. Two log lines in
+  `tracking/yolo_tracker.py` used `dT1` and `dT2` with subscript digits and were fixed for the
+  same reason.
+
+---
+
 ## 2026-12-01 — The terminal controller reads the database
 
 ### Terminal controller

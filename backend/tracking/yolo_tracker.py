@@ -606,7 +606,7 @@ class YOLOTracker:
                         (current_time - cdata['last_ignored_delta_t1_time']) > 5.0
                     )
                     if should_print:
-                        log('[WARN]', f"C{consist_id}: Ignored dT₁={delta_t1:+.3f}s (|dT| > {self.delta_t_max_threshold}s)")
+                        log('[WARN]', f"C{consist_id}: Ignored dT1={delta_t1:+.3f}s (|dT| > {self.delta_t_max_threshold}s)")
                         cdata['last_ignored_delta_t1'] = delta_t1
                         cdata['last_ignored_delta_t1_time'] = current_time
                 else:
@@ -640,7 +640,7 @@ class YOLOTracker:
                         (current_time - cdata['last_ignored_delta_t2_time']) > 5.0
                     )
                     if should_print:
-                        log('[WARN]', f"C{consist_id}: Ignored dT₂={delta_t2:+.3f}s (|dT| > {self.delta_t_max_threshold}s)")
+                        log('[WARN]', f"C{consist_id}: Ignored dT2={delta_t2:+.3f}s (|dT| > {self.delta_t_max_threshold}s)")
                         cdata['last_ignored_delta_t2'] = delta_t2
                         cdata['last_ignored_delta_t2_time'] = current_time
                 else:

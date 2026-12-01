@@ -48,16 +48,23 @@ class Z21:
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.sock.settimeout(TIMEOUT)
         if self.verbose:
-            print(f"📡 Z21 Client inizializzato per {ip}:{port}")
+            print(f"[INIT] Z21 client for {ip}:{port}")
 
     def _send_packet(self, header: int, data: bytes = b'') -> None:
-        """Invia un pacchetto alla Z21."""
+        """Invia un pacchetto alla Z21, dopo aver buttato le risposte scadute."""
+        self._drain_socket()
         data_len = 4 + len(data)  # header (2) + length (2) + data
         packet = struct.pack('<HH', data_len, header) + data
-        self.sock.sendto(packet, (self.ip, self.port))
+        try:
+            self.sock.sendto(packet, (self.ip, self.port))
+        except OSError:
+            # Windows risponde con ICMP unreachable invece di lasciar scadere il
+            # timeout: per chi chiama e' lo stesso di nessuna risposta.
+            pass
 
     def _receive_packet(self, timeout: float = TIMEOUT) -> Optional[Tuple[int, bytes]]:
-        """Riceve un pacchetto dalla Z21."""
+        """Riceve un pacchetto dalla Z21, senza lasciare il timeout cambiato al socket."""
+        previous = self.sock.gettimeout()
         self.sock.settimeout(timeout)
         try:
             data, addr = self.sock.recvfrom(1024)
@@ -67,13 +74,29 @@ class Z21:
             data_len, header = struct.unpack('<HH', data[:4])
             payload = data[4:data_len]
             return header, payload
-        except socket.timeout:
+        except (socket.timeout, OSError):
+            # Un peer irraggiungibile arriva qui come ConnectionResetError su Windows
             return None
+        finally:
+            self.sock.settimeout(previous)
+
+    def _drain_socket(self) -> None:
+        """Scarta le risposte rimaste in coda da una richiesta gia' scaduta."""
+        previous = self.sock.gettimeout()
+        self.sock.setblocking(False)
+        try:
+            while True:
+                try:
+                    self.sock.recvfrom(1024)
+                except OSError:
+                    break
+        finally:
+            self.sock.settimeout(previous)
 
     def get_serial_number(self) -> Optional[int]:
         """Legge il numero seriale della Z21."""
         if self.verbose:
-            print("\n🔍 Richiesta numero seriale Z21...")
+            print("\n[GET] Requesting Z21 serial number...")
         self._send_packet(self.LAN_GET_SERIAL_NUMBER)
 
         response = self._receive_packet()
@@ -82,15 +105,15 @@ class Z21:
             if header == self.LAN_GET_SERIAL_NUMBER and len(data) >= 4:
                 serial = struct.unpack('<I', data[:4])[0]
                 if self.verbose:
-                    print(f"✅ Serial Number: {serial}")
+                    print(f"[OK] Serial Number: {serial}")
                 return serial
         if self.verbose:
-            print("❌ Nessuna risposta")
+            print("[FAIL] No reply")
         return None
 
     def get_hw_info(self) -> Optional[dict]:
         """Legge info hardware della Z21."""
-        print("\n🔍 Richiesta info hardware Z21...")
+        print("\n[GET] Requesting Z21 hardware info...")
         self._send_packet(self.LAN_GET_HWINFO)
 
         response = self._receive_packet()
@@ -102,10 +125,10 @@ class Z21:
                     'hw_type': hw_type,
                     'fw_version': f"{(fw_version >> 8) & 0xFF}.{fw_version & 0xFF}"
                 }
-                print(f"✅ Hardware Type: 0x{hw_type:04X}")
-                print(f"✅ Firmware Version: {info['fw_version']}")
+                print(f"[OK] Hardware Type: 0x{hw_type:04X}")
+                print(f"[OK] Firmware Version: {info['fw_version']}")
                 return info
-        print("❌ Nessuna risposta")
+        print("[FAIL] No reply")
         return None
 
     def get_status(self) -> Optional[dict]:
@@ -126,7 +149,7 @@ class Z21:
             None se errore
         """
         if self.verbose:
-            print("\n🔍 Richiesta stato sistema Z21...")
+            print("\n[GET] Requesting Z21 system status...")
 
         self._send_packet(self.LAN_GET_STATUS)
 
@@ -175,22 +198,22 @@ class Z21:
                 }
 
                 if self.verbose:
-                    print(f"✅ Status: Power={'ON' if result['track_power_on'] else 'OFF'}, "
+                    print(f"[OK] Status: Power={'ON' if result['track_power_on'] else 'OFF'}, "
                           f"Emergency={'YES' if emergency_stop else 'NO'}")
-                    print(f"📊 Telemetry: Current={main_current}mA, "
+                    print(f"[INFO] Telemetry: Current={main_current}mA, "
                           f"Voltage={supply_voltage/1000.0:.1f}V, "
-                          f"Temp={float(temperature):.1f}°C")
+                          f"Temp={float(temperature):.1f}C")
 
                 return result
 
             if self.verbose:
-                print(f"⚠️  Risposta inattesa (header: 0x{header:04X}, data: {data.hex()})")
+                print(f"[WARN]  Unexpected reply (header: 0x{header:04X}, data: {data.hex()})")
 
         if self.verbose:
-            print("❌ Nessuna risposta")
+            print("[FAIL] No reply")
         return None
 
-    def get_loco_info(self, address: int) -> Optional[dict]:
+    def get_loco_info(self, address: int, timeout: float = 1.0) -> Optional[dict]:
         """
         Legge info complete su una locomotiva (velocità, direzione, funzioni).
 
@@ -199,7 +222,7 @@ class Z21:
             None se errore
         """
         if self.verbose:
-            print(f"\n🚂 Richiesta info locomotiva address {address}...")
+            print(f"\n[SEND] Requesting info for address {address}...")
 
         # Prepara richiesta XpressNet: 0xE3 0xF0 [MSB addr] [LSB addr] [XOR]
         msb = (address >> 8) & 0x3F
@@ -211,20 +234,28 @@ class Z21:
             xor ^= b
 
         data = xpressnet_data + bytes([xor])
-        self._send_packet(0x0040, data)  # X-Bus tunnel
+        self._send_packet(0x0040, data)  # X-Bus tunnel (svuota prima le risposte scadute)
 
-        response = self._receive_packet(timeout=1.0)
+        response = self._receive_packet(timeout=timeout)
         if not response:
             if self.verbose:
-                print("❌ Nessuna risposta")
+                print("[FAIL] No reply")
             return None
 
         header, resp_data = response
 
-        # Risposta: header 0x0040, data: [0xEF] [subheader] [addr MSB] [addr LSB] [speed/dir] [F0-F4] [F5-F12] [F13-F20] [F21-F28] [XOR]
+        # Risposta: header 0x0040, data: [0xEF] [addr MSB] [addr LSB] [0x04]
+        # [speed/dir] [F0-F4] [F5-F12] [F13-F20] [F21-F28] [XOR]
         if len(resp_data) < 8 or resp_data[0] != 0xEF:
             if self.verbose:
-                print(f"❌ Risposta non valida: {resp_data.hex()}")
+                print(f"[FAIL] Invalid reply: {resp_data.hex()}")
+            return None
+
+        # Un pacchetto di un'altra locomotiva non deve essere letto come questa
+        reply_address = ((resp_data[1] & 0x3F) << 8) | resp_data[2]
+        if reply_address != address:
+            if self.verbose:
+                print(f"[FAIL] Reply for address {reply_address}, expected {address}")
             return None
 
         # Parse risposta
@@ -267,12 +298,12 @@ class Z21:
         }
 
         if self.verbose:
-            print(f"✅ Loco {address}: speed={speed}, dir={'FWD' if direction else 'REV'}")
+            print(f"[OK] Loco {address}: speed={speed}, dir={'FWD' if direction else 'REV'}")
             active_funcs = [f"F{k}" for k, v in functions.items() if v]
             if active_funcs:
-                print(f"   Funzioni attive: {', '.join(active_funcs)}")
+                print(f"   Active functions: {', '.join(active_funcs)}")
             else:
-                print(f"   Nessuna funzione attiva")
+                print(f"   No active functions")
 
         return result
 
@@ -286,7 +317,7 @@ class Z21:
             forward: True=avanti, False=indietro
         """
         if self.verbose:
-            print(f"\n🚂 Comando locomotiva address {address}: speed={speed}, forward={forward}")
+            print(f"\n[SEND] Command for address {address}: speed={speed}, forward={forward}")
 
         # XpressNet LAN_X_SET_LOCO_DRIVE format
         msb = (address >> 8) & 0x3F
@@ -321,8 +352,8 @@ class Z21:
                 header, resp_data = response
                 print(f"   Risposta: header=0x{header:04X}, data={resp_data.hex()}")
             else:
-                print("   Nessuna risposta (normale)")
-            print("✅ Comando inviato")
+                print("   No reply (normale)")
+            print("[OK] Command sent")
         return True
 
     def emergency_stop_all(self) -> bool:
@@ -331,7 +362,7 @@ class Z21:
         Equivalente al pulsante STOP della Z21.
         """
         if self.verbose:
-            print(f"\n🚨 EMERGENCY STOP - Fermo tutte le locomotive!")
+            print(f"\n[STOP] EMERGENCY STOP - all locomotives stopped")
 
         # XpressNet command: STOP (0x80 0x80)
         xpressnet_data = bytes([0x80, 0x80])
@@ -341,7 +372,7 @@ class Z21:
         self._send_packet(0x0040, data)  # X-Bus tunnel
 
         if self.verbose:
-            print("✅ Comando STOP inviato")
+            print("[OK] STOP command sent")
         return True
 
     def track_power_off(self) -> bool:
@@ -349,7 +380,7 @@ class Z21:
         Spegne la corrente sui binari.
         """
         if self.verbose:
-            print(f"\n⚡ POWER OFF - Spengo corrente binari")
+            print(f"\n[POWER] POWER OFF - cutting track power")
 
         # XpressNet command: Track power off (0x21 0x80)
         xpressnet_data = bytes([0x21, 0x80])
@@ -359,7 +390,7 @@ class Z21:
         self._send_packet(0x0040, data)  # X-Bus tunnel
 
         if self.verbose:
-            print("✅ Comando POWER OFF inviato")
+            print("[OK] POWER OFF command sent")
         return True
 
     def track_power_on(self) -> bool:
@@ -367,7 +398,7 @@ class Z21:
         Accende la corrente sui binari.
         """
         if self.verbose:
-            print(f"\n⚡ POWER ON - Accendo corrente binari")
+            print(f"\n[POWER] POWER ON - track power on")
 
         # XpressNet command: Track power on (0x21 0x81)
         xpressnet_data = bytes([0x21, 0x81])
@@ -377,7 +408,7 @@ class Z21:
         self._send_packet(0x0040, data)  # X-Bus tunnel
 
         if self.verbose:
-            print("✅ Comando POWER ON inviato")
+            print("[OK] POWER ON command sent")
         return True
 
     def set_loco_function(self, address: int, function_num: int, state: bool,
@@ -395,7 +426,7 @@ class Z21:
             True se comando inviato con successo
         """
         if self.verbose:
-            print(f"\n🔧 Funzione F{function_num} → {'ON' if state else 'OFF'} (loco {address})")
+            print(f"\n[SEND] Funzione F{function_num} -> {'ON' if state else 'OFF'} (loco {address})")
 
         msb = (address >> 8) & 0x3F
         lsb = address & 0xFF
@@ -450,7 +481,7 @@ class Z21:
                     func_byte |= (1 << (i - 21))
         else:
             if self.verbose:
-                print(f"❌ Funzione F{function_num} non valida (0-28)")
+                print(f"[FAIL] Invalid function F{function_num} (0-28)")
             return False
 
         xpressnet_data = bytes([0xE4, subheader, msb, lsb, func_byte])
@@ -466,20 +497,20 @@ class Z21:
         self._send_packet(0x0040, data)  # X-Bus tunnel
 
         if self.verbose:
-            print("✅ Comando funzione inviato")
+            print("[OK] Function command sent")
         return True
 
     def read_cv_on_main(self, address: int, cv_number: int, timeout: float = 2.0, retries: int = 3) -> Optional[int]:
         """
         Legge un CV in POM (Program On Main / operations mode) usando Ops Byte Verify.
 
-        ⚠️  NOTA: Successo ~50% su decoder ESU (instabile)
+        [WARN] Successo ~50% su decoder ESU (instabile)
         Consigliato: retry multipli (default 3)
 
         NOTA decoder:
-        - ❌ Hornby TXS (loco 7): Non supporta POM Read
-        - ⚠️  ESU LokPilot/LokSound: Supportano ma instabile (~50% successo)
-        - ✅ Comando XpressNet: E6 30 [addr] [E4] [cv_lsb] [xor]
+        - [FAIL] Hornby TXS (loco 7): Non supporta POM Read
+        - [WARN] ESU LokPilot/LokSound: Supportano ma instabile (~50% successo)
+        - [OK] Comando XpressNet: E6 30 [addr] [E4] [cv_lsb] [xor]
 
         Args:
             address: DCC address della locomotiva
@@ -491,7 +522,7 @@ class Z21:
             Valore CV (0-255) o None se errore/timeout
         """
         if self.verbose:
-            print(f"\n📖 Lettura CV{cv_number} da address {address} (POM - Ops Byte Read)...")
+            print(f"\n[GET] Reading CV{cv_number} from address {address} (POM - Ops Byte Read)...")
 
         # Prima "sveglia" la locomotiva con una query
         if self.verbose:
@@ -548,7 +579,7 @@ class Z21:
                         # Controllo errori XpressNet (0x61)
                         if payload[0] == 0x61:
                             if self.verbose:
-                                print(f"   ⚠️  Error 0x{payload[1]:02x}")
+                                print(f"   [WARN]  Error 0x{payload[1]:02x}")
                             got_error = True
                             break  # Esci dal while, riprova nel for
 
@@ -558,7 +589,7 @@ class Z21:
                             value = payload[4]
 
                             if self.verbose:
-                                print(f"✅ CV{cv_number} = {value}")
+                                print(f"[OK] CV{cv_number} = {value}")
                             return value
 
             # Se abbiamo ricevuto errore, riprova
@@ -566,7 +597,7 @@ class Z21:
                 continue
 
         if self.verbose:
-            print(f"❌ Nessuna risposta dopo {retries} tentativi")
+            print(f"[FAIL] No reply after {retries} attempts")
             print("   Possibili cause:")
             print("   - Decoder non supporta CV read in operations mode (POM)")
             print("   - Locomotiva non sul binario o spenta")
@@ -594,11 +625,11 @@ class Z21:
 
         if not (0 <= value <= 255):
             if self.verbose:
-                print(f"❌ Valore CV fuori range: {value} (deve essere 0-255)")
+                print(f"[FAIL] CV value out of range: {value} (must be 0-255)")
             return False
 
         if self.verbose:
-            print(f"\n✍️  Scrittura CV{cv_number} = {value} su address {address} (POM - Ops Mode Write)...")
+            print(f"\n[SET]  Writing CV{cv_number} = {value} to address {address} (POM - Ops Mode Write)...")
 
         # CV number nel protocollo parte da 0 (CV1 = 0)
         cv_address = cv_number - 1
@@ -629,7 +660,7 @@ class Z21:
         # WRITE (E6 30): Z21 NON invia ACK per successo
         # Fire-and-forget approach (come JMRI) per velocità massima
         if self.verbose:
-            print(f"✅ CV{cv_number} = {value} comando inviato (fire-and-forget)")
+            print(f"[OK] CV{cv_number} = {value} command sent (fire-and-forget)")
         return True
 
     def close(self):
@@ -637,7 +668,7 @@ class Z21:
         self._send_packet(self.LAN_LOGOFF)
         self.sock.close()
         if self.verbose:
-            print("\n👋 Connessione Z21 chiusa")
+            print("\n[CLOSE] Z21 connection closed")
 
 
 def main():
@@ -666,11 +697,11 @@ def main():
         print("=" * 60)
 
         if serial or hw_info:
-            print("✅ Connessione Z21 funzionante!")
-            print("\n⚠️  Per controllare le locomotive usa:")
+            print("[OK] Z21 connection works")
+            print("\n[WARN]  To control locomotives use:")
             print("   z21.set_loco_speed(address=1, speed=20, forward=True)")
         else:
-            print("❌ Impossibile comunicare con Z21")
+            print("[FAIL] Cannot talk to the Z21")
             print("   Verifica:")
             print("   - Z21 accesa e connessa alla rete")
             print("   - IP corretto: 192.168.1.111")

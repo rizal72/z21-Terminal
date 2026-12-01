@@ -13,6 +13,7 @@ Currently consolidated for simplicity. Revisit if state management becomes compl
 """
 import sys
 import json
+import time
 from pathlib import Path
 
 # Add scripts directory to path per importare z21.py
@@ -51,6 +52,7 @@ class Z21Manager:
         self.z21 = None
         self.config_path = config_path or get_config_path()  # Use centralized config path
         self.consist_state = {}  # {address: {'speed': 0, 'direction': 'forward', 'power': True, 'functions': {}}}
+        self.last_command_time = 0.0  # monotonic: l'ultimo comando mandato, per il poll
         self.persisted_state = self._load_persisted_state()  # Load virtual_mode from file
         self.reference_locos = reference_locos or {}  # Reference loco strategy from config
         self.timing_thresholds = timing_thresholds or {'warning': 1.0, 'critical': 1.5}  # Timing thresholds from config
@@ -162,31 +164,24 @@ class Z21Manager:
 
         return False
 
-    def sync_all_functions_from_z21(self):
+    def sync_all_functions_from_z21(self, timeout: float = 0.25):
         """
-        Sync function states from Z21 for all consists and locomotives.
-        Called on WebSocket connect to ensure UI has fresh state.
+        Rilegge tutte le funzioni dalla stazione, una volta per locomotiva fisica.
+
+        Usata all'apertura di una connessione WebSocket: la dashboard deve partire con
+        lo stato vero, non con quello che ricorda il backend.
 
         Returns:
-            tuple: (consist_count, locomotive_count, failed_count)
+            tuple: (consist sincronizzati, locomotive sincronizzate, falliti)
         """
-        synced_consists = 0
-        synced_locos = 0
-        failed = 0
+        changed = self.sync_changed_functions_from_z21(timeout=timeout)
+        if changed is None:
+            return (0, 0, len(self.consist_state))
 
-        for address, state in self.consist_state.items():
-            locomotives = state.get('locomotives', [])
-            is_consist = len(locomotives) > 1
-
-            if self._sync_functions_for_address(address):
-                if is_consist:
-                    synced_consists += 1
-                else:
-                    synced_locos += 1
-            else:
-                failed += 1
-
-        return (synced_consists, synced_locos, failed)
+        consists = sum(1 for state in self.consist_state.values()
+                       if len(state.get('locomotives', [])) > 1)
+        locos = len(self.consist_state) - consists
+        return (consists, locos, 0)
 
     def set_speed(self, address, speed, forward=True, is_auto_compensation=False):
         """
@@ -411,6 +406,96 @@ class Z21Manager:
             print(f"Error setting speed for address {address}: {e}")
             return False
 
+    def _mark_command(self):
+        """Segna l'istante di un comando: il poll non legge mentre la stazione lo applica."""
+        self.last_command_time = time.monotonic()
+
+    def sync_changed_functions_from_z21(self, timeout: float = 0.25):
+        """
+        Rilegge le funzioni di ogni indirizzo fisico e ritorna quelli cambiati.
+
+        Solo i membri di consist vivono sotto l'indirizzo del consist, quindi ogni
+        locomotiva fisica viene letta una volta sola e il risultato si propaga sia alla
+        locomotiva sia al consist di cui e' la lead.
+
+        Returns:
+            list: indirizzi di consist_state con almeno una funzione cambiata
+            None: la stazione non ha risposto, il chiamante deve rallentare
+        """
+        if not self.z21:
+            return None
+
+        physical = []
+        for state in self.consist_state.values():
+            locos = state.get('locomotives', [])
+            target = locos[0]['address'] if locos else state.get('address')
+            if target and target not in physical:
+                physical.append(target)
+
+        # Prima si legge tutto: se la stazione si ferma a meta' giro non si tocca niente,
+        # altrimenti il giro dopo troverebbe i valori gia' aggiornati e non manderebbe
+        # mai la notifica alla dashboard.
+        reported = {}
+        for physical_address in physical:
+            try:
+                info = self.z21.get_loco_info(physical_address, timeout=timeout)
+            except Exception as e:
+                log('[WARN]', f"Could not read address {physical_address}: {e}")
+                return None
+            if not info or 'functions' not in info:
+                return None
+            reported[physical_address] = info['functions']
+
+        changed = []
+        for address, state in self.consist_state.items():
+            locos = state.get('locomotives', [])
+            target = locos[0]['address'] if locos else state.get('address')
+            functions = reported.get(target)
+            if not functions:
+                continue
+            for fn_num, fn_state in functions.items():
+                if fn_num in state['functions'] and state['functions'][fn_num] != fn_state:
+                    state['functions'][fn_num] = fn_state
+                    if address not in changed:
+                        changed.append(address)
+
+        return changed
+
+    def _current_functions(self, address):
+        """
+        Stato funzioni come lo riporta la stazione, con la memoria come ripiego.
+
+        XpressNet manda l'intero gruppo (F0-F4, F5-F8, ...), quindi il byte va costruito
+        da quello che c'e' sul binario adesso: un altro throttle (CLI, JMRI) puo' aver
+        acceso una funzione dello stesso gruppo, e la memoria la spegnerebbe in silenzio.
+        """
+        # Dentro la finestra di assestamento la memoria e' piu' fresca della stazione:
+        # un comando appena mandato puo' non essere ancora arrivato al decoder, e
+        # leggerlo adesso vorrebbe dire rimandare indietro il valore vecchio.
+        if time.monotonic() - self.last_command_time < 1.5:
+            state = self.consist_state.get(address)
+            if state:
+                return dict(state['functions'])
+
+        try:
+            info = self.z21.get_loco_info(address, timeout=0.3)
+            if info and 'functions' in info:
+                state = self.consist_state.get(address)
+                if state:
+                    # Quello che la stazione riporta vale piu' della memoria: senza
+                    # questo, il clic successivo dentro la finestra ripartirebbe dal
+                    # valore vecchio e spegnerebbe la funzione appena letta.
+                    for fn_num, fn_state in info['functions'].items():
+                        if fn_num in state['functions']:
+                            state['functions'][fn_num] = fn_state
+                    return dict(state['functions'])
+                return dict(info['functions'])
+        except Exception as e:
+            log('[WARN]', f"Could not read functions of address {address}: {e}")
+
+        state = self.consist_state.get(address)
+        return dict(state['functions']) if state else {}
+
     def set_function(self, address, function_number, state):
         """
         Imposta funzione F0-F28
@@ -450,22 +535,21 @@ class Z21Manager:
                 # Single locomotive
                 target_addresses = [address]
 
-            # Get current function states
-            current_functions = {}
-            if address in self.consist_state:
-                current_functions = self.consist_state[address]['functions'].copy()
-
-            # Update the specific function
-            current_functions[function_number] = state
-
-            # Send command to Z21 for each target locomotive
+            # Send command to Z21 for each target locomotive, built from what that
+            # locomotive reports now (see _current_functions)
             success = True
             for target_addr in target_addresses:
+                current_functions = self._current_functions(target_addr)
+                current_functions[function_number] = state
                 try:
                     self.z21.set_loco_function(target_addr, function_number, state, current_functions)
                 except Exception as e:
                     log('[FAIL]', f"Error for address {target_addr}: {e}")
                     success = False
+
+            # Solo adesso: marcare prima farebbe credere a _current_functions che un
+            # comando sia appena partito, e leggerebbe la memoria invece della stazione.
+            self._mark_command()
 
             # Update state in consist
             if address in self.consist_state:

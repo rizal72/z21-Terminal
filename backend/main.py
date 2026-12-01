@@ -68,6 +68,7 @@ loco_start_times: Dict[int, float] = {}  # Track locomotive movement start times
 
 polling_task = None
 health_check_task = None
+function_poll_task = None
 last_track_power_state = True
 z21_online = False
 z21_consecutive_failures = 0  # Track consecutive health check failures (requires 2 before marking offline)
@@ -107,6 +108,62 @@ async def poll_track_power():
 
         except Exception as e:
             print(f"Error polling track power: {e}")
+
+
+FUNCTION_POLL_INTERVAL = 2.0      # passo normale, solo con un browser collegato
+FUNCTION_POLL_TIMEOUT = 0.25      # una lettura lenta non deve fermare il loop
+FUNCTION_POLL_SETTLE = 1.5        # nessuna lettura subito dopo un nostro comando
+FUNCTION_POLL_TICK = 0.5          # granularità del ciclo, così le attese non si sommano
+
+
+async def poll_function_states():
+    """
+    Follows a function change made by another throttle (the CLI, JMRI).
+
+    XpressNet sends the whole function group, so a stale state does not only show
+    wrong: the next press from the dashboard would switch off a function it does not
+    know is on. Nothing runs with the dashboard closed. The tick is short and the gap
+    between two cycles is explicit, so waiting for a command to settle costs at most
+    half a second instead of a whole interval.
+    """
+    global connected_clients
+
+    interval = FUNCTION_POLL_INTERVAL
+    last_cycle = 0.0
+    log('[INIT]', f"Starting function state polling ({FUNCTION_POLL_INTERVAL}s interval)")
+
+    while True:
+        await asyncio.sleep(FUNCTION_POLL_TICK)
+
+        if not z21_manager or not z21_manager.z21:
+            continue
+        if not connected_clients:
+            continue
+        if not z21_online or not last_track_power_state:
+            continue
+        # Un comando nostro è appena partito: la stazione non ha ancora finito di applicarlo
+        if time.monotonic() - z21_manager.last_command_time < FUNCTION_POLL_SETTLE:
+            continue
+        if time.monotonic() - last_cycle < interval:
+            continue
+
+        last_cycle = time.monotonic()
+        try:
+            changed = z21_manager.sync_changed_functions_from_z21(timeout=FUNCTION_POLL_TIMEOUT)
+            if changed is None:
+                # La stazione non risponde: si allunga il passo invece di insistere
+                interval = min(interval * 2, 10.0)
+                continue
+
+            for address in changed:
+                await broadcast_state_update(address)
+
+            # Un giro riuscito riporta il passo normale
+            interval = FUNCTION_POLL_INTERVAL
+
+        except Exception as e:
+            print(f"Error polling function states: {e}")
+            interval = min(interval * 2, 10.0)
 
 
 async def health_check_z21():
@@ -175,7 +232,7 @@ async def health_check_z21():
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Startup and shutdown events"""
-    global z21_manager, tracking_manager, consist_data, locomotive_data, polling_task, health_check_task, last_track_power_state, z21_online, controllers_config, timing_thresholds, reference_locos, tracked_consist_ids, debug_enabled
+    global z21_manager, tracking_manager, consist_data, locomotive_data, polling_task, health_check_task, function_poll_task, last_track_power_state, z21_online, controllers_config, timing_thresholds, reference_locos, tracked_consist_ids, debug_enabled
 
     # Filter out repetitive telemetry GET logs (called every 5s)
     import logging
@@ -411,6 +468,7 @@ async def lifespan(app: FastAPI):
         # Start background polling tasks
         polling_task = asyncio.create_task(poll_track_power())
         health_check_task = asyncio.create_task(health_check_z21())
+        function_poll_task = asyncio.create_task(poll_function_states())
 
         # Initialize Tracking Manager
         log('[INIT]', f"Initializing Tracking Manager...")
@@ -466,6 +524,12 @@ async def lifespan(app: FastAPI):
         health_check_task.cancel()
         try:
             await health_check_task
+        except asyncio.CancelledError:
+            pass
+    if function_poll_task:
+        function_poll_task.cancel()
+        try:
+            await function_poll_task
         except asyncio.CancelledError:
             pass
     if tracking_manager:

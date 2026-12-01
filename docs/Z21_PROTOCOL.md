@@ -71,13 +71,23 @@ Scenario: Spegni Z21 (con power ON o OFF, non importa)
 [0xE3] [0xF0] [MSB addr] [LSB addr] [XOR]
 ```
 
-**Risposta**:
+**Risposta** (misurata: indirizzo 5, velocità 0, avanti):
 ```
-[0xEF] [subheader] [addr] [speed/dir] [F0-F4] [F5-F12] [F13-F20] [F21-F28] [XOR]
+ef 00 05 04 80 00 00 00 00 00 00 00 00 00 00 00 6e
+[0xEF] [addr MSB] [addr LSB] [0x04] [speed/dir] [F0-F4] [F5-F12] [F13-F20] [F21-F28] ... [XOR]
 ```
 
 - Parsing bit per bit di tutte le 29 funzioni (F0-F28)
 - Usato per sincronizzazione stato controller
+- L'indirizzo sta in `[1] & 0x3F` (alto) e `[2]` (basso): va confrontato con quello
+  richiesto. Una risposta arrivata dopo un timeout appartiene alla richiesta precedente,
+  e senza il confronto viene letta come se fosse di questa locomotiva.
+- Per lo stesso motivo il socket viene svuotato prima di ogni invio (`_send_packet`
+  chiama `_drain_socket`): una risposta scaduta non deve essere presa per quella di
+  un'altra chiamata, nemmeno dal controllo della corrente.
+- Il timeout è un parametro: 1 s per un comando, 0,25 s per il polling, dove una lettura
+  lenta non deve fermare il ciclo. `_receive_packet` lo rimette com'era dopo ogni lettura,
+  così un chiamante non eredita il timeout di quello precedente.
 
 ### Controllo movimento (0xE4 0x13)
 
@@ -98,7 +108,12 @@ Scenario: Spegni Z21 (con power ON o OFF, non importa)
 - Gruppo 4 (F13-F20): subheader **0x23**
 - Gruppo 5 (F21-F28): subheader **0x28**
 
-⚠️ **NOTA**: Ogni comando invia stato completo del gruppo (non toggle singolo bit)
+⚠️ La Z21 non risponde con un ACK: il comando è "fire and forget".
+
+**NOTA**: ogni comando invia lo stato completo del gruppo, non il singolo bit. Un byte
+costruito da una memoria vecchia spegne le altre funzioni dello stesso gruppo: prima di
+mandare va letto lo stato dalla stazione (`z21_manager._current_functions`), altrimenti
+un F1 acceso da un altro throttle (CLI, JMRI) si spegne premendo F0 dalla dashboard.
 
 ### Emergency stop (0x80 0x80)
 
