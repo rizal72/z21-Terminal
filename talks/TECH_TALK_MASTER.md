@@ -535,8 +535,8 @@ L'architettura rispetta una separazione ferrea delle responsabilità:
    elettrico hardware e non una curva tarata male: blocca quindi la proposta di scrittura sulle CV e
    mostra solo una simulazione della modifica, lasciando sempre all'operatore la decisione finale.
 
-Così il percorso iniziato con quel primo script da terminale arriva a compimento. Quattro locomotive
-chiuse in un armadio di legno al piano di sopra diventano una linea IoT completa, dal singolo
+Così il percorso iniziato con quel primo script da terminale arriva a compimento. Un trenino chiuso
+in un armadio di legno al piano di sopra diventa una linea IoT completa, dal singolo
 pacchetto UDP mandato sui binari fino alla diagnosi assistita sui manuali di manutenzione:
 abbastanza piccola da stare in una stanza di casa, e abbastanza vera da mostrare come si governa una
 flotta industriale.

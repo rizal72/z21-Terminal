@@ -261,7 +261,7 @@ modulo di ricerca e diagnosi che **legge i dati senza mai interferire con Z21-Te
    male: blocca quindi la proposta di scrittura sulle CV e mostra solo una simulazione della modifica,
    lasciando sempre all'operatore la decisione finale.
 
-Quattro locomotive in un armadio diventano così una dimostrazione completa, dal singolo pacchetto
+Un trenino in un armadio diventa così una dimostrazione completa, dal singolo pacchetto
 UDP mandato sui binari fino alla diagnosi assistita sui manuali tecnici, di come si governa una
 flotta IoT industriale.
 

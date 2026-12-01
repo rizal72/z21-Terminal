@@ -91,21 +91,26 @@
     background: rgba(255,255,255,.09);
   }
   .progress i {
-    display: block; height: 100%; width: 50%; background: var(--amber);
+    display: block; height: 100%; width: 100%; background: var(--amber);
     box-shadow: 0 0 14px var(--amber); transition: transform .7s cubic-bezier(.22,.61,.36,1);
     transform-origin: left;
   }
   .slide--terminal .lead, .slide--terminal h1 { text-shadow: 0 0 60px rgba(0,0,0,.35); }
+  .close p { margin: 0; }
+  .close p + p { margin-top: 16px; }
+  .close p:last-child { color: var(--amber); }
+  .close__list span { display: inline-block; }
 
   /* ---- split slides: testo a sinistra, scena a destra ---- */
   .slide--split {
-    grid-template-columns: minmax(0, 1fr) minmax(280px, .95fr);
-    align-items: center; gap: clamp(20px, 3.5vw, 56px);
+    grid-template-columns: minmax(0, 1.1fr) minmax(260px, .9fr);
+    align-items: center; gap: clamp(20px, 3vw, 48px);
   }
-  .slide--split h1 { font-size: clamp(36px, 5.2vw, 88px); }
-  .slide--split .defs { margin-top: 26px; max-width: 46ch; }
+  .slide--split h1 { font-size: clamp(36px, 4.4vw, 80px); }
+  .slide--split .defs { margin-top: 26px; max-width: none; }
   .copy { min-width: 0; }
   .scene { position: relative; width: 100%; height: min(72vh, 600px); }
+  .slide--split .scene { translate: 0 2.5vh; }
   .scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 
   .scene__rails { filter: drop-shadow(0 0 7px rgba(255,149,0,.35)); }
@@ -177,18 +182,22 @@
   [data-scene="map"][data-step="3"] .cone { opacity: 1; }
 
   /* ---- scena: un database ---- */
-  .scene--db .db { position: relative; width: 100%; height: 100%; }
-  .db__files { position: absolute; left: 0; top: 18%; display: grid; gap: 10px; opacity: 0; transition: opacity .7s ease-in-out; }
-  .db__file { border: 1px solid rgba(255,255,255,.18); border-radius: 6px; padding: 8px 14px; font-family: var(--mono); font-size: 11px; color: rgba(255,255,255,.6); background: rgba(20,20,22,.9); }
-  .db__file b { display: block; color: var(--amber); font-size: 10px; letter-spacing: .18em; }
-  .db__pg { position: absolute; right: 0; top: 26%; width: 56%; text-align: center; opacity: 0; transform: translateY(10px); transition: opacity .7s ease-in-out, transform .7s cubic-bezier(.22,.61,.36,1); }
-  .db__cyl { width: 92px; height: 96px; margin: 0 auto 14px; border: 2px solid var(--green); border-radius: 50% / 18%; position: relative; }
-  .db__cyl::before, .db__cyl::after { content: ""; position: absolute; left: 0; right: 0; height: 26px; border-bottom: 2px solid rgba(6,214,160,.55); border-radius: 50% / 50%; }
-  .db__cyl::before { top: 18px; }
-  .db__cyl::after { top: 40px; }
-  .db__name { margin: 0; font-family: var(--mono); font-size: 12px; color: rgba(255,255,255,.75); }
-  .db__lock { margin: 10px 0 0; font-family: var(--mono); font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--green); opacity: 0; transition: opacity .6s ease-in-out; }
+  .scene--db { container-type: size; }
+  .scene--db .db { width: 100%; height: 100%; display: grid; grid-template-columns: auto minmax(40px, 36cqw) 28cqw; justify-content: center; align-items: center; }
+  .db__files { display: grid; gap: 3.6cqw; justify-self: start; opacity: 0; transition: opacity .7s ease-in-out; }
+  .db__file { height: 16cqw; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; min-width: 31cqw; padding: 0 4.8cqw; border: 1px solid rgba(255,255,255,.18); border-radius: 6px; font-family: var(--mono); font-size: 3.3cqw; color: rgba(255,255,255,.6); background: rgba(20,20,22,.9); }
+  .db__file b { color: var(--amber); font-size: 3cqw; letter-spacing: .18em; }
+  .db__aria { height: 36cqw; width: 100%; }
+  .db__aria path { stroke: var(--amber); stroke-width: 1.6; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset .9s ease-in-out; }
+  .db__pg { position: relative; width: 28cqw; justify-self: start; opacity: 0; transform: translateY(2.6cqw); transition: opacity .7s ease-in-out, transform .7s cubic-bezier(.22,.61,.36,1); }
+  .db__cyl { width: 28cqw; height: 29cqw; margin: 0; border: 2px solid var(--green); border-radius: 50% / 18%; position: relative; }
+  .db__cyl::before, .db__cyl::after { content: ""; position: absolute; left: 0; right: 0; height: 7.8cqw; border-bottom: 2px solid rgba(6,214,160,.55); border-radius: 50% / 50%; }
+  .db__cyl::before { top: 5.4cqw; }
+  .db__cyl::after { top: 12cqw; }
+  .db__name { position: absolute; left: 50%; transform: translateX(-50%); top: calc(100% + 4.2cqw); margin: 0; white-space: nowrap; font-family: var(--mono); font-size: 3.6cqw; color: rgba(255,255,255,.75); }
+  .db__lock { position: absolute; left: 50%; transform: translateX(-50%); top: calc(100% + 10.8cqw); margin: 0; white-space: nowrap; font-family: var(--mono); font-size: 3cqw; letter-spacing: .18em; text-transform: uppercase; color: var(--green); opacity: 0; transition: opacity .6s ease-in-out; }
   [data-scene="db"]:not([data-step="0"]) .db__files { opacity: 1; }
+  [data-scene="db"]:is([data-step="2"], [data-step="3"]) .db__aria path { stroke-dashoffset: 0; }
   [data-scene="db"]:is([data-step="2"], [data-step="3"]) .db__pg { opacity: 1; transform: translateY(0); }
   [data-scene="db"]:is([data-step="2"], [data-step="3"]) .db__files { opacity: .35; }
   [data-scene="db"][data-step="3"] .db__lock { opacity: 1; }
@@ -218,25 +227,36 @@
   [data-scene="search"]:is([data-step="2"], [data-step="3"]) .srch__cols { opacity: 1; }
   [data-scene="search"][data-step="3"] .srch__out { opacity: 1; }
 
-  /* ---- scena: CV e POM ---- */
+  /* ---- scena: la curva di velocità ---- */
   .scene--cv .bar { fill: var(--amber); opacity: 0; transition: opacity .8s ease-in-out; }
-  .scene--cv .bar--hot { fill: var(--green); }
+  .scene--cv .bar--hot { fill: var(--amber); }
   .scene--cv .cv-lbl { fill: rgba(255,255,255,.45); font-family: var(--mono); font-size: 10px; letter-spacing: .16em; opacity: 0; transition: opacity .6s ease-in-out; }
-  .scene--cv .pom rect, .scene--cv .synced rect { fill: rgba(26,26,26,.9); stroke: var(--green); stroke-width: 1.2; }
-  .scene--cv .pom text, .scene--cv .synced text { fill: var(--green); font-family: var(--mono); font-size: 11px; letter-spacing: .14em; }
-  .scene--cv .pom, .scene--cv .synced { opacity: 0; transition: opacity .7s ease-in-out; }
-  [data-scene="cv"]:not([data-step="0"]) .bar { opacity: .55; }
+  .scene--cv .note { opacity: 0; transition: opacity .7s ease-in-out; }
+  .scene--cv .note text { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; }
+  .scene--cv .note line { stroke: rgba(255,255,255,.3); stroke-width: 1; stroke-dasharray: 3 3; }
+  .scene--cv .note--temp text { fill: rgba(255,255,255,.6); }
+  .scene--cv .note--stay text { fill: var(--green); }
+  .scene--cv .note--prop rect { fill: rgba(20,20,22,.92); stroke: var(--green); stroke-width: 1.2; }
+  .scene--cv .note--prop text { fill: var(--green); letter-spacing: .14em; }
+  .scene--cv .tick { stroke: var(--green); stroke-width: 2; }
+  [data-scene="cv"]:not([data-step="0"]) .bar { opacity: .5; }
   [data-scene="cv"]:not([data-step="0"]) .cv-lbl { opacity: 1; }
-  [data-scene="cv"]:is([data-step="2"], [data-step="3"]) .pom { opacity: 1; }
-  [data-scene="cv"]:is([data-step="2"], [data-step="3"]) .bar--hot { opacity: 1; }
-  [data-scene="cv"][data-step="3"] .synced { opacity: 1; }
+  [data-scene="cv"]:not([data-step="0"]) .note--temp { opacity: 1; }
+  [data-scene="cv"]:is([data-step="2"], [data-step="3"]) .bar { opacity: .9; }
+  [data-scene="cv"]:is([data-step="2"], [data-step="3"]) .note--stay { opacity: 1; }
+  [data-scene="cv"][data-step="3"] .bar--hot { opacity: 1; fill: var(--green); }
+  [data-scene="cv"][data-step="3"] .note--prop { opacity: 1; }
 
   /* ---- scena: telemetria ---- */
   .scene--telemetry .chart { stroke: rgba(255,255,255,.14); stroke-width: 1; }
-  .scene--telemetry .bands rect { fill: rgba(255,149,0,.06); stroke: rgba(255,149,0,.14); stroke-width: 1; opacity: 0; transition: opacity .7s ease-in-out; }
+  .scene--telemetry .bands rect { fill: rgba(255,149,0,.06); stroke: none; opacity: 0; transition: opacity .7s ease-in-out; }
   .scene--telemetry .line { stroke: var(--amber); stroke-width: 1.6; opacity: 0; transition: opacity .8s ease-in-out; }
   .scene--telemetry .line-smooth { stroke: #d3d9e2; stroke-width: 2; opacity: 0; transition: opacity .8s ease-in-out; }
   .scene--telemetry .axis { fill: rgba(255,255,255,.35); font-family: var(--mono); font-size: 10px; letter-spacing: .18em; text-transform: uppercase; }
+  .scene--telemetry .mark { opacity: 0; transition: opacity .7s ease-in-out; }
+  .scene--telemetry .mark line { stroke: var(--amber); stroke-width: 1; stroke-dasharray: 4 4; opacity: .65; }
+  .scene--telemetry .mark text { fill: var(--amber); font-family: var(--mono); font-size: 10px; letter-spacing: .18em; text-transform: uppercase; }
+  [data-scene="telemetry"][data-step="3"] .mark { opacity: 1; }
   [data-scene="telemetry"]:not([data-step="0"]) .line { opacity: .85; }
   [data-scene="telemetry"]:is([data-step="2"], [data-step="3"]) .bands rect { opacity: 1; }
   [data-scene="telemetry"][data-step="3"] .line-smooth { opacity: 1; }
@@ -373,7 +393,7 @@
 
   @media (max-width: 1100px) {
     .slide--split { gap: 24px; }
-    .slide--split h1 { font-size: clamp(32px, 6vw, 64px); }
+    .slide--split h1 { font-size: clamp(30px, 5.4vw, 64px); }
     .scene { height: min(48vh, 380px); }
   }
   @media (max-width: 760px) {
@@ -684,11 +704,11 @@
     <section class="slide slide--split" data-slide="7" data-bg="plain" data-scene="yolo" data-step="0" aria-hidden="true">
       <div class="copy">
         <p class="eyebrow">07 · Il modello</p>
-        <h1>Quattro nomi<br><em>imparati a mano</em></h1>
+        <h1>Insegnare a vedere<br><em>a una macchina</em></h1>
         <div class="defs">
-          <p class="def" data-reveal><span class="num">01</span><span class="desc">Per addestrare il modello servono esempi: ho filmato qualche giro e ho segnato a mano dove si trovava ogni locomotiva.</span></p>
-          <p class="def" data-reveal><span class="num">02</span><span class="desc">Il nome della classe è l'indirizzo DCC: 1, 5, 7 e 8.</span></p>
-          <p class="def" data-reveal><span class="num">03</span><span class="desc">I riquadri ruotati seguono la locomotiva anche in curva.</span></p>
+          <p class="def" data-reveal><span class="num">01</span><span class="desc">Per addestrare un modello servono esempi: ho filmato qualche giro e ho segnato a mano dove si trovava ogni locomotiva.</span></p>
+          <p class="def" data-reveal><span class="num">02</span><span class="desc">Ogni locomotiva ha un indirizzo. Il modello impara a riconoscerle una per una.</span></p>
+          <p class="def" data-reveal><span class="num">03</span><span class="desc">I riquadri ruotano insieme alla locomotiva, così la seguono anche in curva.</span></p>
         </div>
       </div>
       <div class="scene scene--yolo" aria-hidden="true">
@@ -754,11 +774,11 @@
     <section class="slide slide--split" data-slide="9" data-bg="plain" data-scene="cv" data-step="0" aria-hidden="true">
       <div class="copy">
         <p class="eyebrow">09 · Dentro il decoder</p>
-        <h1>Ventotto registri<br><em>in corsa</em></h1>
+        <h1>Correggere,<br><em>tarare, suggerire</em></h1>
         <div class="defs">
-          <p class="def" data-reveal><span class="num">01</span><span class="desc">La tabella di velocità sono 28 registri dentro il decoder.</span></p>
-          <p class="def" data-reveal><span class="num">02</span><span class="desc">Li riscrivo mentre il treno gira, in meno di 3 secondi.</span></p>
-          <p class="def" data-reveal><span class="num">03</span><span class="desc">E il database resta allineato: è lui la copia di riferimento.</span></p>
+          <p class="def" data-reveal><span class="num">01</span><span class="desc">La compensazione aggiusta la velocità mentre il treno va, ma vale per quel giro: dopo, tutto torna com'era.</span></p>
+          <p class="def" data-reveal><span class="num">02</span><span class="desc">Per risolvere la causa la curva di velocità si scrive dentro il decoder, in corsa, e resta. La curva precedente resta salvata per tornare indietro.</span></p>
+          <p class="def" data-reveal><span class="num">03</span><span class="desc">Dopo un po' di sessioni il software capisce dove una locomotiva sbaglia e suggerisce di cambiare alcuni valori dentro il suo decoder. Io controllo e approvo.</span></p>
         </div>
       </div>
       <div class="scene scene--cv" aria-hidden="true">
@@ -791,15 +811,21 @@
           <rect class="bar" x="550.0" y="146.0" width="12" height="204.0" rx="2"/>
           <rect class="bar" x="570.8" y="140.0" width="12" height="210.0" rx="2"/>
           <rect class="bar" x="591.6" y="134.0" width="12" height="216.0" rx="2"/>
-          <text class="cv-lbl" x="30" y="384">CV 67</text>
-          <text class="cv-lbl" x="548" y="384">CV 94</text>
-          <g class="pom">
-            <rect x="486" y="40" width="128" height="30" rx="4"/>
-            <text x="550" y="60" text-anchor="middle">POM · 3 s</text>
+          <text class="cv-lbl" x="30" y="384">lento</text>
+          <text class="cv-lbl" x="596" y="384" text-anchor="end">veloce</text>
+          <g class="note note--temp">
+            <line x1="160" y1="204" x2="160" y2="270"/>
+            <text x="152" y="200" text-anchor="end">solo per questo giro</text>
           </g>
-          <g class="synced">
-            <rect x="30" y="40" width="188" height="30" rx="4"/>
-            <text x="124" y="60" text-anchor="middle">database allineato</text>
+          <g class="note note--stay">
+            <line x1="470" y1="128" x2="600" y2="128"/>
+            <text x="600" y="118" text-anchor="end">scritto in corsa, resta</text>
+          </g>
+          <g class="note note--prop">
+            <line x1="304" y1="178" x2="306" y2="220"/>
+            <rect x="238" y="150" width="132" height="28" rx="4"/>
+            <text x="250" y="169">proposta</text>
+            <path class="tick" d="M352 160 l5 5 l9 -11"/>
           </g>
         </svg>
       </div>
@@ -810,9 +836,9 @@
         <p class="eyebrow">10 · I dati</p>
         <h1>Quello che il<br><em>plastico racconta</em></h1>
         <div class="defs">
-          <p class="def" data-reveal><span class="num">01</span><span class="desc">Ogni evento viene registrato con il suo tipo: scarto, visione, comandi, ore di moto.</span></p>
-          <p class="def" data-reveal><span class="num">02</span><span class="desc">Gli eventi si raccolgono in sessioni, e una sessione vale solo dal primo scarto calcolato.</span></p>
-          <p class="def" data-reveal><span class="num">03</span><span class="desc">I grafici lunghi si comprimono senza perdere i picchi.</span></p>
+          <p class="def" data-reveal><span class="num">01</span><span class="desc">Ogni evento viene registrato: il ritardo tra le locomotive (Δt), quello che vede la telecamera, i comandi di velocità e le ore di moto.</span></p>
+          <p class="def" data-reveal><span class="num">02</span><span class="desc">Gli eventi si raccolgono in sessioni, e una sessione conta solo se dentro c'è almeno una misura vera. Le accensioni a vuoto si cancellano da sole.</span></p>
+          <p class="def" data-reveal><span class="num">03</span><span class="desc">A occhio avrei detto che andava meglio. Con i dati ho potuto dire di quanto.</span></p>
         </div>
       </div>
       <div class="scene scene--telemetry" aria-hidden="true">
@@ -825,8 +851,12 @@
           </g>
           <path class="line" d="M48 250 L70 232 L92 262 L114 214 L136 246 L158 200 L180 236 L202 190 L224 228 L246 176 L268 214 L290 158 L312 200 L334 168 L356 226 L378 186 L400 240 L422 196 L444 250 L466 210 L488 268 L510 224 L532 276 L554 236 L576 290 L598 250"/>
           <path class="line-smooth" d="M48 248 L120 226 L192 236 L264 190 L336 198 L408 232 L480 236 L552 270 L598 262"/>
+          <g class="mark">
+            <line x1="408" y1="66" x2="408" y2="354"/>
+            <text x="414" y="84">taratura</text>
+          </g>
           <text class="axis" x="48" y="52">sessioni</text>
-          <text class="axis" x="520" y="52">Δ t</text>
+          <text class="axis" x="520" y="52">Δt</text>
         </svg>
       </div>
       <p class="hint">← indietro · → avanti</p>
@@ -837,7 +867,7 @@
         <h1>Un database<br><em>per due macchine</em></h1>
         <div class="defs">
           <p class="def" data-reveal><span class="num">01</span><span class="desc">Per mesi Mac e PC hanno tenuto due copie di tutto.</span></p>
-          <p class="def" data-reveal><span class="num">02</span><span class="desc">Oggi c'è un solo PostgreSQL su un Raspberry Pi sempre acceso.</span></p>
+          <p class="def" data-reveal><span class="num">02</span><span class="desc">Oggi c'è un solo PostgreSQL su una Raspberry Pi sempre accesa.</span></p>
           <p class="def" data-reveal><span class="num">03</span><span class="desc">Il primo che scrive prende il lock, il secondo legge e basta.</span></p>
         </div>
       </div>
@@ -847,6 +877,12 @@
             <div class="db__file"><b>Mac</b><span>data.db</span></div>
             <div class="db__file"><b>PC</b><span>data.db</span></div>
           </div>
+          <svg class="db__aria" viewBox="0 0 120 120" preserveAspectRatio="none" fill="none">
+            <path pathLength="100" d="M2 27 C 44 27, 44 60, 80 60"/>
+            <path pathLength="100" d="M2 93 C 44 93, 44 60, 80 60"/>
+            <path pathLength="100" d="M80 60 H112"/>
+            <path pathLength="100" d="M104 52 L113 60 L104 68"/>
+          </svg>
           <div class="db__pg">
             <div class="db__cyl"></div>
             <p class="db__name">PostgreSQL · pi4</p>
@@ -898,9 +934,9 @@
         <p class="eyebrow">13 · Il passo dopo</p>
         <h1>Chiedere<br><em>al sistema</em></h1>
         <div class="defs">
-          <p class="def" data-reveal><span class="num">01</span><span class="desc">"Perché la 7 è sempre in ritardo?" La risposta sta in due posti diversi.</span></p>
-          <p class="def" data-reveal><span class="num">02</span><span class="desc">Nei numeri delle sessioni e nelle note di manutenzione.</span></p>
-          <p class="def" data-reveal><span class="num">03</span><span class="desc">Un assistente li unisce, e la modifica resta una proposta.</span></p>
+          <p class="def" data-reveal><span class="num">01</span><span class="desc">"Perché la 7 è sempre in ritardo?" I grafici non rispondono: metà della risposta sta nei numeri delle sessioni, l'altra metà in una nota di manutenzione.</span></p>
+          <p class="def" data-reveal><span class="num">02</span><span class="desc">Sul plastico è una curiosità. In una fabbrica è la differenza tra dieci minuti e mezza giornata ferma ad aspettare l'unico tecnico che si ricorda quel guasto.</span></p>
+          <p class="def" data-reveal><span class="num">03</span><span class="desc">Un agente AI non si limita a mettere insieme numeri e manuali: cerca per significato, non per parole esatte. Così trova la nota sul condensatore difettoso anche se nella domanda ho scritto altre parole, e risponde citando la fonte.</span></p>
         </div>
       </div>
       <div class="scene scene--search" aria-hidden="true">
@@ -910,10 +946,25 @@
             <div class="srch__col"><b>sessioni</b><span>60 · 70 · 80 %</span></div>
             <div class="srch__col"><b>note</b><span>decoder · condensatore</span></div>
           </div>
-          <p class="srch__out">proposta · aspetta un ok</p>
+          <p class="srch__out">risposta · con la fonte</p>
         </div>
       </div>
       <p class="hint">← indietro · → avanti</p>
+    </section>
+    <section class="slide" data-slide="14" aria-hidden="true">
+      <p class="eyebrow">Fine</p>
+      <h1>Un trenino<br><em>in un armadio</em></h1>
+      <div class="facts close">
+        <p data-reveal>Cominciato per gioco.</p>
+        <p class="close__list">
+          <span data-reveal>Computer vision,</span>
+          <span data-reveal>telemetria,</span>
+          <span data-reveal>manutenzione predittiva,</span>
+          <span data-reveal>un agente AI che dà consigli.</span>
+        </p>
+        <p data-reveal>La cassetta degli attrezzi di una fabbrica moderna, in scala 1:87.</p>
+      </div>
+      <p class="hint">grazie</p>
     </section>
   </main>
   <div class="progress"><i></i></div>
