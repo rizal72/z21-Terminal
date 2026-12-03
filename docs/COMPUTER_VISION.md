@@ -418,6 +418,20 @@ The tracking daemon keeps its own capture at full rate, and the video feed opens
 its own, shared by every viewer and keeping only the newest frame. Current
 architecture and the remote-video plan: `docs/REMOTE_VIDEO.md`.
 
+**Correction (measured 2026-12-03)**: the queue did not fix the freeze, and RTSP
+contention was not its cause. The freeze (about 1.0-1.1 s, frames lost, not
+accumulated) is the FastAPI event loop blocked by `scripts/z21.py`
+`set_loco_speed`, which waits up to 0.5 s for a reply the Z21 does not send to a
+drive command; a virtual consist sends two commands, so 1.0 s. While the loop is
+blocked no MJPEG chunk is sent. It happens on every speed command to the consist:
+each CRITICAL or SYNCED delta-t with auto-compensation
+(`websocket_handlers/ws_tracking.py` calls `z21_manager.set_speed` synchronously),
+and every start or stop from the dashboard; WARNING laps send no command and do
+not freeze. Panels drawn into the frame are not involved: hidden, they are not
+drawn (`backend/video_feed.py`, `if SHOW_DELTA_T_PANEL`). Measurement: an external
+MJPEG reader plus a 50 ms probe of an async endpoint; all 9 frame gaps of 1.0-1.15 s
+coincided with a 1.0 s loop stall and with a speed command in the `events` table.
+
 **Problema**: Video freeze 1s+ quando entrambe le loco attraversano gate e Δt viene calcolato/aggiornato.
 
 **Root cause**: Dual `cv2.VideoCapture` RTSP contention
@@ -430,10 +444,9 @@ architecture and the remote-video plan: `docs/REMOTE_VIDEO.md`.
 - Video feed reads from queue (consumer)
 - TrackingManager refactored: subprocess → asyncio.Task (shared memory)
 
-**Status**: ✅ **COMPLETED & TESTED**
-- ✅ Code implemented (commit `928d022`)
-- ✅ User tested: Video NO LONGER freezes during Δt calculation
-- ✅ Performance verified: Smooth video feed con gate crossing detection
+**Status**: reverted (commit `c87fbe9`, same day); the freeze was not fixed, see the correction above.
+- Code implemented (commit `928d022`)
+- The claim "Video NO LONGER freezes during Δt calculation" was wrong: the freeze persisted.
 
 **Files modified**:
 - `backend/tracking_daemon.py` - Added frame queue producer + refactored to use `backend/tracking/` modules

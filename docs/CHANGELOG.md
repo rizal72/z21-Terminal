@@ -5,6 +5,24 @@ Active changelog for recent changes. Entries older than ~30 days are moved to
 
 ---
 
+## 2026-12-03 — The video feed no longer freezes at every delta-t
+
+### Backend
+
+- Every speed command to a virtual consist froze the video feed for about 1.1 s and dropped
+  the frames in between: every CRITICAL or SYNCED delta-t with auto-compensation, and every
+  start or stop from the dashboard. `set_loco_speed` waited 0.5 s for a reply the Z21 never
+  sends to a drive command, twice per consist, on the event loop that also sends the MJPEG
+  chunks. It now returns after sending.
+- Measured with an external MJPEG reader and a 50 ms probe of an async endpoint: before, 9
+  gaps of 1.0-1.15 s, each matching a 1.0 s loop stall and a speed command; after, at most
+  0.13 s around the same events. The panels drawn into the frame were not involved, so moving
+  them out of the frame would not have helped. Details: `docs/COMPUTER_VISION.md`, Task 4.1.
+- Still on the loop: the first YOLO inference after a backend start loads the model and
+  freezes the feed about 1.2 s, once.
+
+---
+
 ## 2026-12-01 — The dashboard follows a function change made elsewhere
 
 ### Backend

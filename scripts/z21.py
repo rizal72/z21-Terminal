@@ -343,16 +343,9 @@ class Z21:
 
         self._send_packet(0x0040, data)  # Usa header X-Bus tunnel
 
-        # Aspetta eventuali risposte (errori)
+        # No reply wait: the Z21 never answers a drive command, and waiting would
+        # block the caller (the backend event loop). _drain_socket() drops stale replies.
         if self.verbose:
-            print("   Attendo risposta Z21...")
-        response = self._receive_packet(timeout=0.5)
-        if self.verbose:
-            if response:
-                header, resp_data = response
-                print(f"   Risposta: header=0x{header:04X}, data={resp_data.hex()}")
-            else:
-                print("   No reply (normale)")
             print("[OK] Command sent")
         return True
 

@@ -579,14 +579,12 @@ tailscale serve --https=5173 --bg http://localhost:5173
 ### Prima (Mac CPU solo)
 - **CPU**: 800% (8 core al 100%)
 - **YOLO FPS**: ~15-20 FPS
-- **Freeze**: 30-50ms durante Δt calculation
 - **Fan**: Rumoroso costante
 
 ### Dopo (PC GPU)
 - **PC CPU**: ~100% (1-2 core)
 - **PC GPU**: ~30-40% (YOLO parallelizzato)
 - **YOLO FPS**: ~50-60 FPS (3x più veloce)
-- **Freeze**: ~5-10ms (GPU non blocca)
 - **Mac CPU**: ~10% (solo frontend React)
 
 **Risparmio energetico**: ~70W Mac → ~150W PC (ma PC più performante)

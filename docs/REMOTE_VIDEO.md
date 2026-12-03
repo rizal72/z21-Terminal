@@ -60,7 +60,14 @@ phase 1 it was 2 + (viewers - 1).
 - After the first frame a stalled capture **repeats the last frame once per
   second** as a keepalive: no black error frame lands on a running video, and a
   real camera outage looks like a frozen image. The reader logs a `frame gap` of
-  more than 2 s, which is how a stall is diagnosed.
+  more than 2 s, which is how a camera stall is diagnosed. It cannot see a
+  stalled **event loop**: the reader thread keeps reading while no chunk is
+  sent, because each chunk is sent from the loop. Any blocking call on the loop
+  (a Z21 request waiting for a reply, a synchronous query) freezes every viewer
+  for its duration and drops the frames in between. Diagnose it from outside:
+  timestamp each frame of `/api/video_feed` and probe an async endpoint such as
+  `/api/debug-status` every 50 ms; the 1 s freeze at every delta-t was found
+  this way (`docs/COMPUTER_VISION.md`, Task 4.1).
 - The frontend reloads the MJPEG source after 2 s on error, with a cache-buster,
   because the browser does not reopen a dropped MJPEG connection by itself.
 - No manual switch when leaving or entering the house: nothing to configure.
