@@ -440,6 +440,10 @@ class TrackingDaemon:
         # Try initial connection (but don't fail if backend not ready)
         await self.connect_backend()
 
+        # The first predict loads the CoreML/TensorRT backend; on the event loop that
+        # froze the video feed, so it is warmed up on a worker thread first.
+        await asyncio.to_thread(self.tracker.warmup)
+
         # Open video capture with optimal buffering (retry with backoff instead of silent exit)
         self.cap = setup_rtsp_stream(RTSP_URL, description="tracking daemon stream")
         if not self.cap:

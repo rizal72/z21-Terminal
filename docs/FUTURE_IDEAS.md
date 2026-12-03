@@ -347,6 +347,43 @@ The following features were in this document but have since been implemented:
 
 ---
 
+## Technical Improvements (Deferred)
+
+### Camera I/O off the event loop (tracking daemon)
+**Obiettivo**: nessuna lettura della camera sull'event loop di FastAPI, cosi' una camera lenta o
+assente non ritarda i comandi della dashboard.
+
+**Contesto/Problema** (misurato 2026-12-03):
+- Il tracking daemon e' un task asyncio sullo stesso event loop che serve WebSocket, HTTP e i
+  chunk MJPEG del video. Apre la camera (`setup_rtsp_stream`, `tracking_daemon.py` in `run()`),
+  la riapre dopo un errore (`reconnect_rtsp_stream`) e legge ogni frame (`self.cap.read()`) in modo
+  sincrono, sul loop.
+- Con la camera sana: l'apertura blocca il loop circa 2,3 s (Mac) a ogni avvio del daemon
+  (apertura dashboard, modifica di gate o consist, cambio modello dalle Settings). Il video si
+  ferma per quel tempo.
+- Con la camera lenta o assente: ogni apertura, riconnessione o lettura puo' bloccare fino al
+  timeout RTSP (`stimeout` 5 s). Finche' il loop e' fermo **anche i comandi aspettano, stop
+  compreso**.
+- Non visto succedere durante la guida: e' un rischio, non un sintomo osservato.
+
+**Proposta**:
+- Minima: `await asyncio.to_thread(setup_rtsp_stream, ...)` e lo stesso per
+  `reconnect_rtsp_stream`. Toglie il blocco all'avvio del daemon, non quello della lettura.
+- Completa: il daemon legge la camera da un thread suo che tiene l'ultimo frame, come gia' fa il
+  video feed (`_LatestFrame` in `video_feed.py`, `docs/REMOTE_VIDEO.md`); il loop prende solo il
+  frame pronto.
+
+**Pro**: comandi sempre reattivi anche con la camera in difficolta'; niente piu' blocchi del
+video all'avvio del daemon.
+
+**Contro**: la versione completa tocca il cuore del tracking (temporizzazione dei frame, idle a
+1 FPS, riconnessione, watchdog). Serve review e una prova vera, per esempio staccare la camera
+con i treni in movimento. Rinviata per non rischiare prima delle demo.
+
+**Status**: rinviata (2026-12-03)
+
+---
+
 ## Prioritization Notes
 
 These ideas are NOT in the roadmap. If any are needed in the future, consider:
@@ -373,4 +410,4 @@ These ideas are NOT in the roadmap. If any are needed in the future, consider:
 
 ---
 
-**Last Updated**: 2026-08-26
+**Last Updated**: 2026-12-03

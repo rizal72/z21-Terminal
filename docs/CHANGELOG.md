@@ -18,8 +18,17 @@ Active changelog for recent changes. Entries older than ~30 days are moved to
   gaps of 1.0-1.15 s, each matching a 1.0 s loop stall and a speed command; after, at most
   0.13 s around the same events. The panels drawn into the frame were not involved, so moving
   them out of the frame would not have helped. Details: `docs/COMPUTER_VISION.md`, Task 4.1.
-- Still on the loop: the first YOLO inference after a backend start loads the model and
-  freezes the feed about 1.2 s, once.
+- The YOLO model is loaded once per backend process, at startup, on a worker thread, and
+  shared by every tracking daemon. ultralytics loads CoreML and TensorRT models lazily on the
+  first predict, which ran on the event loop and froze the feed about 1.2 s at the first
+  movement after every daemon start: backend start, dashboard reopen, gate or consist edit.
+  Inference is a stateless predict, so successive daemons can share one model object. Cost:
+  the model stays resident while the backend runs. Warm-up measured on the Mac (CoreML):
+  1.17 s, then 0 s for the next tracker.
+- Deferred: the tracking daemon still opens and reads the camera on the event loop (about
+  2.3 s freeze at every daemon start; with a slow camera, commands including stop can wait up
+  to the RTSP timeout). Plan and reasons in `docs/FUTURE_IDEAS.md`, "Camera I/O off the event
+  loop".
 
 ---
 

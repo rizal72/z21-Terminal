@@ -9,6 +9,7 @@ Handles YOLO inference, gate timing detection, and multi-consist tracking.
 """
 import cv2
 import time
+import threading
 import numpy as np
 from pathlib import Path
 from collections import deque, defaultdict
@@ -47,6 +48,34 @@ YOLO_CLASS_TO_DCC = {
     2: 7,  # Class 2 → DCC address 7
     3: 8   # Class 3 → DCC address 8
 }
+
+
+# === MODEL CACHE ===
+# Inference here is stateless predict, so every daemon (dashboard reopen, /api/restart-daemon)
+# can share one YOLO object per model file instead of loading it again.
+_MODEL_CACHE: dict[tuple[str, str], YOLO] = {}
+_MODEL_CACHE_LOCK = threading.Lock()
+_WARMUP_LOCK = threading.Lock()
+_WARMED_MODELS: set[int] = set()
+
+
+def _load_model(path: str, task: str) -> YOLO:
+    """Return the shared YOLO instance for a model path and task.
+
+    Args:
+        path: Model file or package path.
+        task: Ultralytics task, 'obb' or 'detect'.
+
+    Returns:
+        The cached instance, built on first use only.
+    """
+    key = (str(path), task)
+    with _MODEL_CACHE_LOCK:
+        model = _MODEL_CACHE.get(key)
+        if model is None:
+            model = YOLO(path, task=task)
+            _MODEL_CACHE[key] = model
+        return model
 
 
 # === HELPER FUNCTIONS ===
@@ -204,7 +233,7 @@ class YOLOTracker:
             if engine_path.exists():
                 try:
                     log('[INIT]', f"Attempting TensorRT engine: \033[91m{engine_path.name}\033[0m...")
-                    self.model = YOLO(str(engine_path), task='obb' if yolo_obb else 'detect')
+                    self.model = _load_model(str(engine_path), 'obb' if yolo_obb else 'detect')
                     log('[INIT]', f"Using TensorRT engine: \033[91m{engine_path.name}\033[0m (GPU-optimized, 2-5x faster)")
                     model_loaded = True
                 except Exception as e:
@@ -215,7 +244,7 @@ class YOLOTracker:
             if not model_loaded and coreml_path.exists():
                 try:
                     log('[INIT]', f"Attempting CoreML package: \033[91m{coreml_path.name}\033[0m...")
-                    self.model = YOLO(str(coreml_path), task='obb' if yolo_obb else 'detect')
+                    self.model = _load_model(str(coreml_path), 'obb' if yolo_obb else 'detect')
                     log('[INIT]', f"Using CoreML model: \033[91m{coreml_path.name}\033[0m (ANE-optimized, fastest on Apple Silicon)")
                     model_loaded = True
                 except Exception as e:
@@ -226,7 +255,7 @@ class YOLOTracker:
             if not model_loaded and onnx_path.exists():
                 try:
                     log('[INIT]', f"Using ONNX model: \033[91m{onnx_path.name}\033[0m (1.5-2x faster than PyTorch)")
-                    self.model = YOLO(str(onnx_path), task='obb' if yolo_obb else 'detect')
+                    self.model = _load_model(str(onnx_path), 'obb' if yolo_obb else 'detect')
                     log('[INIT]', f"Tip: Export to TensorRT for 2-5x faster inference on GPU: python scripts/utils/export_tensorrt.py")
                     model_loaded = True
                 except Exception as e:
@@ -236,7 +265,7 @@ class YOLOTracker:
             # Final fallback to PyTorch
             if not model_loaded and pt_path.exists():
                 log('[INIT]', f"Auto-selected model: \033[91m{pt_path.name}\033[0m (yolo_obb={yolo_obb})")
-                self.model = YOLO(str(pt_path), task='obb' if yolo_obb else 'detect')
+                self.model = _load_model(str(pt_path), 'obb' if yolo_obb else 'detect')
                 log('[INIT]', f"Tip: Export to ONNX for 1.5-2x faster inference: python scripts/utils/export_onnx.py")
                 model_loaded = True
 
@@ -254,9 +283,9 @@ class YOLOTracker:
 
             # Explicitly specify task (ONNX/TensorRT don't preserve task metadata)
             if yolo_obb:
-                self.model = YOLO(model_path, task='obb')
+                self.model = _load_model(model_path, 'obb')
             else:
-                self.model = YOLO(model_path, task='detect')
+                self.model = _load_model(model_path, 'detect')
 
         # Load gates and thresholds from config
         self.gates = {}
@@ -390,6 +419,26 @@ class YOLOTracker:
 
         if self.debug_enabled:
             log('[INIT]', "YOLO model loaded")
+
+    def warmup(self) -> None:
+        """Run one inference so the model backend builds before real frames arrive.
+
+        CoreML and TensorRT load lazily on the first predict; doing it here, off
+        the event loop, keeps the video feed from freezing at the first train movement.
+        Idempotent per model object: a concurrent caller waits, then returns.
+        """
+        with _WARMUP_LOCK:
+            if id(self.model) in _WARMED_MODELS:
+                return
+            start_time = time.time()
+            try:
+                frame = np.zeros((720, 1280, 3), dtype=np.uint8)
+                cast(Any, self.model(frame, conf=self.confidence_threshold, iou=self.iou_threshold, imgsz=self.yolo_imgsz, verbose=False))
+            except Exception as e:
+                log('[WARN]', f"YOLO warm-up failed: {e}")
+                return
+            _WARMED_MODELS.add(id(self.model))
+            log('[INIT]', f"YOLO model loaded and warmed up in {time.time() - start_time:.2f}s")
 
     def detect_locomotives(self, frame):
         """

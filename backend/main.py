@@ -19,6 +19,7 @@ faulthandler.enable()  # Print Python stack of all threads on crash (SIGSEGV) fo
 from z21_manager import Z21Manager
 from roster_loader import load_consist_with_functions, load_all_locomotives, load_all_locomotives_from_config, load_consists_from_config
 from tracking_manager import TrackingManager
+from tracking.yolo_tracker import YOLOTracker
 import video_feed as video_feed_module
 from video_feed import generate_video_frames
 from config_loader import load_config, save_config, get_config_path, warm_config_cache
@@ -69,10 +70,22 @@ loco_start_times: Dict[int, float] = {}  # Track locomotive movement start times
 polling_task = None
 health_check_task = None
 function_poll_task = None
+yolo_preload_task: Optional[asyncio.Task] = None
 last_track_power_state = True
 z21_online = False
 z21_consecutive_failures = 0  # Track consecutive health check failures (requires 2 before marking offline)
 debug_enabled = False  # Debug mode flag (loaded from the stored configuration)
+
+
+def _preload_yolo() -> None:
+    """Load and warm up the YOLO model off the event loop (blocking, run in a thread).
+
+    Doing it at startup means no daemon pays the backend load on first movement.
+    """
+    try:
+        YOLOTracker().warmup()
+    except Exception as e:
+        log('[WARN]', f"YOLO preload failed: {e}")
 
 
 async def poll_track_power():
@@ -232,7 +245,7 @@ async def health_check_z21():
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Startup and shutdown events"""
-    global z21_manager, tracking_manager, consist_data, locomotive_data, polling_task, health_check_task, function_poll_task, last_track_power_state, z21_online, controllers_config, timing_thresholds, reference_locos, tracked_consist_ids, debug_enabled
+    global z21_manager, tracking_manager, consist_data, locomotive_data, polling_task, health_check_task, function_poll_task, yolo_preload_task, last_track_power_state, z21_online, controllers_config, timing_thresholds, reference_locos, tracked_consist_ids, debug_enabled
 
     # Filter out repetitive telemetry GET logs (called every 5s)
     import logging
@@ -480,6 +493,10 @@ async def lifespan(app: FastAPI):
         log('[FAIL]', "Failed to connect to Z21")
         z21_online = False
 
+    # Warm the YOLO model in a worker thread so the tracking daemon never loads it
+    # on the event loop (that load froze the video feed)
+    yolo_preload_task = asyncio.create_task(asyncio.to_thread(_preload_yolo))
+
     # Initialize broadcast service with global references
     init_broadcast_service(
         clients=connected_clients,
@@ -530,6 +547,12 @@ async def lifespan(app: FastAPI):
         function_poll_task.cancel()
         try:
             await function_poll_task
+        except asyncio.CancelledError:
+            pass
+    if yolo_preload_task:
+        yolo_preload_task.cancel()
+        try:
+            await yolo_preload_task
         except asyncio.CancelledError:
             pass
     if tracking_manager:

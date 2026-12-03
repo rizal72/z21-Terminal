@@ -67,7 +67,9 @@ phase 1 it was 2 + (viewers - 1).
   for its duration and drops the frames in between. Diagnose it from outside:
   timestamp each frame of `/api/video_feed` and probe an async endpoint such as
   `/api/debug-status` every 50 ms; the 1 s freeze at every delta-t was found
-  this way (`docs/COMPUTER_VISION.md`, Task 4.1).
+  this way (`docs/COMPUTER_VISION.md`, Task 4.1). Still on the loop: the
+  tracking daemon opens and reads its own capture there; the deferred fix is in
+  `docs/FUTURE_IDEAS.md`, "Camera I/O off the event loop".
 - The frontend reloads the MJPEG source after 2 s on error, with a cache-buster,
   because the browser does not reopen a dropped MJPEG connection by itself.
 - No manual switch when leaving or entering the house: nothing to configure.
