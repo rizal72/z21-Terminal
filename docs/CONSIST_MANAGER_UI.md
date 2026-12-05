@@ -519,8 +519,7 @@ async def create_consist(consist_data: dict):
         "name": consist_data["name"],
         "lead_address": consist_data["lead_address"],
         "rear_address": consist_data.get("rear_address"),  # Can be null
-        "gate_ids": consist_data.get("gate_ids", []),
-        "notes": f"Created via UI on {datetime.now().isoformat()}"
+        "gate_ids": consist_data.get("gate_ids", [])
     }
 
     save_gate_config(config)

@@ -376,8 +376,7 @@ async def lifespan(app: FastAPI):
                         'rear_address': locomotives[1]['address'],
                         'gate_ids': [],  # Empty by default, user can configure in UI
                         'virtual_mode': False,
-                        'auto_compensation_enabled': False,
-                        'notes': ''
+                        'auto_compensation_enabled': False
                     }
 
             # Save updated config

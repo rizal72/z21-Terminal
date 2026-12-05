@@ -165,13 +165,11 @@ delta_t2 = lead_g2_ts - rear_g1_ts
 "reference_locos": {
   "11": {
     "reference": 8,  // ← Decoder ESU stabile (REAR in JMRI)
-    "adjust": 7,     // ← Decoder Hornby instabile (LEAD in JMRI)
-    "notes": "Loco 8 (ESU) stable - NEVER touch. Loco 7 (Hornby) always adjust"
+    "adjust": 7      // ← Decoder Hornby instabile (LEAD in JMRI)
   },
   "10": {
     "reference": 5,  // ← Probabilmente stabile (REAR in JMRI)
-    "adjust": 1,     // ← Da confermare (LEAD in JMRI)
-    "notes": "D645 014 (ESU) likely reference, Gr.675 017 (ESU LokSound) likely adjust"
+    "adjust": 1      // ← Da confermare (LEAD in JMRI)
   }
 }
 ```

@@ -129,8 +129,7 @@ self.consist_data = {
       "width": 100,
       "height": 100,
       "angle": 0,
-      "color": [255, 255, 0],
-      "notes": "Gate near camera - bottom right"
+      "color": [255, 255, 0]
     },
     {
       "id": 2,
@@ -139,8 +138,7 @@ self.consist_data = {
       "width": 80,
       "height": 60,
       "angle": 150,
-      "color": [255, 165, 0],
-      "notes": "Gate far from camera - top left"
+      "color": [255, 165, 0]
     }
   ]
 }
@@ -159,22 +157,19 @@ self.consist_data = {
       "name": "Consist 11 - E656 + E444 (Tracciato Esterno)",
       "gate_ids": [1, 2],
       "lead_address": 7,
-      "rear_address": 8,
-      "notes": "Dual-gate co-presence timing. Traditional consist (2 locos)."
+      "rear_address": 8
     },
     "10": {
       "name": "Consist 10 - Gr.675 + D645 (Tracciato Interno)",
       "gate_ids": [],
       "lead_address": 1,
-      "rear_address": 5,
-      "notes": "Gates to be configured. Traditional consist (2 locos)."
+      "rear_address": 5
     },
     "8": {
       "name": "Loco 8 - E444 056 (Single)",
       "gate_ids": [1, 2],
       "lead_address": 8,
-      "rear_address": null,
-      "notes": "Single locomotive tracking (no Δt calculation, position only)."
+      "rear_address": null
     }
   }
 }
@@ -482,8 +477,7 @@ def stop(self):
   "name": "Loco 8 - E444 056 (Solo)",
   "gate_ids": [1, 2],
   "lead_address": 8,
-  "rear_address": null,  // ← Single loco!
-  "notes": "Position tracking only (no Δt calculation)"
+  "rear_address": null  // ← Single loco!
 }
 ```
 
@@ -501,8 +495,7 @@ def stop(self):
   "name": "Consist 12 - Future Consist",
   "gate_ids": [1, 2],
   "lead_address": 3,
-  "rear_address": 4,
-  "notes": "Need to train YOLO model for locos 3 and 4 first!"
+  "rear_address": 4
 }
 ```
 

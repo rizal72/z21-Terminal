@@ -163,8 +163,7 @@ async def update_settings(request: dict):
 
             config["z21"] = {
                 "host": new_z21.get("host", "192.168.1.111"),
-                "port": new_z21.get("port", 21105),
-                "notes": config.get("z21", {}).get("notes", "Roco Z21 Bianca hardware controller")
+                "port": new_z21.get("port", 21105)
             }
 
         # Camera settings (camera.* - split credentials to config.local.json)
@@ -197,8 +196,7 @@ async def update_settings(request: dict):
                 "stream": new_camera.get("stream", "stream2"),
                 "resolution": new_camera.get("resolution", {"width": 1280, "height": 720}),
                 "username": "",  # Empty in the stored configuration
-                "password": "",  # Empty in the stored configuration
-                "notes": config.get("camera", {}).get("notes", "Camera credentials MUST be in config.local.json (gitignored)")
+                "password": ""  # Empty in the stored configuration
             }
 
             # Save credentials to config.local.json. An empty password means unchanged:
@@ -221,8 +219,7 @@ async def update_settings(request: dict):
                 changes_summary.append(f"video.fps: {old_fps} -> {new_fps}")
 
             config["video"] = {
-                "fps": new_fps,
-                "notes": config.get("video", {}).get("notes", "MJPEG video stream frame rate (hot reload, no restart needed)")
+                "fps": new_fps
             }
 
         # Tracking settings (tracking.* - restart tracker)
@@ -306,7 +303,6 @@ async def update_settings(request: dict):
             if "analytics" not in config:
                 config["analytics"] = {}
             config["analytics"]["max_chart_events"] = new_max
-            # Preserve existing notes field (documentation only, no need to overwrite)
 
         # Locomotive settings (locomotives.*.functions - hot reload via roster reload)
         if "locomotives" in request:
@@ -629,8 +625,7 @@ async def create_consist(
             "gate_assignment": gate_assignment,  # From request: null = symmetric, object = asymmetric
             "recommendation_threshold": recommendation_threshold,
             "virtual_mode": virtual_mode,
-            "auto_compensation_enabled": False,
-            "notes": ""
+            "auto_compensation_enabled": False
         }
 
         # Save config

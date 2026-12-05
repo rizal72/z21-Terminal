@@ -5,6 +5,25 @@ Active changelog for recent changes. Entries older than ~30 days are moved to
 
 ---
 
+## 2026-12-05 — The stored configuration no longer carries comment keys
+
+### Configuration
+
+- Every `notes` key is gone from the stored document and from `config.seed.json`: 16 plain
+  `notes` keys across `z21`, `debug`, `camera`, `video`, `consists`, `tracking`, `analytics` and
+  `locomotives`, plus `tracking.notes_yolo` and `tracking.notes_idle_timeout`. They were
+  comments in a JSON document, a leftover of the years when the configuration was a file edited
+  by hand; nothing ever read them, and the dashboard neither shows nor writes them, so they
+  could only drift from the values next to them.
+- The settings endpoint and the consist creation no longer write `notes`, and the startup
+  fallback for consists no longer inserts one, so the field cannot come back.
+- What the notes explained lives in `docs/CONSISTS.md` (figure-8 pairing, which locomotives the
+  tracker can see) and in the code that owns the behaviour.
+- Consist 10 was set back to its original pair, lead 1 Gr.675 017 and rear 5 D645 014 (reference
+  5 at gate 3, adjust 1 at gate 4, threshold 5) in the seed and in the documentation, now that
+  loco 1 is back from repair. The stored document follows when the consist is saved from the
+  dashboard, since a loco in a consist loses speed and direction there.
+
 ## 2026-12-03 — The video feed no longer freezes at every delta-t
 
 ### Backend
