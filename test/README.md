@@ -114,7 +114,7 @@ docker-compose -f test/docker/docker-compose.jetson.yml up -d
 - **[test/docker/README_JETSON_DOCKER.md](docker/README_JETSON_DOCKER.md)** - Guida completa Docker deployment
 
 ### Altro
-- **[Chrome DevTools Optimization](../docs/CHROME_DEVTOOLS_OPTIMIZATION.md)** - MCP server setup
+- **[Chrome DevTools Optimization](../docs/archive/CHROME_DEVTOOLS_OPTIMIZATION.md)** - MCP server setup
 - **[TensorRT Optimization](../docs/TENSORRT_OPTIMIZATION.md)** - GPU acceleration
 - **[Computer Vision](../docs/COMPUTER_VISION.md)** - YOLO training e deployment
 

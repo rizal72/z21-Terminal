@@ -1,3 +1,5 @@
+Historical, kept as a record. Not current.
+
 # Chrome DevTools MCP Guide
 
 **Version**: 2.0.0

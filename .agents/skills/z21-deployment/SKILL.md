@@ -336,26 +336,10 @@ ssh riccardo@gaming-pc "cd C:\z21-Terminal && z21-deploy-dev"
 
 ---
 
-## CHANGELOG Management Policy
+## Docs and CHANGELOG
 
-**Structure**: `docs/CHANGELOG.md` (active, last ~30 days) -> `docs/archive/CHANGELOG_ARCHIVE.md` (history).
-
-**Strategy**:
-1. **Recent Changes (Last 30 Days)**: only in `docs/CHANGELOG.md`
-   - Concise entries: date + section (Feature/Bug fix/Docs), commits referenced
-   - Technical details -> link to `docs/*.md` (don't duplicate)
-   - AGENTS.md stays slim and AI-readable: rules and pointers only, NO changelog entries
-
-2. **Technical Details**: always in dedicated docs
-   - Architecture -> docs/archive/REFACTOR_PLAN.md, docs/archive/FRONTEND_REFACTOR_PLAN.md
-   - Features -> docs/FEATURE_NAME.md (26+ specialized docs exist)
-
-3. **When to Archive**:
-   - Quarterly (every 3 months)
-   - Move old entries from `docs/CHANGELOG.md` to the TOP of `docs/archive/CHANGELOG_ARCHIVE.md` (reverse chronological)
-   - Commit: "docs: archive changelog (pre-YYYY-MM-DD)"
-
-**Why**: Keep `docs/CHANGELOG.md` focused on current work; AGENTS.md lean; history preserved in docs/archive/CHANGELOG_ARCHIVE.md.
+The docs are an LLM wiki: `docs/index.md` is the entry point, `CHANGELOG.md` at the root is the log,
+`docs/archive/` holds raw history. The `llm-wiki` skill says how pages, index and log are kept.
 
 ---
 
@@ -370,6 +354,6 @@ Key Points:
 - Pre-deploy checklist (6 items)
 - Config files behavior (config.seed.json vs config.local.json)
 - Database: one Postgres on the pi4, no copy between machines
-- CHANGELOG management policy (active docs/CHANGELOG.md, quarterly archive)
+- Docs: LLM wiki, `docs/index.md` + root `CHANGELOG.md` (llm-wiki skill)
 
 **All commands include `ssh riccardo@gaming-pc` and use aliases. Zero duplications.**

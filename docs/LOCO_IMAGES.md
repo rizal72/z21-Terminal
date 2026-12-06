@@ -13,9 +13,9 @@ Files live in `web/public/loco_images/<dcc_address>.jpg`, 480 px wide, about
 20 KB each. The address is the key, so no mapping is needed anywhere: the
 frontend builds `/loco_images/<address>.jpg`.
 
-They come from JMRI's `iconFilePath` — the side view DecoderPro shows in its
-Icon column — and they are committed. The PC never reads the JMRI roster: the
-pictures are static assets of the frontend.
+They come from JMRI's `iconFilePath`, the side view DecoderPro shows in its
+Icon column, and they are committed. The PC does not need the JMRI roster for
+them: the pictures are static assets of the frontend.
 
 Regenerate them on the Mac (the only machine with JMRI):
 

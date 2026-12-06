@@ -178,8 +178,8 @@ z21-Terminal is **autonomous for daily operations**, but **JMRI is needed for in
 
 ## Documentation
 
-`docs/README.md` is the index: current documents by subject, and `docs/archive/` for what is kept as a
-record only.
+[`docs/index.md`](docs/index.md) is the index: every document by subject, with the question it answers.
+What changed and why: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Notes
 

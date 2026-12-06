@@ -1,192 +1,168 @@
-# Z21 LAN Protocol - Technical Details
+# Z21 LAN Protocol
 
-Dettagli tecnici completi del protocollo Z21 LAN (UDP).
+Il protocollo Z21 LAN (UDP) come lo usiamo qui. La libreria è `scripts/z21.py`.
 
-Per info essenziali, vedi `AGENTS.md`.
+L'indirizzo IP e la porta della Z21 non sono fissi in questo documento: stanno nella
+configurazione salvata (`z21.host`, `z21.port`), modificabili dalla dashboard, con
+`192.168.1.111:21105` come fallback nel codice. Porta di default 21105/UDP.
 
----
+Le note qui sotto sono state misurate su una **Z21 White** (hardware type `0x0203`); le
+limitazioni di quella versione sono segnalate dove contano.
 
-## Informazioni Connessione
+## Comportamento dell'hardware
 
-- **IP Z21**: 192.168.1.111
-- **Porta**: 21105 (UDP)
-- **Protocollo**: Z21 LAN Protocol
-- **Documentazione**: https://www.z21.eu (Z21 LAN Protocol PDF)
+### Track power all'accensione
 
-## Hardware Z21 Rilevato
+La Z21 riporta sempre **track power ON** quando si accende, qualunque fosse lo stato prima.
+L'applicazione lo gestisce senza sorprese: il backend rileva lo stato reale con l'health
+check, badge e pulsante lo riflettono, e le locomotive non ripartono perché la velocità nel
+backend resta 0. È il default sicuro del produttore.
 
-- **Serial Number**: 111466
-- **Hardware Type**: 0x0203 (Z21 White Edition)
-- **Firmware Version**: 1.67
+### Health check
 
-## Z21 Hardware Behavior
+Il backend sonda la Z21 ogni 5 secondi. Una singola mancata risposta non significa offline:
+servono **due fallimenti consecutivi** prima di dichiararla offline, altrimenti un timeout
+isolato faceva lampeggiare il badge (e il grace period evita di riaprire la connessione per
+un pacchetto perso). Un successo azzera il contatore. Il tempo di rilevamento è quindi
+doppio rispetto all'intervallo.
 
-### Track Power Default on Startup
+## Formato dei pacchetti
 
-La Z21 **ripristina sempre track power ON** all'accensione:
-
-```
-Scenario: Spegni Z21 (con power ON o OFF, non importa)
-→ Riaccendi Z21: track power SEMPRE ON (luce blu)
-```
-
-**z21-Terminal Sync**:
-- ✅ Backend rileva automaticamente stato da Z21 (~5s health check)
-- ✅ Frontend badge/button riflettono stato reale
-- ✅ Locomotive non ripartono (speed=0 nel backend state)
-
-**Note**: Comportamento standard Z21 - track power ON è default sicuro perché locomotive hanno comunque speed=0 dopo startup sistema.
-
-## Formato Pacchetti Z21
-
-- **Little Endian** per length e header
-- **Header 0x0040** per X-Bus tunnel (comandi XpressNet)
-- **XOR checksum** per comandi XpressNet
+- lunghezza e header in little endian
+- header `0x0040` per il tunnel X-Bus (comandi XpressNet)
+- XOR come checksum per i comandi XpressNet
 
 ## Timeout
 
-- Comandi info: risposta immediata
-- Comandi movimento: nessuna risposta (fire-and-forget)
-- Timeout default: 2 secondi
+- comandi info: risposta immediata
+- comandi di movimento: nessuna risposta (fire and forget)
+- timeout di default 2 s; poi è un parametro per chiamata: 1 s per un comando, 0,25 s per il
+  polling, dove una lettura lenta non deve fermare il ciclo
 
-## Comandi LAN Implementati
+## Comandi LAN implementati
 
-### ✅ Comandi Funzionanti
+1. `LAN_GET_SERIAL_NUMBER` (0x10): serial number
+2. `LAN_GET_HWINFO` (0x1A): hardware e firmware
+3. `LAN_GET_STATUS` (0x85): stato sistema e telemetria (vedi `docs/MOTOR_LOAD_MONITORING.md`)
+4. `LAN_X_GET_LOCO_INFO` (X-Bus 0xE3 0xF0): stato completo di una locomotiva
+5. `LAN_X_SET_LOCO_DRIVE` (X-Bus 0xE4 0x13): movimento
+6. `LAN_X_SET_LOCO_FUNCTION` (X-Bus 0xE4 0x20-0x28): funzioni F0-F28
+7. `LAN_X_SET_STOP` (X-Bus 0x80 0x80): emergency stop
+8. `LAN_X_SET_TRACK_POWER` (X-Bus 0x21 0x80/0x81): power on/off
 
-1. **LAN_GET_SERIAL_NUMBER** (0x10) - Lettura serial number
-2. **LAN_GET_HWINFO** (0x1A) - Lettura info hardware/firmware
-3. **LAN_GET_STATUS** (0x85) - Lettura stato sistema
-4. **LAN_X_GET_LOCO_INFO** (0x0040 X-Bus 0xE3 0xF0) - Lettura stato locomotiva completo
-5. **LAN_X_SET_LOCO_DRIVE** (0x0040 X-Bus 0xE4 0x13) - Controllo movimento locomotive
-6. **LAN_X_SET_LOCO_FUNCTION** (0x0040 X-Bus 0xE4 0x20-0x28) - Controllo funzioni F0-F28
-7. **LAN_X_SET_STOP** (0x0040 X-Bus 0x80 0x80) - Emergency stop
-8. **LAN_X_SET_TRACK_POWER** (0x0040 X-Bus 0x21 0x80/0x81) - Power ON/OFF
+## Lettura dello stato di una locomotiva (0xE3 0xF0)
 
-## Comandi XpressNet Implementati
+Richiesta:
 
-### Lettura informazioni locomotiva (0xE3 0xF0)
-
-**Richiesta**:
 ```
 [0xE3] [0xF0] [MSB addr] [LSB addr] [XOR]
 ```
 
-**Risposta** (misurata: indirizzo 5, velocità 0, avanti):
+Risposta (misurata: indirizzo 5, velocità 0, avanti):
+
 ```
 ef 00 05 04 80 00 00 00 00 00 00 00 00 00 00 00 6e
 [0xEF] [addr MSB] [addr LSB] [0x04] [speed/dir] [F0-F4] [F5-F12] [F13-F20] [F21-F28] ... [XOR]
 ```
 
-- Parsing bit per bit di tutte le 29 funzioni (F0-F28)
-- Usato per sincronizzazione stato controller
-- L'indirizzo sta in `[1] & 0x3F` (alto) e `[2]` (basso): va confrontato con quello
-  richiesto. Una risposta arrivata dopo un timeout appartiene alla richiesta precedente,
-  e senza il confronto viene letta come se fosse di questa locomotiva.
-- Per lo stesso motivo il socket viene svuotato prima di ogni invio (`_send_packet`
-  chiama `_drain_socket`): una risposta scaduta non deve essere presa per quella di
-  un'altra chiamata, nemmeno dal controllo della corrente.
-- Il timeout è un parametro: 1 s per un comando, 0,25 s per il polling, dove una lettura
-  lenta non deve fermare il ciclo. `_receive_packet` lo rimette com'era dopo ogni lettura,
-  così un chiamante non eredita il timeout di quello precedente.
+Il parsing è bit per bit su tutte le 29 funzioni ed è la base della sincronizzazione dello
+stato dei controller.
 
-### Controllo movimento (0xE4 0x13)
+Due trappole, entrambe già risolte nella libreria:
 
-**Formato**:
+- **L'indirizzo va confrontato** con quello richiesto (`[1] & 0x3F` alto, `[2]` basso). Una
+  risposta arrivata dopo un timeout appartiene alla richiesta precedente, e senza il
+  confronto viene letta come se fosse di questa locomotiva.
+- **Il socket va svuotato prima di ogni invio** (`_send_packet` chiama `_drain_socket`),
+  altrimenti una risposta scaduta viene presa per quella di un'altra chiamata, anche dal
+  controllo della corrente.
+
+`_receive_packet` rimette il timeout com'era dopo ogni lettura, così un chiamante non eredita
+il timeout del precedente.
+
+## Controllo del movimento (0xE4 0x13)
+
 ```
 [0xE4] [0x13] [MSB] [LSB] [speed/dir] [XOR]
 ```
 
-- **Bit 7** del byte speed = direzione (1=avanti, 0=indietro)
-- **Bits 0-6** = velocità (0-126)
+Bit 7 del byte speed = direzione (1 avanti, 0 indietro), bit 0-6 = velocità 0-126.
 
-### Controllo funzioni (0xE4 0x20-0x28)
+## Controllo delle funzioni (0xE4 0x20-0x28)
 
-**Gruppi funzioni**:
-- Gruppo 1 (F0-F4): subheader **0x20**
-- Gruppo 2 (F5-F8): subheader **0x21**
-- Gruppo 3 (F9-F12): subheader **0x22**
-- Gruppo 4 (F13-F20): subheader **0x23**
-- Gruppo 5 (F21-F28): subheader **0x28**
+| Gruppo | Funzioni | Subheader |
+|---|---|---|
+| 1 | F0-F4 | 0x20 |
+| 2 | F5-F8 | 0x21 |
+| 3 | F9-F12 | 0x22 |
+| 4 | F13-F20 | 0x23 |
+| 5 | F21-F28 | 0x28 |
 
-⚠️ La Z21 non risponde con un ACK: il comando è "fire and forget".
+La Z21 non risponde con un ACK: il comando è fire and forget.
 
-**NOTA**: ogni comando invia lo stato completo del gruppo, non il singolo bit. Un byte
-costruito da una memoria vecchia spegne le altre funzioni dello stesso gruppo: prima di
-mandare va letto lo stato dalla stazione (`z21_manager._current_functions`), altrimenti
-un F1 acceso da un altro throttle (CLI, JMRI) si spegne premendo F0 dalla dashboard.
+**Trappola**: ogni comando manda lo stato completo del gruppo, non il singolo bit. Un byte
+costruito da una memoria vecchia spegne le altre funzioni dello stesso gruppo, quindi prima
+di inviare va letto lo stato dalla stazione (`z21_manager._current_functions`). Senza, un F1
+acceso da un altro throttle (CLI, JMRI) si spegne premendo F0 sulla dashboard.
 
-### Emergency stop (0x80 0x80)
+## Emergency stop e track power
 
-Ferma tutte le locomotive immediatamente.
+- `0x80 0x80` ferma tutte le locomotive
+- `0x21 0x80` power off, `0x21 0x81` power on
 
-### Track power (0x21 0x80 / 0x21 0x81)
+## Comportamento delle locomotive in consist
 
-- **0x80** = power OFF
-- **0x81** = power ON
+- Una locomotiva in consist **non risponde** ai comandi al suo indirizzo individuale: è il
+  comportamento DCC standard, non un guasto.
+- Un consist **risponde** al suo indirizzo virtuale e muove insieme le locomotive che ne
+  fanno parte.
 
-## Test Movimento Locomotive
+Quale consist contiene quali locomotive è una impostazione, non un fatto del protocollo:
+sta nella configurazione salvata (`consists`), modificabile dalla dashboard. Qui interessa
+solo il meccanismo.
 
-### ✅ Locomotive singole
+## Coesistenza con JMRI
 
-- Funzionante (testate: address 3, 4)
-- Comando diretto via Z21 muove la locomotiva
-- Velocità 0-126 controllabile
-- Direzione (avanti/indietro) controllabile
+JMRI e il controllo Z21 diretto possono girare insieme: entrambi parlano alla Z21 via UDP
+sulla stessa porta. Se due throttle comandano la stessa locomotiva vince l'ultimo comando
+inviato. In caso di interferenze strane, riavviare Z21 o JMRI le fa sparire.
 
-### ❌ Locomotive in consist
+## Operations mode (POM)
 
-- NON rispondono ai comandi individuali
-- Comportamento corretto DCC standard
-- Address 1, 5, 6, 7 non rispondono quando in consist 10 o 11
+**CV write** (0xE6 0x30):
 
-### ✅ Consist (address virtuali)
-
-- Funzionante (testati: consist 10, 11)
-- Comando a consist 10 muove ENTRAMBE le loco 1 e 5 insieme
-- Comando a consist 11 muove ENTRAMBE le loco 7 e 6 insieme
-- Sincronizzazione perfetta
-
-## Limitazioni e Note Operative
-
-### Coesistenza JMRI e Z21 Direct
-
-- ✅ JMRI e controllo Z21 diretto possono coesistere senza problemi
-- Entrambi i sistemi possono controllare le locomotive contemporaneamente
-- Se si verificano interferenze: riavviare Z21 o JMRI risolve il problema
-- Nota: in caso di controllo simultaneo della stessa loco, l'ultimo comando ha priorità
-
-### CV Operations Mode (POM)
-
-**CV WRITE** (0xE6 0x30):
 ```
 [0xE6] [0x30] [addr] [EC|cv_msb] [cv_lsb] [value] [xor]
 ```
 
-- Z21 NON invia ACK per successo, solo errori `0x61`
-- Timeout 500ms per rilevare errori, silenzio = successo
-- Funziona su decoder ESU + Hornby
+La Z21 non manda un ACK per il successo, solo l'errore `0x61`: si aspetta 500 ms e il
+silenzio vale come successo. Funziona su decoder ESU e su Hornby TXS.
 
-**CV READ** (0xE6 0x30 verify trick):
+**CV read** (0xE6 0x30 con trucco verify):
+
 ```
 [0xE6] [0x30] [addr] [E4|cv_msb] [cv_lsb] [0x00] [xor]
 ```
 
-- Risposta: `[0x64] [0x14] [addr_msb] [addr_lsb] [VALUE] [xor]`
-- ⚠️ Funziona SOLO su decoder ESU, NON su Hornby TXS
-- Z21 White NON supporta CV read standard (solo verify trick)
+Risposta: `[0x64] [0x14] [addr_msb] [addr_lsb] [VALUE] [xor]`.
 
-## Implementazione Python
+Due limiti dell'hardware:
 
-Libreria completa: `scripts/z21.py`
+- Funziona solo su decoder ESU, non su Hornby TXS.
+- **La Z21 White non supporta la lettura CV standard**, solo questo trucco verify: il
+  protocollo non offre una lettura diretta. Sul PC questo significa che un reimport della
+  speed table dal roster JMRI (`POST /api/speed-table/reimport/{consist_id}`) è
+  un'operazione da Mac.
 
-Metodi principali:
-- `get_serial_number()`
-- `get_status()`
-- `get_loco_info(address)`
-- `set_loco_speed(address, speed, forward)`
-- `set_loco_function(address, func_num, state, function_states)`
-- `write_cv_ops_mode(address, cv_number, cv_value)`
-- `read_cv_on_main(address, cv_number)`
-- `emergency_stop_all()`
-- `track_power_on()` / `track_power_off()`
-- `close()`
+Lo stesso limite hardware chiude la strada al telemetria per locomotiva: la Z21 White non
+espone RailCom Plus via LAN (`docs/MOTOR_LOAD_MONITORING.md`).
+
+## Decisions and dead ends
+
+- **Una sola connessione UDP alla Z21**: la libreria è sincrona, un comando per volta con i
+  suoi timeout; lettura dello stato, telemetria e comandi condividono lo stesso socket.
+- **Il polling delle funzioni parte solo con un browser collegato**: senza client non c'è
+  nessuno da aggiornare e il traffico verso la Z21 è inutile.
+- **RailCom Plus via LAN sulla Z21 White: non esiste**. Verificato empiricamente con RailCom
+  abilitato sul decoder (CV29, CV106) e monitoraggio per 60 s: zero pacchetti `0x0088`.
+  Servirebbe una Z21 Black o Pro.

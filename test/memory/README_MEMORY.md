@@ -219,7 +219,7 @@ pip install psutil
 
 ```bash
 # Verifica che il server MCP sia in esecuzione
-# Vedi: docs/CHROME_DEVTOOLS_OPTIMIZATION.md
+# Vedi: docs/archive/CHROME_DEVTOOLS_OPTIMIZATION.md
 ```
 
 ### Backend crash durante test
@@ -242,6 +242,6 @@ tail -f backend/z21-terminal.log
 
 ## 🔗 Risorse Correlate
 
-- [Chrome DevTools Optimization](../../docs/CHROME_DEVTOOLS_OPTIMIZATION.md)
+- [Chrome DevTools Optimization](../../docs/archive/CHROME_DEVTOOLS_OPTIMIZATION.md)
 - [Computer Vision - TensorRT](../../docs/TENSORRT_OPTIMIZATION.md)
 - [Backend Architecture](../../docs/archive/REFACTOR_PLAN.md)

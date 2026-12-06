@@ -1,12 +1,12 @@
 # Remote video: latency and plan
 
-**Status**: phase 1 implemented (latest-frame hub) and deployed. Phase 2 planned.
-The measurements below record the problem phase 1 fixed; they are not the
-current state. The dated numbers live in the changelog entry of 2026-11-05.
+Phase 1 (a shared capture keeping only the newest frame) is in the code; phase 2 (WebRTC
+passthrough) is planned. The measurements below record the problem phase 1 fixed.
 
 ## The problem
 
-A loco light toggled in the UI appeared in the video about 30 s later.
+A loco light toggled in the UI appeared in the video about 30 s later. Measured 2026-11-05 from
+outside the house, panel open and closed:
 
 | Measurement | Panel open | Panel closed |
 | --- | --- | --- |
@@ -33,9 +33,9 @@ closed, so the bufferbloat slowed the control WebSocket too.
   for every viewer, a reader thread keeping only the newest frame, viewer
   refcount. Each viewer gets its own generator, overlay drawing and JPEG encode,
   so its rate adapts independently.
-- The "Frame Queue Sharing" described in `COMPUTER_VISION.md` is no longer in
-  the code and must not come back: a queue between the two pipelines couples
-  their rates, so a slow viewer could stall recognition.
+- The "Frame Queue Sharing" that an older `COMPUTER_VISION.md` described is no longer in the
+  code and must not come back: a queue between the two pipelines couples their rates, so a slow
+  viewer could stall recognition.
 
 RTSP connections: 2 (tracking + feed), whatever the number of viewers, plus one
 while somebody listens to the audio. Before phase 1 it was 2 + (viewers - 1).
@@ -107,7 +107,7 @@ can open the dashboard can then hear the room.
   for its duration and drops the frames in between. Diagnose it from outside:
   timestamp each frame of `/api/video_feed` and probe an async endpoint such as
   `/api/debug-status` every 50 ms; the 1 s freeze at every delta-t was found
-  this way (`docs/COMPUTER_VISION.md`, Task 4.1). Still on the loop: the
+  this way (`docs/COMPUTER_VISION.md`, "The one-second freeze, and how it was found"). Still on the loop: the
   tracking daemon opens and reads its own capture there; the deferred fix is in
   `docs/FUTURE_IDEAS.md`, "Camera I/O off the event loop".
 - The frontend reloads the MJPEG source after 2 s on error, with a cache-buster,
@@ -115,8 +115,7 @@ can open the dashboard can then hear the room.
 - No manual switch when leaving or entering the house: nothing to configure.
 
 Quality 65 keeps each frame small enough for a home uplink, where bandwidth
-bounds the rate; on the LAN the ceiling of 30 applies. The exact numbers are in
-the 2026-11-05 changelog entry.
+bounds the rate; on the LAN the ceiling of 30 applies.
 
 Acceptance tests, passed from an external network:
 
@@ -164,7 +163,7 @@ Surveyed 2026-11-05; versions and facts from the projects' own docs:
   a canvas redrawn in `requestVideoFrameCallback` for the boxes. That is the
   bulk of the work, not the transport.
 
-Steps, when the PC is back home:
+Steps, on the PC at home:
 
 1. Install MediaMTX (or go2rtc) on the PC, point it at `stream2`, credentials in
    `config.local.json`.
@@ -178,23 +177,23 @@ Steps, when the PC is back home:
 ## Hosting modes
 
 Three modes, not one. The code is the same; what changes is which machine holds
-the camera and the Z21 on its own LAN.
+the camera and the Z21 on its own LAN. The configuration and the events are one
+set, in the Postgres database on the always-on host, whichever host runs the
+backend; only one backend writes at a time (`docs/DATABASE_POSTGRES.md`).
 
 - **Remote, primary: the PC at home.** Fixed, always on, GPU with TensorRT,
-  camera and Z21 on its LAN. Backend, sidecar and database live here. This is
-  the host for demos and for watching from outside, and the one the phase 2
-  sidecar is installed on first.
+  camera and Z21 on its LAN. Backend and sidecar live here. This is the host for
+  demos and for watching from outside, and the one the phase 2 sidecar is
+  installed on first.
 - **At home: the Mac.** Tests and demos for friends without powering the PC at
   all. The Mac is on the home LAN, so camera and Z21 are local. Same code, same
-  sidecar if wanted. Events are written to the Mac's database: switching back to
-  the PC means copying the database (see AGENTS.md) or accepting the
-  divergence. Never run both backends at once on the same layout.
+  sidecar if wanted, same database. Never run both backends at once on the same
+  layout.
 - **Future, to evaluate: the Mac left on at home as a server,** watched from a
   phone while away. Technically the same as the second mode, since the Mac is on
   the home LAN, but it needs the backend and the sidecar as launchd agents rather
   than a tmux session, the Mac kept awake with the lid closed (energy settings or
-  `caffeinate`), and Tailscale up. Database divergence applies as above. Decide
-  later, on power draw and reliability.
+  `caffeinate`), and Tailscale up. Decide later, on power draw and reliability.
 
 In every mode the host is the machine with the camera on its own LAN. A machine
 reaching the camera over Tailscale can stream but not do recognition well: the

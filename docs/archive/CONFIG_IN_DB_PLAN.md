@@ -1,3 +1,5 @@
+Historical, kept as a record. Not current.
+
 # Configuration in the database - plan
 
 Status: implemented and checked against `z21_test`, not yet committed. The analytics migration that

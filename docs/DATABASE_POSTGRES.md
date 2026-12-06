@@ -59,6 +59,14 @@ The configuration is one document in the `config` table (a single `jsonb` row), 
 consists, locomotives, functions, thresholds. The dashboard writes it there, and every host reads the
 same one, so a gate moved on the PC is already moved on the Mac.
 
+It used to be a tracked `config.json` that the UI rewrote at runtime. The two machines drifted, every
+switch needed a manual copy, and a deploy's `git reset --hard` could destroy the owner's edits. The
+database was already shared, so the state moved there. Two alternatives were rejected: merging
+`config.seed.json` back in at read time, because that resurrects a deleted consist on the next reload,
+and writing the seed file through on each save, because it would make a tracked file dirty on every
+click and turn every `git pull` into a possible conflict. Paths to the two files come from
+`get_config_path()` in `config_loader.py`; no module builds one by hand.
+
 Two layers:
 
 | | |
@@ -69,7 +77,14 @@ Two layers:
 `config.seed.json` is the **seed**: it fills the table the first time the backend starts against an empty
 database, and it is never written at runtime. A hand edit of the file counts only after
 `venv/bin/python scripts/db/load_config.py`; the command refuses when a document is already stored,
-because an old file would otherwise wipe the edits made since the seed. `--force` replaces it.
+because an old file would otherwise wipe the edits made since the seed. `--force` replaces it. A
+timestamp comparison instead of a refusal was rejected: it compares the file's mtime on the host with
+the row's timestamp on the server, two clocks that differ by seconds.
+
+Camera credentials and `debug.enabled` never enter the row: `save_config()` strips them first.
+`GET /api/config` returns the camera username and an **empty** password, and an empty password arriving
+in a save keeps the stored one. A placeholder was rejected, because the settings modal posts the field
+back on the first save and the placeholder would become the real password.
 
 The backend keeps the merged document in memory: `load_config()` is called in hot paths, some per
 frame, so it cannot query per call. `save_config()` writes the row and refreshes the cache together.
@@ -126,8 +141,8 @@ still reached the decoder, and the events of that window were all written afterw
 ## Installing it yourself
 
 **On one machine, the short way.** `deploy/docker-compose.yml` starts Postgres 17 with the role and the
-database created from environment variables, on `127.0.0.1` only. Copy `.env.example` to `backend/.env`,
-`docker compose up -d`, start the backend. The tables are created at the first start.
+database created from environment variables, on `127.0.0.1` only. Copy `deploy/.env.example` to
+`backend/.env`, `docker compose up -d`, start the backend. The tables are created at the first start.
 
 **Shared between machines, the way this project runs.** Postgres natively on one always-on host:
 
