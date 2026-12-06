@@ -5,6 +5,12 @@ Format: `## [YYYY-MM-DD] type | title`, where type is one of feature, fix, decis
 The period up to January 2026, in raw detail, lives in
 [docs/archive/CHANGELOG_ARCHIVE.md](docs/archive/CHANGELOG_ARCHIVE.md).
 
+## [2026-12-06] fix | A gate passage keeps its first timestamp
+
+A detection dropped for a few frames inside a gate counted as an exit, so the reappearance
+registered a second, later passage and the delta-t used it when the other loco had not passed yet.
+The gate now re-arms only when the loco is seen outside; an offline check covers it.
+
 ## [2026-12-06] fix | Switching virtual or DCC mode from the Consist Manager reached the decoders only
 
 The form wrote CV19 and the configuration, but the runtime mode that speed commands follow kept the

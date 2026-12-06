@@ -785,7 +785,9 @@ class YOLOTracker:
                 gate_center = (gate['center_x'], gate['center_y'])
                 if self.debug_enabled:
                     log('[GATE]', f"C{consist_id}: Loco {lead_addr} (LEAD) passed G{gate_id} at {timestamp_str}.{int((timestamp % 1) * 1000):03d} | pos={lead_pos}, gate_center={gate_center}, gate_size={gate['width']}x{gate['height']}")
-            elif not in_gate:
+            elif lead_pos is not None:
+                # Re-arm only when seen outside: a dropped detection inside the gate
+                # must not count as an exit, or the reappearance overwrites the first passage.
                 cdata['gate_states']['lead'][gate_id] = False
 
             # === REAR LOCO ===
@@ -801,7 +803,7 @@ class YOLOTracker:
                 gate_center = (gate['center_x'], gate['center_y'])
                 if self.debug_enabled:
                     log('[GATE]', f"C{consist_id}: Loco {rear_addr} (REAR) passed G{gate_id} at {timestamp_str}.{int((timestamp % 1) * 1000):03d} | pos={rear_pos}, gate_center={gate_center}, gate_size={gate['width']}x{gate['height']}")
-            elif not in_gate:
+            elif rear_pos is not None:
                 cdata['gate_states']['rear'][gate_id] = False
 
         # Centralized dT calculation (called once per frame after all gate detection points)

@@ -58,8 +58,14 @@ against the native 1280x720 frame, which is why the MJPEG stream must not be res
 
 - Rotation matters: gates sit at an angle on the layout, so the test is point-in-rotated-rectangle,
   not a rectangle in image axes.
+- The point tested is the **centre of the loco's box**, not its edges: a box overlapping the gate
+  counts only once its centre is inside.
 - On the **rising edge** (loco enters the gate) the timestamp is stored; a loco parked inside a
-  gate does not refresh it.
+  gate does not refresh it. The gate re-arms only when the loco is **seen outside** it: near the
+  gates the detection often drops for a few frames, and treating a missing detection as an exit
+  let the reappearance overwrite the first passage with a later one, shrinking Δt. A loco never
+  seen entering still counts on its first detection inside, which is why some gates are drawn
+  long. Offline check: `test/check_gate_first_passage.py`.
 - Δt is computed **once per frame, centrally, after every detection point has been updated**
   (`calculate_delta_t_centralized`), for each consist. Two guards: both timestamps must be newer
   than the last accepted Δt (otherwise two crossings from different laps get mixed), and values
