@@ -14,9 +14,11 @@ Il materiale esterno, talk e teaser, tratta OpenSearch come già spedito: è pro
 
 ## Materiali
 
-- `TECH_TALK.md`: traccia sintetica.
-- `TECH_TALK_MASTER.md`: riferimento esteso; prevale sui numeri in caso di conflitto.
-- `deck/`: presentazione HTML.
+- `TECH_TALK_MASTER.md`: riferimento esteso, unico per tutti i talk; prevale sui numeri in caso di conflitto.
+- Una cartella per talk, ciascuna con la sua traccia (`TECH_TALK.md`) e il suo deck (`deck/`):
+  - `ctrlalt/`: Ctrl+Alt Museum, il viaggio in treno fino alla stazione BiancAlice. Il deck legge foto
+    e video in place da `../z21-motion/public/`, quindi i due progetti stanno affiancati.
+  - Kalpa e OpenSearch avranno la loro cartella quando serviranno.
 - Il teaser è autonomo, non nomina talk o eventi e può essere usato in qualsiasi occasione.
 
 ## Link

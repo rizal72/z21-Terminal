@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>z21 Terminal, tech talk</title>
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <g id="sleepers-diag">
+      <line x1="29.6" y1="297.6" x2="107.0" y2="326.4"/>
+      <line x1="108.7" y1="267.1" x2="180.7" y2="290.8"/>
+      <line x1="171.3" y1="242.9" x2="238.4" y2="262.8"/>
+      <line x1="222.1" y1="223.2" x2="284.8" y2="240.3"/>
+      <line x1="264.1" y1="207.0" x2="322.8" y2="222.0"/>
+      <line x1="299.5" y1="193.3" x2="354.6" y2="206.5"/>
+      <line x1="329.8" y1="181.6" x2="381.5" y2="193.5"/>
+      <line x1="355.9" y1="171.5" x2="404.8" y2="182.3"/>
+      <line x1="378.5" y1="162.8" x2="424.8" y2="172.5"/>
+      <line x1="398.5" y1="155.0" x2="442.5" y2="164.0"/>
+      <line x1="416.2" y1="148.1" x2="458.1" y2="156.4"/>
+      <line x1="432.0" y1="142.0" x2="472.0" y2="149.7"/>
+      <line x1="446.2" y1="136.5" x2="484.4" y2="143.7"/>
+      <line x1="459.0" y1="131.6" x2="495.6" y2="138.2"/>
+      <line x1="470.6" y1="127.0" x2="505.8" y2="133.4"/>
+      <line x1="481.3" y1="122.9" x2="514.9" y2="128.9"/>
+      <line x1="491.0" y1="119.1" x2="523.4" y2="124.9"/>
+      <line x1="499.9" y1="115.7" x2="531.1" y2="121.1"/>
+      <line x1="508.1" y1="112.6" x2="538.2" y2="117.7"/>
+      <line x1="515.8" y1="109.6" x2="544.9" y2="114.4"/>
+      <line x1="522.7" y1="106.8" x2="550.9" y2="111.5"/>
+      <line x1="529.4" y1="104.4" x2="556.5" y2="108.7"/>
+      <line x1="535.4" y1="102.0" x2="561.8" y2="106.2"/>
+      <line x1="541.1" y1="99.7" x2="566.8" y2="103.8"/>
+      <line x1="546.5" y1="97.7" x2="571.4" y2="101.6"/>
+      <line x1="551.5" y1="95.7" x2="575.8" y2="99.4"/>
+      <line x1="556.3" y1="93.9" x2="579.7" y2="97.5"/>
+    </g>
+    <g id="sleepers-straight">
+      <line x1="0" y1="-18" x2="0" y2="18" transform="translate(36 262)"/>
+      <line x1="0" y1="-18" x2="0" y2="18" transform="translate(58 262)"/>
+      <line x1="0" y1="-18" x2="0" y2="18" transform="translate(80 262)"/>
+      <line x1="0" y1="-18" x2="0" y2="18" transform="translate(102 262)"/>
+      <line x1="0" y1="-18" x2="0" y2="18" transform="translate(124 262)"/>
+      <line x1="0" y1="-18" x2="0" y2="18" transform="translate(146 262)"/>
+      <line x1="0" y1="-18" x2="0" y2="18" transform="translate(168 262)"/>
+      <line x1="0" y1="-18" x2="0" y2="18" transform="translate(190 262)"/>
+      <line x1="0" y1="-18" x2="0" y2="18" transform="translate(212 262)"/>
+      <line x1="0" y1="-18" x2="0" y2="18" transform="translate(234 262)"/>
+      <line x1="0" y1="-18" x2="0" y2="18" transform="translate(256 262)"/>
+      <line x1="0" y1="-18" x2="0" y2="18" transform="translate(278 262)"/>
+      <line x1="0" y1="-18" x2="0" y2="18" transform="translate(300 262)"/>
+      <line x1="0" y1="-18" x2="0" y2="18" transform="translate(322 262)"/>
+      <line x1="0" y1="-18" x2="0" y2="18" transform="translate(344 262)"/>
+      <line x1="0" y1="-18" x2="0" y2="18" transform="translate(366 262)"/>
+      <line x1="0" y1="-18" x2="0" y2="18" transform="translate(388 262)"/>
+      <line x1="0" y1="-18" x2="0" y2="18" transform="translate(410 262)"/>
+      <line x1="0" y1="-18" x2="0" y2="18" transform="translate(432 262)"/>
+      <line x1="0" y1="-18" x2="0" y2="18" transform="translate(454 262)"/>
+      <line x1="0" y1="-18" x2="0" y2="18" transform="translate(476 262)"/>
+      <line x1="0" y1="-18" x2="0" y2="18" transform="translate(498 262)"/>
+      <line x1="0" y1="-18" x2="0" y2="18" transform="translate(520 262)"/>
+      <line x1="0" y1="-18" x2="0" y2="18" transform="translate(542 262)"/>
+      <line x1="0" y1="-18" x2="0" y2="18" transform="translate(564 262)"/>
+      <line x1="0" y1="-18" x2="0" y2="18" transform="translate(586 262)"/>
+      <line x1="0" y1="-18" x2="0" y2="18" transform="translate(608 262)"/>
+    </g>
+    <g id="train-glyph" transform="translate(32 0)"><path d="M96 0C43 0 0 43 0 96L0 352c0 48 35.2 87.7 81.1 94.9l-46 46C28.1 499.9 33.1 512 43 512l39.7 0c8.5 0 16.6-3.4 22.6-9.4L160 448l128 0 54.6 54.6c6 6 14.1 9.4 22.6 9.4l39.7 0c10 0 15-12.1 7.9-19.1l-46-46c46-7.1 81.1-46.9 81.1-94.9l0-256c0-53-43-96-96-96L96 0zM64 96c0-17.7 14.3-32 32-32l256 0c17.7 0 32 14.3 32 32l0 96c0 17.7-14.3 32-32 32L96 224c-17.7 0-32-14.3-32-32l0-96zM224 288a48 48 0 1 1 0 96 48 48 0 1 1 0-96z"/></g>
+  </defs>
+</svg>
+
+<div id="stage">
+  <div class="backdrop" id="bg-cover"><img src="../../../../z21-motion/public/photos/wide.jpg" alt=""></div>
+  <div class="backdrop" id="bg-arrival"><img src="../../../../z21-motion/public/photos/d2.jpg" alt=""></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="grain"></div>
+  <div class="vignette"></div>
+  <div class="hud">
+    <span class="brand">z21 · tech talk</span>
+    <button id="motion" type="button">Pausa</button>
+  </div>
+  <main>
+    <section class="slide slide--cover" data-slide="0" data-station="z21 Terminal" aria-hidden="false">
+      <div class="copy">
+        <p class="eyebrow">z21 Terminal</p>
+        <h1>Un impianto industriale<br><em>in scala 1:87</em></h1>
+        <div class="facts">
+          <span data-reveal>Quattro locomotive.</span>
+          <span data-reveal>Due tracciati.</span>
+          <span data-reveal>Una telecamera.</span>
+        </div>
+      </div>
+      <p class="hint">→ per cominciare</p>
+    </section>
+
+    <section class="slide slide--terminal slide--split" data-slide="1" data-scene="terminal" data-step="0" aria-hidden="true">
+      <div class="copy">
+        <p class="eyebrow">01 · Il nome</p>
+        <h1>z21 <em>Terminal</em></h1>
+        <div class="defs">
+          <p class="def" data-reveal><span class="num">01</span><span class="word">Terminal</span><span class="desc">La finestra del mio terminale.</span></p>
+          <p class="def" data-reveal><span class="num">02</span><span class="word">Terminal</span><span class="desc">Anche una stazione ferroviaria è un terminal.</span></p>
+        </div>
+      </div>
+      <div class="scene" aria-hidden="true">
+        <svg viewBox="0 0 640 420" preserveAspectRatio="none" fill="none">
+          <g class="scene__rails">
+            <path class="rail" d="M-103.1 360.9 L562.4 93.6"/>
+            <path class="rail" d="M-46.7 387.2 L577.8 96.0"/>
+            <use class="sleepers" href="#sleepers-diag"/>
+          </g>
+          <g class="scene__station">
+            <rect class="buffer" x="604" y="50" width="8" height="28" rx="2"/>
+            <path class="mast" d="M596 96 L596 40"/>
+            <circle class="lamp" cx="596" cy="36" r="5"/>
+          </g>
+        </svg>
+        <div class="term">
+          <div class="term__bar">
+            <i class="term__dot"></i><i class="term__dot"></i><i class="term__dot"></i>
+            <span class="term__path">~/z21-Terminal</span>
+          </div>
+          <div class="term__body">
+            <div class="term__line">$ python3 scripts/z21_controller.py</div>
+            <div class="term__line"><b>z21-Terminal - INTERACTIVE CONTROLLER</b></div>
+            <div class="term__line">Loading JMRI roster...</div>
+            <div class="term__line"><i>Loaded 7 locomotives and 2 consists</i><span class="term__caret"></span></div>
+          </div>
+        </div>
+        <p class="scene__label">Binario 1 · Terminal</p>
+      </div>
+    </section>
+
+    <section class="slide slide--split" data-slide="2" data-scene="map" data-step="0" aria-hidden="true">
+      <div class="copy">
+        <p class="eyebrow">02 · Il vincolo</p>
+        <h1>Niente sensori<br><em>sul plastico</em></h1>
+        <div class="defs">
+          <p class="def" data-reveal><span class="num">01</span><span class="desc">Il plastico è completo ed è incassato in un armadio.</span></p>
+          <p class="def" data-reveal><span class="num">02</span><span class="desc">Un sensore vero richiederebbe di intervenire sul plastico.</span></p>
+          <p class="def" data-reveal><span class="num">03</span><span class="desc">Decido di guardarlo da fuori. Con una telecamera.</span></p>
+        </div>
+        <p class="comment" data-reveal>// in un impianto: retrofitting, senza fermare la linea</p>
+      </div>
+      <div class="scene scene--map" aria-hidden="true">
+        <svg viewBox="0 0 640 420" preserveAspectRatio="none" fill="none">
+          <defs>
+            <linearGradient id="coneGrad" x1="1" y1="0" x2="0" y2="0">
+              <stop offset="0" stop-color="#ff9500" stop-opacity=".14"/>
+              <stop offset="1" stop-color="#ff9500" stop-opacity=".02"/>
+            </linearGradient>
+          </defs>
+          <path id="path-outer" class="plan" d="M194 74 H446 A136 136 0 0 1 446 346 H194 A136 136 0 0 1 194 74 Z"/>
+          <path id="path-inner" class="plan-inner" d="M320 210 C 410 70.5 532.4 70.5 532.4 210 C 532.4 349.5 410 349.5 320 210 C 230 70.5 106.4 70.5 106.4 210 C 106.4 349.5 230 349.5 320 210"/>
+          <rect class="loco" x="-9" y="-3.5" width="18" height="7" rx="2.5">
+            <animateMotion dur="11s" repeatCount="indefinite" rotate="auto"><mpath href="#path-outer"/></animateMotion>
+          </rect>
+          <rect class="loco" x="-9" y="-3.5" width="18" height="7" rx="2.5">
+            <animateMotion dur="11s" begin="-5.5s" repeatCount="indefinite" rotate="auto"><mpath href="#path-outer"/></animateMotion>
+          </rect>
+          <rect class="loco loco--inner" x="-9" y="-3.5" width="18" height="7" rx="2.5">
+            <animateMotion dur="8s" begin="-1s" repeatCount="indefinite" rotate="auto"><mpath href="#path-inner"/></animateMotion>
+          </rect>
+          <rect class="loco loco--inner" x="-9" y="-3.5" width="18" height="7" rx="2.5">
+            <animateMotion dur="8s" begin="-5s" repeatCount="indefinite" rotate="auto"><mpath href="#path-inner"/></animateMotion>
+          </rect>
+          <rect class="cabinet" x="32" y="48" width="576" height="324" rx="12"/>
+          <text class="cabinet-lbl" x="40" y="40">ARMADIO</text>
+          <g>
+            <rect class="sensor" x="470" y="92" width="22" height="22" rx="4"/>
+            <path class="sensor-x" d="M470 92 L492 114 M492 92 L470 114"/>
+            <text class="sensor-lbl" x="500" y="108">NO</text>
+          </g>
+          <path class="cone" d="M624 30 L286 148 L286 300 Z" fill="url(#coneGrad)"/>
+          <circle class="lens" cx="622" cy="32" r="5"/>
+        </svg>
+        <figure class="print">
+          <img src="../../../../z21-motion/public/photos/wide.jpg" alt="">
+          <figcaption>ARMADIO</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="slide slide--split" data-slide="3" data-scene="bus" data-step="0" aria-hidden="true">
+      <div class="copy">
+        <p class="eyebrow">03 · Il DCC</p>
+        <h1>Il binario è<br><em>un bus</em></h1>
+        <div class="defs">
+          <p class="def" data-reveal><span class="num">01</span><span class="desc">Sulle rotaie viaggiano corrente e comandi insieme.</span></p>
+          <p class="def" data-reveal><span class="num">02</span><span class="desc">Ogni locomotiva è un nodo con il suo indirizzo.</span></p>
+          <p class="def" data-reveal><span class="num">03</span><span class="desc">La centralina riceve i comandi dalla rete e li traduce in DCC.</span></p>
+        </div>
+        <p class="comment" data-reveal>// in un impianto: bus di campo e gateway verso la rete</p>
+      </div>
+      <div class="scene scene--bus" aria-hidden="true">
+        <svg viewBox="0 0 640 420" preserveAspectRatio="none" fill="none">
+          <path class="rail-line" d="M16 252 H624"/>
+          <path class="rail-line" d="M16 272 H624"/>
+          <use class="sleepers" href="#sleepers-straight"/>
+          <path id="path-wave" class="wave" d="M190 220 V200 h20 V220 h20 V200 h20 V220 h20 V200 h20 V220 h20 V200 h20 V220 h20 V200 h20 V220 h20 V200 h20 V220 h20 V200 h20 V220 h20"/>
+          <circle class="bit-dot" r="3.5"><animateMotion dur="4s" repeatCount="indefinite"><mpath href="#path-wave"/></animateMotion></circle>
+          <text class="bit" x="196" y="196">0</text>
+          <text class="bit" x="236" y="196">1</text>
+          <text class="bit" x="276" y="196">0</text>
+          <text class="bit" x="316" y="196">1</text>
+          <text class="bit" x="356" y="196">0</text>
+          <text class="bit" x="396" y="196">1</text>
+          <rect class="node" x="296" y="248" width="84" height="26" rx="3"/>
+          <text class="node-lbl" x="338" y="266" text-anchor="middle">7</text>
+          <rect class="gateway" x="24" y="48" width="126" height="86" rx="8"/>
+          <text class="gw-lbl" x="40" y="78">Z21</text>
+          <text class="gw-sub" x="40" y="98">UDP 21105</text>
+          <path class="arrow" d="M87 138 V244"/>
+          <path class="arrow" d="M80 234 L87 246 L94 234"/>
+        </svg>
+      </div>
+    </section>
+
+    <section class="slide slide--split" data-slide="4" data-scene="jmri" data-step="0" aria-hidden="true">
+      <div class="copy">
+        <p class="eyebrow">04 · Dal terminale al browser</p>
+        <h1>Dal terminale<br><em>al browser</em></h1>
+        <div class="defs">
+          <p class="def" data-reveal><span class="num">01</span><span class="desc">JMRI sa tutto del mio plastico, ma l'interfaccia sembra fatta negli anni 90.</span></p>
+          <p class="def" data-reveal><span class="num">02</span><span class="desc">La prima applicazione che ho sviluppato è stata un controller da terminale che conviveva con JMRI. Ma comandava una locomotiva alla volta.</span></p>
+          <p class="def" data-reveal><span class="num">03</span><span class="desc">Poi il controllo si è spostato in una pagina web: più pannelli aperti insieme, uno per locomotiva.</span></p>
+          <p class="def" data-reveal><span class="num">04</span><span class="desc">E gli stessi comandi da web, telefono e tablet.</span></p>
+        </div>
+        <p class="comment" data-reveal>// in un impianto: supervisione centralizzata, da qualsiasi postazione</p>
+      </div>
+      <div class="scene scene--jmri" aria-hidden="true">
+        <div class="jmri">
+          <div class="jmri__bar"><span>JMRI · DecoderPro</span></div>
+          <div class="jmri__body">
+            <p class="jmri__row"><span>1</span> Gr.675 017</p>
+            <p class="jmri__row"><span>5</span> D645 014</p>
+            <p class="jmri__row"><span>7</span> E656 239</p>
+            <p class="jmri__row"><span>8</span> E444 056</p>
+          </div>
+        </div>
+        <div class="cli">
+          <div class="term__bar">
+            <i class="term__dot"></i><i class="term__dot"></i><i class="term__dot"></i>
+            <span class="term__path">z21_controller.py</span>
+          </div>
+          <div class="term__body">
+            <div class="cli__line">&gt; select 7</div>
+            <div class="cli__line cli__line--on">&gt; speed 60<span class="term__caret"></span></div>
+            <div class="cli__line cli__line--off">  8  [premi 8 per passare]</div>
+          </div>
+        </div>
+        <div class="browser">
+          <div class="browser__bar"><span class="browser__dot"></span><span class="browser__dot"></span><span class="browser__dot"></span><span class="browser__url">gaming-pc · z21 Terminal</span></div>
+          <div class="browser__body">
+            <div class="panel"><p class="panel__title">INTERNAL TRACK</p><p class="panel__loco">Loco 1 + Loco 4</p><div class="panel__slider"><i></i></div></div>
+            <div class="panel"><p class="panel__title">EXTERNAL TRACK</p><p class="panel__loco">Loco 7 + Loco 8</p><div class="panel__slider"><i></i></div></div>
+          </div>
+        </div>
+        <div class="phone">
+          <b class="phone__notch"></b>
+          <span>
+            <em class="phone__title">EXTERNAL</em>
+            <em class="phone__slider"></em>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide slide--split" data-slide="5" data-scene="motion" data-step="0" aria-hidden="true">
+      <div class="copy">
+        <p class="eyebrow">05 · Il primo tentativo</p>
+        <h1>Vedere non<br><em>basta</em></h1>
+        <div class="defs">
+          <p class="def" data-reveal><span class="num">01</span><span class="desc">Ad ogni giro il treno più veloce guadagna centimetri.</span></p>
+          <p class="def" data-reveal><span class="num">02</span><span class="desc">Il motion detection vede una macchia, non una locomotiva.</span></p>
+          <p class="def" data-reveal><span class="num">03</span><span class="desc">Serve riconoscere, non solo vedere.</span></p>
+        </div>
+        <p class="comment" data-reveal>// in un impianto: rilevare non è riconoscere</p>
+      </div>
+      <div class="scene scene--motion" aria-hidden="true">
+        <svg viewBox="0 0 640 420" preserveAspectRatio="none" fill="none">
+          <path class="rail" d="M-103.1 360.9 L562.4 93.6"/>
+          <path class="rail" d="M-46.7 387.2 L577.8 96.0"/>
+          <use class="sleepers" href="#sleepers-diag"/>
+          <g class="train" id="train-amber">
+            <polygon points="348.8,180.2 376.6,186.0 437.2,159.8 409.4,154.0"/>
+            <polygon points="285.5,206.0 318.6,213.9 364.5,194.0 331.4,186.1"/>
+          </g>
+          <g class="train train--white" id="train-white">
+            <polygon points="84.1,288.0 127.3,302.2 187.9,276.0 144.7,261.8"/>
+            <polygon points="27.8,309.9 74.2,327.2 118.2,308.1 71.8,290.8"/>
+          </g>
+          <circle class="burst" cx="306" cy="208" r="22"/>
+          <text class="blob-lbl" x="470" y="150">?</text>
+        </svg>
+      </div>
+    </section>
+
+    <section class="slide slide--split" data-slide="6" data-scene="yolo" data-step="0" aria-hidden="true">
+      <div class="copy">
+        <p class="eyebrow">06 · Il modello</p>
+        <h1>Insegnare a vedere<br><em>a una macchina</em></h1>
+        <div class="defs">
+          <p class="def" data-reveal><span class="num">01</span><span class="desc">Per addestrare un modello servono esempi: ho filmato qualche giro e ho segnato a mano dove si trovava ogni locomotiva.</span></p>
+          <p class="def" data-reveal><span class="num">02</span><span class="desc">Ogni locomotiva ha un indirizzo. Il modello impara a riconoscerle una per una.</span></p>
+          <p class="def" data-reveal><span class="num">03</span><span class="desc">I riquadri ruotano insieme alla locomotiva, così la seguono anche in curva.</span></p>
+        </div>
+        <p class="comment" data-reveal>// in un impianto: visione artificiale per il controllo qualità</p>
+      </div>
+      <div class="scene scene--yolo" aria-hidden="true">
+        <svg viewBox="0 0 640 420" preserveAspectRatio="none" fill="none">
+          <rect class="frame" x="24" y="60" width="592" height="286" rx="6"/>
+          <text class="frame-lbl" x="36" y="50">CAM 1 · curva</text>
+          <g transform="translate(300 210) rotate(-18)">
+            <rect class="loco" x="-90" y="-22" width="120" height="30" rx="4"/>
+            <rect class="loco loco--wagon" x="34" y="-18" width="52" height="24" rx="3"/>
+          </g>
+          <rect class="bbox" x="176" y="160" width="230" height="80" rx="2"/>
+          <text class="bbox-lbl" x="182" y="152">7</text>
+          <g class="bbox-rot-g" transform="rotate(-18 298 206)">
+            <rect class="bbox-rot" x="205" y="183" width="186" height="46" rx="2"/>
+            <rect class="handle" x="201" y="179" width="8" height="8" rx="1"/>
+            <rect class="handle" x="387" y="179" width="8" height="8" rx="1"/>
+            <rect class="handle" x="201" y="225" width="8" height="8" rx="1"/>
+            <rect class="handle" x="387" y="225" width="8" height="8" rx="1"/>
+          </g>
+          <g class="chips">
+            <rect x="180" y="366" width="46" height="22" rx="3"/><text x="203" y="381" text-anchor="middle">1</text>
+            <rect x="238" y="366" width="46" height="22" rx="3"/><text x="261" y="381" text-anchor="middle">5</text>
+            <rect x="296" y="366" width="46" height="22" rx="3"/><text x="319" y="381" text-anchor="middle">7</text>
+            <rect x="354" y="366" width="46" height="22" rx="3"/><text x="377" y="381" text-anchor="middle">8</text>
+          </g>
+        </svg>
+        <div class="camera-shot">
+          <video muted playsinline preload="auto" src="../../../../z21-motion/public/footage/dashboard-live.mp4"></video>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide slide--split" data-slide="7" data-scene="gate" data-step="0" aria-hidden="true">
+      <div class="copy">
+        <p class="eyebrow">07 · La misura</p>
+        <h1>Misurare<br><em>il tempo</em></h1>
+        <div class="defs">
+          <p class="def" data-reveal><span class="num">01</span><span class="desc">In prospettiva 100 pixel davanti e 100 pixel in fondo non sono la stessa distanza.</span></p>
+          <p class="def" data-reveal><span class="num">02</span><span class="desc">Allora misuro il tempo: due traguardi disegnati sul binario.</span></p>
+          <p class="def" data-reveal><span class="num">03</span><span class="desc">Il treno più lento passa in ritardo. Quello scarto è il numero che conta.</span></p>
+        </div>
+        <p class="comment" data-reveal>// in un impianto: un KPI di linea, misurato senza toccare la linea</p>
+      </div>
+      <div class="scene scene--gate" aria-hidden="true">
+        <svg viewBox="0 0 640 420" preserveAspectRatio="none" fill="none">
+          <path class="rail" d="M-103.1 360.9 L562.4 93.6"/>
+          <path class="rail" d="M-46.7 387.2 L577.8 96.0"/>
+          <use class="sleepers" href="#sleepers-diag"/>
+          <path class="gate" d="M207.7 219.3 L299.2 244.2 L311.8 237.8 L222.3 213.9 Z"/>
+          <path class="gate" d="M450.6 130.1 L504.0 139.7 L507.4 138.1 L454.6 128.5 Z"/>
+          <text class="stamp" x="328.2" y="247.1">12.04</text>
+          <text class="stamp" x="533.5" y="140.0">13.51</text>
+          <g class="delta">
+            <text class="delta-lbl" x="316" y="300">scarto <tspan style="text-transform:none">(Δt)</tspan></text>
+            <text class="delta-val" x="316" y="330">+1.47 s</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <section class="slide slide--split" data-slide="8" data-scene="cv" data-step="0" aria-hidden="true">
+      <div class="copy">
+        <p class="eyebrow">08 · Dentro il decoder</p>
+        <h1>Correggere,<br><em>tarare, suggerire</em></h1>
+        <div class="defs">
+          <p class="def" data-reveal><span class="num">01</span><span class="desc">La compensazione aggiusta la velocità mentre il treno va, ma vale per quel giro: dopo, tutto torna com'era.</span></p>
+          <p class="def" data-reveal><span class="num">02</span><span class="desc">Per risolvere la causa la curva di velocità si scrive dentro il decoder, in corsa, e resta. La curva precedente resta salvata per tornare indietro.</span></p>
+          <p class="def" data-reveal><span class="num">03</span><span class="desc">Dopo un po' di sessioni il software capisce dove una locomotiva sbaglia e suggerisce di cambiare alcuni valori dentro il suo decoder. Io controllo e approvo.</span></p>
+        </div>
+        <p class="comment" data-reveal>// in un impianto: taratura dei parametri di macchina, con il ritorno indietro</p>
+      </div>
+      <div class="scene scene--cv" aria-hidden="true">
+        <svg viewBox="0 0 640 420" preserveAspectRatio="none" fill="none">
+          <rect class="bar" x="30.0" y="324.0" width="12" height="26.0" rx="2"/>
+          <rect class="bar" x="50.8" y="312.5" width="12" height="37.5" rx="2"/>
+          <rect class="bar" x="71.6" y="303.2" width="12" height="46.8" rx="2"/>
+          <rect class="bar" x="92.4" y="294.6" width="12" height="55.4" rx="2"/>
+          <rect class="bar" x="113.2" y="286.5" width="12" height="63.5" rx="2"/>
+          <rect class="bar" x="134.0" y="278.7" width="12" height="71.3" rx="2"/>
+          <rect class="bar" x="154.8" y="271.1" width="12" height="78.9" rx="2"/>
+          <rect class="bar" x="175.6" y="263.7" width="12" height="86.3" rx="2"/>
+          <rect class="bar" x="196.4" y="256.4" width="12" height="93.6" rx="2"/>
+          <rect class="bar" x="217.2" y="249.3" width="12" height="100.7" rx="2"/>
+          <rect class="bar" x="238.0" y="242.3" width="12" height="107.7" rx="2"/>
+          <rect class="bar" x="258.8" y="235.4" width="12" height="114.6" rx="2"/>
+          <rect class="bar" x="279.6" y="228.6" width="12" height="121.4" rx="2"/>
+          <rect class="bar bar--hot" x="300.4" y="221.9" width="12" height="128.1" rx="2"/>
+          <rect class="bar" x="321.2" y="215.3" width="12" height="134.7" rx="2"/>
+          <rect class="bar" x="342.0" y="208.7" width="12" height="141.3" rx="2"/>
+          <rect class="bar" x="362.8" y="202.2" width="12" height="147.8" rx="2"/>
+          <rect class="bar" x="383.6" y="195.8" width="12" height="154.2" rx="2"/>
+          <rect class="bar" x="404.4" y="189.4" width="12" height="160.6" rx="2"/>
+          <rect class="bar" x="425.2" y="183.1" width="12" height="166.9" rx="2"/>
+          <rect class="bar" x="446.0" y="176.8" width="12" height="173.2" rx="2"/>
+          <rect class="bar" x="466.8" y="170.5" width="12" height="179.5" rx="2"/>
+          <rect class="bar" x="487.6" y="164.4" width="12" height="185.6" rx="2"/>
+          <rect class="bar" x="508.4" y="158.2" width="12" height="191.8" rx="2"/>
+          <rect class="bar" x="529.2" y="152.1" width="12" height="197.9" rx="2"/>
+          <rect class="bar" x="550.0" y="146.0" width="12" height="204.0" rx="2"/>
+          <rect class="bar" x="570.8" y="140.0" width="12" height="210.0" rx="2"/>
+          <rect class="bar" x="591.6" y="134.0" width="12" height="216.0" rx="2"/>
+          <text class="cv-lbl" x="30" y="384">lento</text>
+          <text class="cv-lbl" x="596" y="384" text-anchor="end">veloce</text>
+          <g class="note note--temp">
+            <line x1="160" y1="204" x2="160" y2="270"/>
+            <text x="152" y="200" text-anchor="end">solo per questo giro</text>
+          </g>
+          <g class="note note--stay">
+            <line x1="470" y1="128" x2="600" y2="128"/>
+            <text x="600" y="118" text-anchor="end">scritto in corsa, resta</text>
+          </g>
+          <g class="note note--prop">
+            <line x1="304" y1="178" x2="306" y2="220"/>
+            <rect x="238" y="150" width="132" height="28" rx="4"/>
+            <text x="250" y="169">proposta</text>
+            <path class="tick" d="M352 160 l5 5 l9 -11"/>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <section class="slide slide--split" data-slide="9" data-scene="data" data-step="0" aria-hidden="true">
+      <div class="copy">
+        <p class="eyebrow">09 · I dati</p>
+        <h1>Quello che il<br><em>plastico racconta</em></h1>
+        <div class="defs">
+          <p class="def" data-reveal><span class="num">01</span><span class="desc">Ogni evento viene registrato: il ritardo tra le locomotive (Δt), quello che vede la telecamera, i comandi di velocità e le ore di moto.</span></p>
+          <p class="def" data-reveal><span class="num">02</span><span class="desc">Gli eventi si raccolgono in sessioni, e una sessione conta solo se dentro c'è almeno una misura vera. Le accensioni a vuoto si cancellano da sole.</span></p>
+          <p class="def" data-reveal><span class="num">03</span><span class="desc">A occhio avrei detto che andava meglio. Con i dati ho potuto dire di quanto.</span></p>
+          <p class="def" data-reveal><span class="num">04</span><span class="desc">Per mesi Mac e PC hanno tenuto due copie di tutto. Oggi c'è un solo PostgreSQL su una Raspberry Pi sempre accesa: il primo che scrive prende il lock, il secondo legge e basta.</span></p>
+        </div>
+        <p class="comment" data-reveal>// in un impianto: telemetria e storico di produzione, una sola fonte di verità</p>
+      </div>
+      <div class="scene scene--data" aria-hidden="true">
+        <div class="chart-wrap">
+          <svg viewBox="0 0 640 420" preserveAspectRatio="none" fill="none">
+            <rect class="chart" x="24" y="60" width="592" height="300" rx="6"/>
+            <g class="bands">
+              <rect x="48" y="70" width="170" height="280"/>
+              <rect x="232" y="70" width="170" height="280"/>
+              <rect x="416" y="70" width="170" height="280"/>
+            </g>
+            <path class="line" d="M48 250 L70 232 L92 262 L114 214 L136 246 L158 200 L180 236 L202 190 L224 228 L246 176 L268 214 L290 158 L312 200 L334 168 L356 226 L378 186 L400 240 L422 196 L444 250 L466 210 L488 268 L510 224 L532 276 L554 236 L576 290 L598 250"/>
+            <path class="line-smooth" d="M48 248 L120 226 L192 236 L264 190 L336 198 L408 232 L480 236 L552 270 L598 262"/>
+            <g class="mark">
+              <line x1="408" y1="66" x2="408" y2="354"/>
+              <text x="414" y="84">taratura</text>
+            </g>
+            <text class="axis" x="48" y="52">sessioni</text>
+            <text class="axis" x="520" y="52">Δt</text>
+          </svg>
+        </div>
+        <div class="db">
+          <div class="db__files">
+            <div class="db__file"><b>Mac</b><span>data.db</span></div>
+            <div class="db__file"><b>PC</b><span>data.db</span></div>
+          </div>
+          <svg class="db__aria" viewBox="0 0 120 120" preserveAspectRatio="none" fill="none">
+            <path pathLength="100" d="M2 27 C 44 27, 44 60, 80 60"/>
+            <path pathLength="100" d="M2 93 C 44 93, 44 60, 80 60"/>
+            <path pathLength="100" d="M80 60 H112"/>
+            <path pathLength="100" d="M104 52 L113 60 L104 68"/>
+          </svg>
+          <div class="db__pg">
+            <div class="db__cyl"></div>
+            <p class="db__name">PostgreSQL · pi4</p>
+            <p class="db__lock">lock esclusivo</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide slide--split" data-slide="10" data-scene="limits" data-step="0" aria-hidden="true">
+      <div class="copy">
+        <p class="eyebrow">10 · I confini</p>
+        <h1>Dove il sistema<br><em>si ferma</em></h1>
+        <div class="defs">
+          <p class="def" data-reveal><span class="num">01</span><span class="desc">Una locomotiva lontana o in controluce può sparire per qualche fotogramma.</span></p>
+          <p class="def" data-reveal><span class="num">02</span><span class="desc">Il modello conosce solo le quattro locomotive addestrate.</span></p>
+          <p class="def" data-reveal><span class="num">03</span><span class="desc">Non è un sistema di sicurezza: c'è sempre una persona che guarda.</span></p>
+        </div>
+        <p class="comment" data-reveal>// in un impianto: l'operatore resta nel ciclo</p>
+      </div>
+      <div class="scene scene--limits" aria-hidden="true">
+        <svg viewBox="0 0 640 420" preserveAspectRatio="none" fill="none">
+          <g class="row row--1">
+            <rect x="24" y="60" width="592" height="88" rx="6"/>
+            <rect x="60" y="86" width="96" height="36" rx="4" class="loco-fade"/>
+            <text x="196" y="110" class="row-txt">luce e distanza</text>
+          </g>
+          <g class="row row--2">
+            <rect x="24" y="164" width="592" height="88" rx="6"/>
+            <g class="chips">
+              <rect x="56" y="192" width="34" height="28" rx="3"/><text x="73" y="211">1</text>
+              <rect x="98" y="192" width="34" height="28" rx="3"/><text x="115" y="211">5</text>
+              <rect x="140" y="192" width="34" height="28" rx="3"/><text x="157" y="211">7</text>
+              <rect x="182" y="192" width="34" height="28" rx="3"/><text x="199" y="211">8</text>
+              <rect x="236" y="192" width="34" height="28" rx="3" class="chip--no"/><text x="253" y="211">6</text>
+            </g>
+            <text x="300" y="212" class="row-txt">solo queste quattro</text>
+          </g>
+          <g class="row row--3">
+            <rect x="24" y="268" width="592" height="88" rx="6"/>
+            <circle cx="86" cy="312" r="16" class="stop"/>
+            <text x="196" y="318" class="row-txt">una persona, sempre</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <section class="slide slide--split" data-slide="11" data-scene="search" data-step="0" aria-hidden="true">
+      <div class="copy">
+        <p class="eyebrow">11 · Il passo dopo</p>
+        <h1>Chiedere<br><em>al sistema</em></h1>
+        <div class="defs">
+          <p class="def" data-reveal><span class="num">01</span><span class="desc">"Perché la 7 è sempre in ritardo?" I grafici non rispondono: metà della risposta sta nei numeri delle sessioni, l'altra metà in una nota di manutenzione.</span></p>
+          <p class="def" data-reveal><span class="num">02</span><span class="desc">Sul plastico è una curiosità. In una fabbrica è la differenza tra 10 minuti e mezza giornata ferma ad aspettare l'unico tecnico che si ricorda quel guasto.</span></p>
+          <p class="def" data-reveal><span class="num">03</span><span class="desc">Un agente AI non si limita a mettere insieme numeri e manuali: cerca per significato, non per parole esatte. Così trova la nota sul condensatore difettoso anche se nella domanda ho scritto altre parole, e risponde citando la fonte.</span></p>
+        </div>
+        <p class="comment" data-reveal>// in un impianto: manutenzione predittiva, con un assistente che cita la fonte</p>
+      </div>
+      <div class="scene scene--search" aria-hidden="true">
+        <div class="srch">
+          <p class="srch__q">perché la 7 è sempre in ritardo?</p>
+          <div class="srch__cols">
+            <div class="srch__col"><b>sessioni</b><span>60 · 70 · 80 %</span></div>
+            <div class="srch__col"><b>note</b><span>decoder · condensatore</span></div>
+          </div>
+          <p class="srch__out">risposta · con la fonte</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide slide--arrival" data-slide="12" data-station="BiancAlice" aria-hidden="true">
+      <div class="copy">
+        <p class="eyebrow">Capolinea</p>
+        <h1>Un trenino<br><em>in un armadio</em></h1>
+        <div class="facts close">
+          <p data-reveal>Cominciato per gioco.</p>
+          <p class="close__list">
+            <span data-reveal>Computer vision,</span>
+            <span data-reveal>telemetria,</span>
+            <span data-reveal>manutenzione predittiva,</span>
+            <span data-reveal>un agente AI che dà consigli.</span>
+          </p>
+          <p data-reveal>La cassetta degli attrezzi di una fabbrica moderna, in scala 1:87.</p>
+        </div>
+      </div>
+      <figure class="sign" data-reveal aria-hidden="true">
+        <svg class="sign__svg" viewBox="0 0 340 130" fill="none" role="img" aria-label="Stazione BiancAlice, Binario 1, Terminal">
+          <rect class="sign__plate" x="42" y="16" width="272" height="74" rx="5"/>
+          <text class="sign__name" x="178" y="52" text-anchor="middle">Stazione BiancAlice</text>
+          <text class="sign__sub" x="178" y="76" text-anchor="middle">Binario 1 · Terminal</text>
+          <rect class="sign__buffer" x="20" y="20" width="6" height="24" rx="1.6"/>
+          <path class="sign__mast" d="M14 118 V44"/>
+          <circle class="sign__lamp" cx="14" cy="38" r="4"/>
+          <path class="sign__ground" d="M0 118 H340"/>
+        </svg>
+      </figure>
+      <figure class="qr" data-reveal aria-hidden="true">
+        <svg class="qr__code" viewBox="0 0 45 45" role="img" aria-label="QR code per github.com/rizal72/z21-Terminal" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="45" height="45" rx="2.6" fill="#0a0a0a"/>
+          <path fill="#ff9500" d="M13 4h2v1h-2zM16 4h8v1h-8zM25 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM17 5h2v1h-2zM21 5h2v1h-2zM24 5h1v1h-1zM26 5h3v1h-3zM30 5h1v1h-1zM32 5h1v1h-1zM12 6h3v1h-3zM20 6h2v1h-2zM25 6h1v1h-1zM27 6h1v1h-1zM29 6h1v1h-1zM31 6h1v1h-1zM12 7h2v1h-2zM17 7h1v1h-1zM20 7h1v1h-1zM22 7h2v1h-2zM25 7h1v1h-1zM27 7h1v1h-1zM29 7h4v1h-4zM13 8h1v1h-1zM15 8h1v1h-1zM17 8h2v1h-2zM20 8h3v1h-3zM24 8h1v1h-1zM27 8h3v1h-3zM13 9h1v1h-1zM16 9h2v1h-2zM19 9h1v1h-1zM21 9h1v1h-1zM23 9h8v1h-8zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM32 10h1v1h-1zM13 11h4v1h-4zM20 11h2v1h-2zM24 11h3v1h-3zM30 11h3v1h-3zM7 12h2v1h-2zM10 12h2v1h-2zM13 12h1v1h-1zM18 12h1v1h-1zM20 12h7v1h-7zM29 12h2v1h-2zM32 12h1v1h-1zM37 12h2v1h-2zM7 13h3v1h-3zM11 13h1v1h-1zM13 13h1v1h-1zM15 13h1v1h-1zM17 13h3v1h-3zM23 13h3v1h-3zM29 13h2v1h-2zM32 13h1v1h-1zM35 13h2v1h-2zM38 13h1v1h-1zM4 14h1v1h-1zM7 14h1v1h-1zM10 14h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM17 14h2v1h-2zM22 14h1v1h-1zM24 14h2v1h-2zM27 14h1v1h-1zM29 14h1v1h-1zM31 14h1v1h-1zM33 14h2v1h-2zM37 14h2v1h-2zM40 14h1v1h-1zM4 15h3v1h-3zM8 15h2v1h-2zM14 15h2v1h-2zM20 15h1v1h-1zM23 15h1v1h-1zM28 15h1v1h-1zM30 15h1v1h-1zM32 15h8v1h-8zM4 16h1v1h-1zM7 16h2v1h-2zM10 16h1v1h-1zM12 16h1v1h-1zM14 16h4v1h-4zM23 16h1v1h-1zM25 16h2v1h-2zM28 16h1v1h-1zM31 16h1v1h-1zM34 16h1v1h-1zM37 16h1v1h-1zM39 16h1v1h-1zM4 17h1v1h-1zM9 17h1v1h-1zM14 17h4v1h-4zM19 17h3v1h-3zM23 17h1v1h-1zM25 17h1v1h-1zM30 17h2v1h-2zM33 17h1v1h-1zM35 17h2v1h-2zM38 17h1v1h-1zM5 18h1v1h-1zM7 18h5v1h-5zM14 18h1v1h-1zM17 18h1v1h-1zM22 18h1v1h-1zM24 18h1v1h-1zM30 18h4v1h-4zM36 18h5v1h-5zM11 19h1v1h-1zM16 19h3v1h-3zM24 19h2v1h-2zM28 19h1v1h-1zM31 19h2v1h-2zM35 19h4v1h-4zM40 19h1v1h-1zM5 20h2v1h-2zM10 20h1v1h-1zM15 20h1v1h-1zM17 20h3v1h-3zM27 20h1v1h-1zM29 20h1v1h-1zM34 20h1v1h-1zM38 20h1v1h-1zM40 20h1v1h-1zM5 21h1v1h-1zM8 21h2v1h-2zM12 21h5v1h-5zM27 21h1v1h-1zM30 21h2v1h-2zM33 21h1v1h-1zM39 21h1v1h-1zM7 22h4v1h-4zM15 22h1v1h-1zM26 22h1v1h-1zM28 22h4v1h-4zM33 22h3v1h-3zM37 22h2v1h-2zM40 22h1v1h-1zM7 23h2v1h-2zM13 23h1v1h-1zM15 23h2v1h-2zM27 23h3v1h-3zM31 23h2v1h-2zM35 23h3v1h-3zM39 23h1v1h-1zM4 24h3v1h-3zM9 24h4v1h-4zM15 24h1v1h-1zM26 24h1v1h-1zM32 24h1v1h-1zM34 24h1v1h-1zM36 24h1v1h-1zM39 24h2v1h-2zM4 25h1v1h-1zM7 25h3v1h-3zM14 25h1v1h-1zM16 25h3v1h-3zM24 25h1v1h-1zM26 25h2v1h-2zM30 25h3v1h-3zM35 25h2v1h-2zM38 25h2v1h-2zM5 26h1v1h-1zM7 26h2v1h-2zM10 26h8v1h-8zM23 26h1v1h-1zM25 26h1v1h-1zM30 26h2v1h-2zM33 26h2v1h-2zM36 26h1v1h-1zM40 26h1v1h-1zM4 27h4v1h-4zM11 27h1v1h-1zM15 27h1v1h-1zM18 27h3v1h-3zM22 27h2v1h-2zM26 27h3v1h-3zM30 27h3v1h-3zM34 27h2v1h-2zM37 27h2v1h-2zM40 27h1v1h-1zM5 28h1v1h-1zM9 28h2v1h-2zM12 28h1v1h-1zM14 28h2v1h-2zM19 28h2v1h-2zM22 28h1v1h-1zM24 28h2v1h-2zM29 28h2v1h-2zM32 28h1v1h-1zM34 28h2v1h-2zM37 28h1v1h-1zM40 28h1v1h-1zM4 29h2v1h-2zM7 29h1v1h-1zM12 29h2v1h-2zM16 29h2v1h-2zM20 29h1v1h-1zM22 29h1v1h-1zM24 29h1v1h-1zM28 29h2v1h-2zM36 29h4v1h-4zM4 30h4v1h-4zM10 30h4v1h-4zM16 30h1v1h-1zM19 30h3v1h-3zM23 30h1v1h-1zM26 30h1v1h-1zM30 30h3v1h-3zM34 30h1v1h-1zM38 30h3v1h-3zM4 31h1v1h-1zM6 31h1v1h-1zM9 31h1v1h-1zM17 31h2v1h-2zM20 31h1v1h-1zM23 31h4v1h-4zM28 31h1v1h-1zM33 31h1v1h-1zM37 31h4v1h-4zM4 32h1v1h-1zM6 32h3v1h-3zM10 32h3v1h-3zM15 32h3v1h-3zM22 32h2v1h-2zM27 32h3v1h-3zM32 32h8v1h-8zM12 33h1v1h-1zM16 33h2v1h-2zM19 33h1v1h-1zM23 33h2v1h-2zM26 33h1v1h-1zM31 33h2v1h-2zM36 33h3v1h-3zM12 34h1v1h-1zM14 34h1v1h-1zM16 34h1v1h-1zM18 34h2v1h-2zM21 34h1v1h-1zM23 34h1v1h-1zM25 34h4v1h-4zM30 34h1v1h-1zM32 34h1v1h-1zM34 34h1v1h-1zM36 34h3v1h-3zM40 34h1v1h-1zM13 35h2v1h-2zM16 35h2v1h-2zM20 35h1v1h-1zM22 35h1v1h-1zM24 35h1v1h-1zM29 35h4v1h-4zM36 35h2v1h-2zM39 35h2v1h-2zM12 36h6v1h-6zM19 36h2v1h-2zM22 36h3v1h-3zM26 36h1v1h-1zM28 36h1v1h-1zM30 36h7v1h-7zM12 37h1v1h-1zM14 37h1v1h-1zM16 37h1v1h-1zM19 37h8v1h-8zM29 37h3v1h-3zM34 37h2v1h-2zM37 37h2v1h-2zM13 38h1v1h-1zM16 38h1v1h-1zM22 38h2v1h-2zM28 38h1v1h-1zM32 38h1v1h-1zM36 38h1v1h-1zM39 38h2v1h-2zM14 39h1v1h-1zM16 39h1v1h-1zM19 39h1v1h-1zM23 39h1v1h-1zM25 39h2v1h-2zM30 39h1v1h-1zM33 39h2v1h-2zM37 39h4v1h-4zM14 40h1v1h-1zM16 40h2v1h-2zM19 40h2v1h-2zM22 40h3v1h-3zM29 40h1v1h-1zM32 40h1v1h-1zM37 40h1v1h-1zM40 40h1v1h-1z"/>
+          <rect x="4.08" y="4.08" width="6.84" height="6.84" rx="1.7" fill="#ff9500"/>
+          <rect x="5.08" y="5.08" width="4.84" height="4.84" rx="1.1" fill="#0a0a0a"/>
+          <rect x="6.08" y="6.08" width="2.84" height="2.84" rx="0.7" fill="#ff9500"/>
+          <rect x="34.08" y="4.08" width="6.84" height="6.84" rx="1.7" fill="#ff9500"/>
+          <rect x="35.08" y="5.08" width="4.84" height="4.84" rx="1.1" fill="#0a0a0a"/>
+          <rect x="36.08" y="6.08" width="2.84" height="2.84" rx="0.7" fill="#ff9500"/>
+          <rect x="4.08" y="34.08" width="6.84" height="6.84" rx="1.7" fill="#ff9500"/>
+          <rect x="5.08" y="35.08" width="4.84" height="4.84" rx="1.1" fill="#0a0a0a"/>
+          <rect x="6.08" y="36.08" width="2.84" height="2.84" rx="0.7" fill="#ff9500"/>
+          <circle cx="22.50" cy="22.50" r="3.5" fill="#0a0a0a"/>
+          <g transform="translate(20.000 20.000) scale(0.0097656) translate(32 0)"><path fill="#ff9500" d="M96 0C43 0 0 43 0 96L0 352c0 48 35.2 87.7 81.1 94.9l-46 46C28.1 499.9 33.1 512 43 512l39.7 0c8.5 0 16.6-3.4 22.6-9.4L160 448l128 0 54.6 54.6c6 6 14.1 9.4 22.6 9.4l39.7 0c10 0 15-12.1 7.9-19.1l-46-46c46-7.1 81.1-46.9 81.1-94.9l0-256c0-53-43-96-96-96L96 0zM64 96c0-17.7 14.3-32 32-32l256 0c17.7 0 32 14.3 32 32l0 96c0 17.7-14.3 32-32 32L96 224c-17.7 0-32-14.3-32-32l0-96zM224 288a48 48 0 1 1 0 96 48 48 0 1 1 0-96z"/></g>
+        </svg>
+        <figcaption>github.com/rizal72/z21-Terminal</figcaption>
+      </figure>
+      <p class="hint">grazie</p>
+    </section>
+  </main>
+  <nav class="line" aria-label="Stazioni del viaggio">
+    <div class="line__rail"></div>
+    <div class="line__stations" id="line-stations"></div>
+    <div class="line__train" id="line-train">
+      <svg viewBox="0 0 512 512"><use href="#train-glyph"/></svg>
+    </div>
+    <p class="line__name" id="line-name"></p>
+  </nav>
+</div>
+<script src="vendor/gsap.min.js"></script>
+<script src="deck.js"></script>
+</body>
+</html>

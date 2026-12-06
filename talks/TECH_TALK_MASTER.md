@@ -22,8 +22,10 @@ suo secondo significato: in ferrovia un terminal è anche una stazione di testa,
 treni convergono, si fermano e ripartono.
 
 Partito come un passatempo domestico, però, questo progetto è diventato presto qualcos'altro.
-Nel lavoro quotidiano vedo progettare sistemi che collegano dispositivi fisici, firmware, protocolli
-di campo, visione artificiale sull'edge, piattaforme di telemetria e assistenti basati sui dati.
+Nel lavoro quotidiano seguo progetti che collegano macchine vere alla rete: schede e sensori con il
+loro firmware, i protocolli con cui comunicano, telecamere che riconoscono quello che vedono
+direttamente sul posto, senza passare dal cloud, la raccolta dei dati di funzionamento e assistenti
+AI che li sanno leggere.
 Volevo costruire e toccare con mano l'intero stack, da solo, dall'inizio alla fine: dal singolo
 byte spedito su un cavo di rete fino al modello neurale e al motore di ricerca, senza scatole nere
 in mezzo.
@@ -232,16 +234,16 @@ l'annotazione con un pre-etichettatore assistito ed esporta i pacchetti pronti p
 
 Le classi addestrate oggi sono quattro, corrispondenti alle quattro locomotive protagoniste delle
 sessioni: la `1`, la `5`, la `7` e la `8`. La scelta di battezzare la classe del modello neurale
-direttamente con il numero dell'indirizzo DCC non è stata una scorciatoia cosmetica, ma una scelta
-architetturale precisa: quando la rete neurale vede una sagoma nel fotogramma e restituisce la
-stringa `"7"`, il backend ha già in mano l'indirizzo di rete a cui spedire il pacchetto UDP di
-correzione sulla Z21, senza tabelle di traduzione intermedie. Il rovescio della medaglia è un
-vincolo rigido: se un domani cambiassi l'indirizzo interno del decoder della locomotiva 7, per gli
-occhi del modello continuerebbe a chiamarsi 7 e i comandi finirebbero nel vuoto finché non si
-riaddestra o si rimappa il modello.
+con il numero dell'indirizzo DCC in testa al nome non è stata una scorciatoia cosmetica, ma una scelta architetturale
+precisa: quando la rete neurale vede una sagoma nel fotogramma e restituisce una classe che comincia con
+`7`, il backend ha già in mano l'indirizzo di rete a cui spedire il pacchetto UDP di correzione sulla Z21, senza
+tabelle di traduzione intermedie. Il rovescio della medaglia è un vincolo rigido: se un domani
+cambiassi l'indirizzo interno del decoder della locomotiva 7, per gli occhi del modello
+continuerebbe a chiamarsi 7 e i comandi finirebbero nel vuoto finché non si riaddestra o si rimappa
+il modello.
 
 Per la rete ho scelto la famiglia YOLO, lo standard di fatto per la visione in tempo reale, nella
-versione small (`yolov8s`). La svolta tecnica più importante, però, è stata il passaggio dai
+versione nano (`yolov8n`). La svolta tecnica più importante, però, è stata il passaggio dai
 classici riquadri dritti (paralleli ai bordi dello schermo) ai **riquadri orientati**, quelli che in
 gergo si chiamano OBB (Oriented Bounding Boxes).
 
@@ -264,10 +266,10 @@ Colab; l'inferenza in produzione gira invece interamente in locale, compilata pe
 l'hardware della macchina su cui gira il backend. Sul PC collegato al plastico il modello viene
 convertito in un motore **TensorRT** per la scheda Nvidia RTX 2060 Super; sul Mac di sviluppo viene
 esportato in un pacchetto **CoreML** che sfrutta l'Apple Neural Engine. I tempi di pura inferenza,
-misurati su cinquanta iterazioni dopo il warm-up, sono di circa 3,9 millisecondi a fotogramma
-sul PC (circa 250 fotogrammi al secondo teorici) e 5,2 millisecondi sul Mac. Il riconoscimento
-neurale, insomma, non è mai il collo di bottiglia: il tempo vero lo consumano la decodifica del
-flusso video RTSP e il disegno dei fotogrammi.
+misurati il 10 settembre 2026 su cinquanta iterazioni dopo il warm-up, sono di circa 3,9 millisecondi
+a fotogramma sul PC (circa 250 fotogrammi al secondo teorici) e 5,2 millisecondi sul Mac. Il
+riconoscimento neurale, insomma, non è mai il collo di bottiglia: il tempo vero lo consumano la
+decodifica del flusso video RTSP e il disegno dei fotogrammi.
 
 ## 8. La geometria del tempo: i gate virtuali e i due tracciati
 
@@ -309,9 +311,8 @@ di misurare:
   simmetrici. Lì l'approccio cambia: ciascuna delle due locomotive ha **il suo gate dedicato**, e
   l'unica cosa che conta è che quando la locomotiva di riferimento passa dal proprio gate, anche
   l'altra passi dal suo. Se tra i due passaggi si apre un ritardo, significa che hanno impiegato un
-  tempo diverso a compiere l'intero giro dell'otto. Oggi il consist assegnato al tracciato interno è
-  fermo in attesa che una locomotiva rientri da una riparazione, ma il motore di calcolo supporta
-  entrambe le geometrie.
+  tempo diverso a compiere l'intero giro dell'otto. Il motore di calcolo supporta entrambe le
+  geometrie.
 
 Quando lo scarto misurato supera la soglia critica, entra in azione l'anello chiuso di
 compensazione. Il sistema non guida al posto mio e non insegue continuamente il valore con
@@ -346,26 +347,29 @@ decoder. Permette di ritoccarli a schermo e, con un clic, il backend li scrive d
 binario in modalità operativa POM mentre la locomotiva è sui binari: 28 pacchetti spediti in
 sequenza con le pause richieste dal protocollo, meno di 3 secondi in tutto, risincronizzando subito
 i nuovi valori nel database e conservando la curva precedente per poter annullare la modifica con un
-solo comando di ripristino. È la funzione che ha reso superfluo qualsiasi programmatore esterno: la
-risposta del motore si tara dalla stessa finestra con cui si guida.
+solo comando di ripristino. La scrittura parte e basta: per un comando POM la Z21 non manda alcuna
+conferma, e il successo si verifica rileggendo la CV su una ESU o dall'app Bluetooth su una Hornby.
+È la funzione che ha reso superfluo qualsiasi programmatore esterno: la risposta del motore si tara
+dalla stessa finestra con cui si guida.
 
 Sopra questo meccanismo di scrittura ho costruito la parte che più si avvicina alla manutenzione
 predittiva industriale.
 
-Il sistema non si limita a mostrare i grafici: analizza lo storico delle ultime sessioni validate
-(fino a sette), dando un peso maggiore alla sessione in corso e scartando automaticamente tutti i
-passaggi registrati prima dell'ultima modifica apportata a quel registro, per non farsi inquinare da
-dati vecchi. Se a un determinato regime di velocità una locomotiva accumula un numero sufficiente di
-passaggi fuori tolleranza nella stessa direzione, l'interfaccia accende un suggerimento: propone di
-alzare o abbassare di un singolo punto il registro CV corrispondente a quella fascia di velocità.
+Il sistema non si limita a mostrare i grafici: analizza lo storico delle ultime cinque sessioni
+validate, dando un peso maggiore alla sessione in corso quando ha abbastanza dati, e allo storico
+quando ne ha pochi, e scartando automaticamente tutti i passaggi registrati prima dell'ultima modifica apportata
+a quel registro, per non farsi inquinare da dati vecchi. Se a un determinato regime di velocità una
+locomotiva accumula un numero sufficiente di passaggi fuori tolleranza nella stessa direzione,
+l'interfaccia accende un suggerimento: propone di alzare o abbassare di un singolo punto il registro
+CV corrispondente a quella fascia di velocità.
 
 Anche qui l'hardware reale impone le sue leggi. Alcuni decoder, come gli ESU LokSound e LokPilot,
 tengono bloccati gli estremi della tabella (la CV 67 fissa a 1 e la CV 94 fissa a 255) e scalano i
 valori intermedi tra la velocità minima (CV 2) e la massima (CV 5). Il decoder Hornby della
 locomotiva 7 fa il contrario: è un NMRA puro, con tutte e 28 le celle modificabili e le CV 2 e 5
 ignorate. Il backend conosce il tipo di decoder di ogni locomotiva: se il calcolo statistico
-chiedesse di ritoccare una cella protetta all'estremo, sposta automaticamente la proposta sulla
-cella utile adiacente.
+chiedesse di ritoccare una cella protetta all'estremo, sposta automaticamente la proposta sulla CV2
+per il passo più basso e sulla CV5 per quello più alto.
 
 Io guardo la proposta, vedo i dati e il numero di passaggi che l'hanno generata e decido se premere il
 tasto di scrittura. Non è un pilota automatico cieco che sovrascrive il firmware da solo: è un
@@ -382,8 +386,8 @@ tipizzati:
 1. **Lo scarto temporale ($\Delta t$)**: quale consist, quale coppia di gate, il valore
    in secondi al millesimo e la classificazione di gravità (normale, attenzione, critico).
 2. **La telemetria della visione artificiale**, campionata ogni 5 secondi: fotogrammi elaborati
-   al secondo, confidenza media del riconoscimento per ciascuna locomotiva e conteggio delle perdite
-   di tracciamento.
+   al secondo, confidenza media del riconoscimento per ciascuna locomotiva e percentuale di
+   rilevamenti persi.
 3. **I comandi di velocità**: indirizzo della macchina, passo precedente, passo nuovo e soprattutto
    l'origine del comando, distinguendo la mano dell'operatore dall'intervento automatico della
    compensazione.
@@ -396,11 +400,11 @@ due treni: solo allora viene marcata come *validata*. Se accendo la dashboard so
 locomotiva a mano o fare un test a vuoto, alla partenza successiva quella sessione priva di misure
 viene ripulita automaticamente, così lo storico analitico contiene soltanto corse vere.
 
-Nella scheda Analytics del browser queste serie temporali diventano grafici interattivi e report
-esportabili. Quando una sessione dura a lungo e accumula migliaia di punti, il backend non spedisce
-tutti i dati grezzi al browser rischiando di inchiodare il rendering: applica un algoritmo di
-sottocampionamento (LTTB, Largest-Triangle-Three-Buckets) che riduce il numero di punti conservando
-intatti i picchi e la forma visiva della curva.
+Nella scheda Analytics del browser queste serie temporali diventano grafici interattivi e
+report di sessione. Quando una sessione dura a lungo e accumula migliaia di punti, il backend non
+spedisce tutti i dati grezzi al browser rischiando di inchiodare il rendering: applica un algoritmo
+di sottocampionamento (LTTB, Largest-Triangle-Three-Buckets) che riduce il numero di punti
+conservando intatti i picchi e la forma visiva della curva.
 
 Il valore di questa telemetria non è estetico; è la differenza fra andare a sensazione e misurare.
 Di recente, dopo aver applicato i ritocchi alla tabella di velocità di una locomotiva che faticava a
