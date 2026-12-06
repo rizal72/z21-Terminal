@@ -370,7 +370,7 @@ New-NetFirewallRule -DisplayName "z21-Terminal Backend" -Direction Inbound -Prot
 
 ```powershell
 # Clone repository
-git clone git@github.com:rizal72/z21-Terminal.git
+git clone https://github.com/rizal72/z21-Terminal.git
 cd z21-Terminal
 
 # Create virtual environment
@@ -1021,7 +1021,7 @@ else:
 
 ```powershell
 # Clone repository
-git clone git@github.com:rizal72/z21-Terminal.git
+git clone https://github.com/rizal72/z21-Terminal.git
 cd z21-Terminal
 
 # Checkout main branch (production)

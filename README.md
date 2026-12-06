@@ -77,6 +77,8 @@
 
 1. Clone the repository and install the dependencies:
    ```sh
+   git clone https://github.com/rizal72/z21-Terminal.git
+   cd z21-Terminal
    pip install -r backend/requirements.txt
    cd web && npm install && cd ..
    ```

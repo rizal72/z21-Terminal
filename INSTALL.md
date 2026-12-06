@@ -46,7 +46,7 @@ pip install -r requirements-cpu.txt
 
 ```powershell
 # Clone repository
-git clone git@github.com:rizal72/z21-Terminal.git
+git clone https://github.com/rizal72/z21-Terminal.git
 cd z21-Terminal
 
 # Create virtual environment (REQUIRED on Windows)

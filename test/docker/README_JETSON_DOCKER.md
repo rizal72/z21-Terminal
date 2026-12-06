@@ -50,7 +50,7 @@ cd /home/jetson/z21-terminal
 git pull origin develop
 
 # Se è la prima volta:
-# git clone git@github.com:rizal72/z21-Terminal.git
+# git clone https://github.com/rizal72/z21-Terminal.git
 # cd z21-terminal
 ```
 

@@ -84,7 +84,7 @@ ssh user@hostname "cat C:/z21-Terminal/test/memory/results/summary_report_*.md"
 - VRAM TensorRT: ~1 GB
 - **Totale**: < 3 GB (✅ Sufficente)
 
-> **Documentazione completa**: [test/memory/README_MEMORY.md](../test/memory/README_MEMORY.md)
+> **Documentazione completa**: [test/memory/README_MEMORY.md](../../test/memory/README_MEMORY.md)
 
 ---
 
@@ -100,7 +100,7 @@ git push origin develop
 # SUL JETSON (via SSH)
 # 2. Clone repository (prima volta solo)
 ssh jetson@jetson-orin-nano
-git clone git@github.com:rizal72/z21-Terminal.git
+git clone https://github.com/rizal72/z21-Terminal.git
 cd z21-terminal
 git checkout develop
 
@@ -114,7 +114,7 @@ docker build -f test/docker/Dockerfile.jetson -t z21-terminal:jetson .
 
 **Tempo di build**: ~10-15 minuti
 
-> **Documentazione Docker dettagliata**: [test/docker/README_JETSON_DOCKER.md](../test/docker/README_JETSON_DOCKER.md)
+> **Documentazione Docker dettagliata**: [test/docker/README_JETSON_DOCKER.md](../../test/docker/README_JETSON_DOCKER.md)
 
 ---
 
@@ -367,13 +367,13 @@ volumes:
 ## 📚 Documentazione Correlata
 
 ### Deployment
-- **[Docker Jetson Dettagliato](../test/docker/README_JETSON_DOCKER.md)** - Dockerfile, docker-compose, troubleshooting
-- **[Test Suite](../test/README.md)** - Testing memoria e performance
+- **[Docker Jetson Dettagliato](../../test/docker/README_JETSON_DOCKER.md)** - Dockerfile, docker-compose, troubleshooting
+- **[Test Suite](../../test/README.md)** - Testing memoria e performance
 
 ### Computer Vision
 - **[TensorRT Optimization](./TENSORRT_OPTIMIZATION.md)** - TensorRT export workflow
 - **[Computer Vision](./COMPUTER_VISION.md)** - YOLO training e tuning
-- **[YOLO Model Priority](../test/docker/README_JETSON_DOCKER.md#2-tensorrt-engine)** - .engine → .onnx → .pt
+- **[YOLO Model Priority](../../test/docker/README_JETSON_DOCKER.md#2-tensorrt-engine)** - .engine → .onnx → .pt
 
 ### Altro
 - **[Chrome DevTools Optimization](./CHROME_DEVTOOLS_OPTIMIZATION.md)** - MCP server per testing frontend

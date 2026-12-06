@@ -30,7 +30,7 @@ first line says so.
 | `JMRI_INTEGRATION.md` | JMRI roster import |
 | `CONSISTS.md`, `CONSIST_MAPPING.md`, `CONSIST_TRACKING.md`, `CONSIST_MANAGER_UI.md`, `VIRTUAL_CONSIST_MODE.md` | consists, mapping, tracking, editor |
 | `CONSIST_ROSTER.md` | roster and configuration |
-| `GPU_DEPLOYMENT.md`, `JETSON_DEPLOYMENT.md` | running the backend on other hardware |
+| `GPU_DEPLOYMENT.md` | running the backend on other hardware |
 | `CAMERA_PTZ.md`, `MOTOR_LOAD_MONITORING.md`, `LOCO_IMAGES.md` | peripherals and extras |
 | `TENSORRT_OPTIMIZATION.md` | TensorRT benchmarks and setup |
 | `CHROME_DEVTOOLS_OPTIMIZATION.md` | profiling the dashboard in Chrome |
