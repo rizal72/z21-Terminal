@@ -66,6 +66,11 @@ against the native 1280x720 frame, which is why the MJPEG stream must not be res
   let the reappearance overwrite the first passage with a later one, shrinking Δt. A loco never
   seen entering still counts on its first detection inside, which is why some gates are drawn
   long. Offline check: `test/check_gate_first_passage.py`.
+- **Long gates are a choice, not a mistake**: where the detection is weak (the exit of the tunnel
+  on the inner track, shadows, two trains side by side hiding each other) a gate is drawn longer so
+  that at least one appearance of the box falls inside it. The few tenths of a second this moves
+  the timestamp stay inside the Δt thresholds, and a lap miscounted by one settles on the next:
+  the goal is to see the loco where it matters, not an exact time.
 - Δt is computed **once per frame, centrally, after every detection point has been updated**
   (`calculate_delta_t_centralized`), for each consist. Two guards: both timestamps must be newer
   than the last accepted Δt (otherwise two crossings from different laps get mixed), and values
