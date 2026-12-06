@@ -29,6 +29,7 @@
 - Custom-trained YOLO object detection, GPU-accelerated (TensorRT, 2-5x faster)
 - Gate timing detection (symmetric oval / asymmetric figure-8)
 - Real-time video feed with gate overlays and Δt stats panel
+- **Camera audio**: the layout's sound from the camera microphone, on demand (off by default, needs `ffmpeg`)
 - Automatic speed compensation in Virtual Mode (Δt-based, bang-bang + decay)
 
 ### Virtual Consist Mode
@@ -68,7 +69,7 @@
 - **Network**: Z21 and the computer on the same network (or via VPN)
 - **Python** 3.11+ and **Node.js** 18+
 - **PostgreSQL** 17: Docker (`deploy/docker-compose.yml`) or an instance you already run
-- **Optional**: JMRI (initial decoder setup), IP camera with RTSP support (for YOLO tracking), NVIDIA GPU with CUDA (for TensorRT acceleration)
+- **Optional**: JMRI (initial decoder setup), IP camera with RTSP support (for YOLO tracking), `ffmpeg` (for camera audio), NVIDIA GPU with CUDA (for TensorRT acceleration)
 
 ---
 

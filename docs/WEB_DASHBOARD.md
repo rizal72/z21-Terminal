@@ -160,8 +160,11 @@ z21-Terminal/
 - ✅ Component: `web/src/components/GateEditor.jsx` (313 lines)
 
 **Video Feed Controls** (2025-01-07):
-- ✅ Descriptive toolbar buttons: "Δt Panel", "Debug", "Edit"
-- ✅ Debug toggle (B key) with backend sync
+- ✅ Descriptive toolbar buttons: "Δt Panel", "Debug", "Edit", "Audio"
+- ✅ "Audio": camera microphone, off at every page load (`docs/REMOTE_VIDEO.md`, "Camera audio")
+- ✅ Image height capped at 70% of the viewport (`maxHeight: 70vh`), so it fits on screen with
+  the header: a taller window, such as full screen with the browser toolbar hidden, shows it larger
+- ✅ Debug toggle (D key) with backend sync
   - Visual feedback: amber when active, grey when inactive
   - Uses backend state as source of truth (prevents desync)
 - ✅ Removed keyboard hints overlay (cleaner UI)

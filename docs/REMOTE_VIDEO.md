@@ -64,6 +64,12 @@ can open the dashboard can then hear the room.
   channels: nothing synchronises them.
 - **No AudioWorklet**: the dashboard is also served over plain `http` on the LAN,
   which is not a secure context.
+- **While audio plays, the tracking boxes move a little less smoothly** (seen by
+  eye 2026-12-06 with the backend on the Mac and on the PC; cause not
+  investigated). Turning audio off restores it.
+- **Installing on the PC**: `winget install Gyan.FFmpeg`; `start-backend.ps1`
+  re-reads the `PATH` from the registry, so the scheduled task finds it without a
+  reboot.
 - **The browser must not resample frame by frame.** Playing each 100 ms frame as
   an 8 kHz buffer clicked ten times a second on Chrome and Safari: every buffer is
   converted on its own and the joints do not match. The hook upsamples to the
