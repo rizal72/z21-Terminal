@@ -102,6 +102,20 @@
   .close p:last-child { color: var(--amber); }
   .close__list span { display: inline-block; }
 
+  /* ---- closing slide: the QR sits beside the title, text keeps its column ---- */
+  .slide[data-slide="14"] > h1,
+  .slide[data-slide="14"] > .facts { max-width: calc(100% - clamp(240px, 20vw, 340px)); }
+  .qr {
+    position: absolute; right: clamp(28px, 7vw, 110px); top: 50%; translate: 0 -50%;
+    width: clamp(220px, 18vw, 300px); margin: 0;
+    display: grid; justify-items: center; gap: clamp(10px, 1vw, 16px);
+  }
+  .qr__code { display: block; width: 100%; height: auto; }
+  .qr figcaption {
+    font-family: var(--mono); font-size: clamp(10px, .8vw, 13px); letter-spacing: .01em;
+    color: rgba(255,255,255,.62); white-space: nowrap;
+  }
+
   /* ---- split slides: copy on the left, scene on the right ---- */
   .slide--split {
     grid-template-columns: minmax(0, 1.1fr) minmax(260px, .9fr);
@@ -396,6 +410,15 @@
     .slide--split { gap: 24px; }
     .slide--split h1 { font-size: clamp(30px, 5.4vw, 64px); }
     .scene { height: min(48vh, 380px); }
+    .slide[data-slide="14"] > h1,
+    .slide[data-slide="14"] > .facts { max-width: calc(100% - 250px); }
+    .qr { width: clamp(200px, 22vw, 240px); }
+  }
+  @media (max-width: 860px) {
+    .slide[data-slide="14"] > h1,
+    .slide[data-slide="14"] > .facts { max-width: none; }
+    .qr { position: static; translate: none; width: min(44vw, 190px); margin: 22px 0 0; justify-items: start; }
+    .qr figcaption { font-size: 10px; }
   }
   @media (max-width: 760px) {
     .slide--split { grid-template-columns: 1fr; align-content: center; gap: 12px; }
@@ -1002,6 +1025,24 @@
         </p>
         <p data-reveal>La cassetta degli attrezzi di una fabbrica moderna, in scala 1:87.</p>
       </div>
+      <figure class="qr" data-reveal aria-hidden="true">
+        <svg class="qr__code" viewBox="0 0 45 45" role="img" aria-label="QR code per github.com/rizal72/z21-Terminal" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="45" height="45" rx="2.6" fill="#0a0a0a"/>
+          <path fill="#ff9500" d="M13 4h2v1h-2zM16 4h8v1h-8zM25 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM17 5h2v1h-2zM21 5h2v1h-2zM24 5h1v1h-1zM26 5h3v1h-3zM30 5h1v1h-1zM32 5h1v1h-1zM12 6h3v1h-3zM20 6h2v1h-2zM25 6h1v1h-1zM27 6h1v1h-1zM29 6h1v1h-1zM31 6h1v1h-1zM12 7h2v1h-2zM17 7h1v1h-1zM20 7h1v1h-1zM22 7h2v1h-2zM25 7h1v1h-1zM27 7h1v1h-1zM29 7h4v1h-4zM13 8h1v1h-1zM15 8h1v1h-1zM17 8h2v1h-2zM20 8h3v1h-3zM24 8h1v1h-1zM27 8h3v1h-3zM13 9h1v1h-1zM16 9h2v1h-2zM19 9h1v1h-1zM21 9h1v1h-1zM23 9h8v1h-8zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM32 10h1v1h-1zM13 11h4v1h-4zM20 11h2v1h-2zM24 11h3v1h-3zM30 11h3v1h-3zM7 12h2v1h-2zM10 12h2v1h-2zM13 12h1v1h-1zM18 12h1v1h-1zM20 12h7v1h-7zM29 12h2v1h-2zM32 12h1v1h-1zM37 12h2v1h-2zM7 13h3v1h-3zM11 13h1v1h-1zM13 13h1v1h-1zM15 13h1v1h-1zM17 13h3v1h-3zM23 13h3v1h-3zM29 13h2v1h-2zM32 13h1v1h-1zM35 13h2v1h-2zM38 13h1v1h-1zM4 14h1v1h-1zM7 14h1v1h-1zM10 14h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM17 14h2v1h-2zM22 14h1v1h-1zM24 14h2v1h-2zM27 14h1v1h-1zM29 14h1v1h-1zM31 14h1v1h-1zM33 14h2v1h-2zM37 14h2v1h-2zM40 14h1v1h-1zM4 15h3v1h-3zM8 15h2v1h-2zM14 15h2v1h-2zM20 15h1v1h-1zM23 15h1v1h-1zM28 15h1v1h-1zM30 15h1v1h-1zM32 15h8v1h-8zM4 16h1v1h-1zM7 16h2v1h-2zM10 16h1v1h-1zM12 16h1v1h-1zM14 16h4v1h-4zM23 16h1v1h-1zM25 16h2v1h-2zM28 16h1v1h-1zM31 16h1v1h-1zM34 16h1v1h-1zM37 16h1v1h-1zM39 16h1v1h-1zM4 17h1v1h-1zM9 17h1v1h-1zM14 17h4v1h-4zM19 17h3v1h-3zM23 17h1v1h-1zM25 17h1v1h-1zM30 17h2v1h-2zM33 17h1v1h-1zM35 17h2v1h-2zM38 17h1v1h-1zM5 18h1v1h-1zM7 18h5v1h-5zM14 18h1v1h-1zM17 18h1v1h-1zM22 18h1v1h-1zM24 18h1v1h-1zM30 18h4v1h-4zM36 18h5v1h-5zM11 19h1v1h-1zM16 19h3v1h-3zM24 19h2v1h-2zM28 19h1v1h-1zM31 19h2v1h-2zM35 19h4v1h-4zM40 19h1v1h-1zM5 20h2v1h-2zM10 20h1v1h-1zM15 20h1v1h-1zM17 20h3v1h-3zM27 20h1v1h-1zM29 20h1v1h-1zM34 20h1v1h-1zM38 20h1v1h-1zM40 20h1v1h-1zM5 21h1v1h-1zM8 21h2v1h-2zM12 21h5v1h-5zM27 21h1v1h-1zM30 21h2v1h-2zM33 21h1v1h-1zM39 21h1v1h-1zM7 22h4v1h-4zM15 22h1v1h-1zM26 22h1v1h-1zM28 22h4v1h-4zM33 22h3v1h-3zM37 22h2v1h-2zM40 22h1v1h-1zM7 23h2v1h-2zM13 23h1v1h-1zM15 23h2v1h-2zM27 23h3v1h-3zM31 23h2v1h-2zM35 23h3v1h-3zM39 23h1v1h-1zM4 24h3v1h-3zM9 24h4v1h-4zM15 24h1v1h-1zM26 24h1v1h-1zM32 24h1v1h-1zM34 24h1v1h-1zM36 24h1v1h-1zM39 24h2v1h-2zM4 25h1v1h-1zM7 25h3v1h-3zM14 25h1v1h-1zM16 25h3v1h-3zM24 25h1v1h-1zM26 25h2v1h-2zM30 25h3v1h-3zM35 25h2v1h-2zM38 25h2v1h-2zM5 26h1v1h-1zM7 26h2v1h-2zM10 26h8v1h-8zM23 26h1v1h-1zM25 26h1v1h-1zM30 26h2v1h-2zM33 26h2v1h-2zM36 26h1v1h-1zM40 26h1v1h-1zM4 27h4v1h-4zM11 27h1v1h-1zM15 27h1v1h-1zM18 27h3v1h-3zM22 27h2v1h-2zM26 27h3v1h-3zM30 27h3v1h-3zM34 27h2v1h-2zM37 27h2v1h-2zM40 27h1v1h-1zM5 28h1v1h-1zM9 28h2v1h-2zM12 28h1v1h-1zM14 28h2v1h-2zM19 28h2v1h-2zM22 28h1v1h-1zM24 28h2v1h-2zM29 28h2v1h-2zM32 28h1v1h-1zM34 28h2v1h-2zM37 28h1v1h-1zM40 28h1v1h-1zM4 29h2v1h-2zM7 29h1v1h-1zM12 29h2v1h-2zM16 29h2v1h-2zM20 29h1v1h-1zM22 29h1v1h-1zM24 29h1v1h-1zM28 29h2v1h-2zM36 29h4v1h-4zM4 30h4v1h-4zM10 30h4v1h-4zM16 30h1v1h-1zM19 30h3v1h-3zM23 30h1v1h-1zM26 30h1v1h-1zM30 30h3v1h-3zM34 30h1v1h-1zM38 30h3v1h-3zM4 31h1v1h-1zM6 31h1v1h-1zM9 31h1v1h-1zM17 31h2v1h-2zM20 31h1v1h-1zM23 31h4v1h-4zM28 31h1v1h-1zM33 31h1v1h-1zM37 31h4v1h-4zM4 32h1v1h-1zM6 32h3v1h-3zM10 32h3v1h-3zM15 32h3v1h-3zM22 32h2v1h-2zM27 32h3v1h-3zM32 32h8v1h-8zM12 33h1v1h-1zM16 33h2v1h-2zM19 33h1v1h-1zM23 33h2v1h-2zM26 33h1v1h-1zM31 33h2v1h-2zM36 33h3v1h-3zM12 34h1v1h-1zM14 34h1v1h-1zM16 34h1v1h-1zM18 34h2v1h-2zM21 34h1v1h-1zM23 34h1v1h-1zM25 34h4v1h-4zM30 34h1v1h-1zM32 34h1v1h-1zM34 34h1v1h-1zM36 34h3v1h-3zM40 34h1v1h-1zM13 35h2v1h-2zM16 35h2v1h-2zM20 35h1v1h-1zM22 35h1v1h-1zM24 35h1v1h-1zM29 35h4v1h-4zM36 35h2v1h-2zM39 35h2v1h-2zM12 36h6v1h-6zM19 36h2v1h-2zM22 36h3v1h-3zM26 36h1v1h-1zM28 36h1v1h-1zM30 36h7v1h-7zM12 37h1v1h-1zM14 37h1v1h-1zM16 37h1v1h-1zM19 37h8v1h-8zM29 37h3v1h-3zM34 37h2v1h-2zM37 37h2v1h-2zM13 38h1v1h-1zM16 38h1v1h-1zM22 38h2v1h-2zM28 38h1v1h-1zM32 38h1v1h-1zM36 38h1v1h-1zM39 38h2v1h-2zM14 39h1v1h-1zM16 39h1v1h-1zM19 39h1v1h-1zM23 39h1v1h-1zM25 39h2v1h-2zM30 39h1v1h-1zM33 39h2v1h-2zM37 39h4v1h-4zM14 40h1v1h-1zM16 40h2v1h-2zM19 40h2v1h-2zM22 40h3v1h-3zM29 40h1v1h-1zM32 40h1v1h-1zM37 40h1v1h-1zM40 40h1v1h-1z"/>
+          <rect x="4.08" y="4.08" width="6.84" height="6.84" rx="1.7" fill="#ff9500"/>
+          <rect x="5.08" y="5.08" width="4.84" height="4.84" rx="1.1" fill="#0a0a0a"/>
+          <rect x="6.08" y="6.08" width="2.84" height="2.84" rx="0.7" fill="#ff9500"/>
+          <rect x="34.08" y="4.08" width="6.84" height="6.84" rx="1.7" fill="#ff9500"/>
+          <rect x="35.08" y="5.08" width="4.84" height="4.84" rx="1.1" fill="#0a0a0a"/>
+          <rect x="36.08" y="6.08" width="2.84" height="2.84" rx="0.7" fill="#ff9500"/>
+          <rect x="4.08" y="34.08" width="6.84" height="6.84" rx="1.7" fill="#ff9500"/>
+          <rect x="5.08" y="35.08" width="4.84" height="4.84" rx="1.1" fill="#0a0a0a"/>
+          <rect x="6.08" y="36.08" width="2.84" height="2.84" rx="0.7" fill="#ff9500"/>
+          <circle cx="22.50" cy="22.50" r="3.5" fill="#0a0a0a"/>
+          <g transform="translate(20.000 20.000) scale(0.0097656) translate(32 0)"><path fill="#ff9500" d="M96 0C43 0 0 43 0 96L0 352c0 48 35.2 87.7 81.1 94.9l-46 46C28.1 499.9 33.1 512 43 512l39.7 0c8.5 0 16.6-3.4 22.6-9.4L160 448l128 0 54.6 54.6c6 6 14.1 9.4 22.6 9.4l39.7 0c10 0 15-12.1 7.9-19.1l-46-46c46-7.1 81.1-46.9 81.1-94.9l0-256c0-53-43-96-96-96L96 0zM64 96c0-17.7 14.3-32 32-32l256 0c17.7 0 32 14.3 32 32l0 96c0 17.7-14.3 32-32 32L96 224c-17.7 0-32-14.3-32-32l0-96zM224 288a48 48 0 1 1 0 96 48 48 0 1 1 0-96z"/></g>
+        </svg>
+        <figcaption>github.com/rizal72/z21-Terminal</figcaption>
+      </figure>
       <p class="hint">grazie</p>
     </section>
   </main>

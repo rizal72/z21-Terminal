@@ -50,6 +50,16 @@ In the plan view the inner track is a figure eight almost touching the oval, at 
 white (`#d3d9e2`). Steel grey did not stand out against the background, and amber made the two
 tracks look like one.
 
+## The QR on the last slide
+
+It encodes the repository URL and closes the talk, as the last reveal of the final slide: the
+element sits after every other `data-reveal` there, so it cannot appear before the last line.
+
+Amber modules on the deck's own dark plate, not the usual black on white: the plate carries the
+quiet zone, so there is no white box, and level H error correction leaves room for the train badge
+in the centre. Modules stay square and edge to edge, because rounded dots on a dark background
+would eat the margin that makes the code read.
+
 ## URL parameters
 
 Only useful while editing, and they need the local server:
