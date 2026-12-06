@@ -5,6 +5,12 @@ Format: `## [YYYY-MM-DD] type | title`, where type is one of feature, fix, decis
 The period up to January 2026, in raw detail, lives in
 [docs/archive/CHANGELOG_ARCHIVE.md](docs/archive/CHANGELOG_ARCHIVE.md).
 
+## [2026-12-06] fix | Switching virtual or DCC mode from the Consist Manager reached the decoders only
+
+The form wrote CV19 and the configuration, but the runtime mode that speed commands follow kept the
+old value, also after a restart, so the train ignored the throttle. It now takes the same path as
+the controller's toggle; an offline check covers both directions.
+
 ## [2026-12-06] decision | The repository is public: docs clone over HTTPS
 
 The repository was private at first and is now public, so the docs can point at a plain HTTPS clone.

@@ -18,6 +18,8 @@ test/
 │   ├── docker-compose.jetson.yml   # Docker Compose configuration
 │   ├── requirements-jetson.txt     # Python dependencies for Jetson
 │   └── README_JETSON_DOCKER.md     # Guida completa Docker deployment
+├── check_consist_virtual_mode.py   # Verifica offline: il cambio virtuale/DCC dal Consist Manager
+│                                   # aggiorna lo stato operativo (niente Z21, server o database)
 └── README.md                       # Questo file
 ```
 

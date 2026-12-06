@@ -20,7 +20,10 @@ Il percorso della dashboard è `backend/routers/config.py`, non più un metodo d
 
 - `POST /api/consists` crea il consist, virtuale per default, e scrive CV19 (0 oppure l'indirizzo
   del consist) in operations mode su entrambe le locomotive.
-- `PUT /api/consists/{address}` riscrive CV19 solo se il mode è cambiato nella richiesta.
+- `PUT /api/consists/{address}`, se il mode è cambiato nella richiesta, passa da
+  `enable_virtual_mode` / `disable_virtual_mode` come il toggle. Scrivere solo CV19 lasciava lo stato
+  operativo, quello che seguono i comandi di velocità, sul mode vecchio anche dopo un riavvio.
+  Verifica offline: `test/check_consist_virtual_mode.py`.
 - `DELETE /api/consists/{address}` scrive prima CV19 = 0 se il consist era in DCC, così le
   locomotive non restano legate a un consist che non esiste più: usa `enable_virtual_mode`, non
   `disable_virtual_mode`.

@@ -724,43 +724,6 @@ async def update_consist(
         # Save config
         save_config(config)
 
-        # If virtual_mode changed, write CV19 accordingly
-        if virtual_mode_changed and z21_manager and z21_manager.z21:
-            consist_addr_int = int(address)
-            lead_address = consist["lead_address"]
-            rear_address = consist["rear_address"]
-
-            if new_virtual_mode:
-                # Switched to Virtual Mode: write CV19=0
-                log('[CV]', f"Switching consist {address} to Virtual Mode - writing CV19=0")
-                cv_value = 0
-            else:
-                # Switched to DCC Mode: write CV19=consist_address
-                log('[CV]', f"Switching consist {address} to DCC Mode - writing CV19={consist_addr_int}")
-                cv_value = consist_addr_int
-
-            success_lead = z21_manager.z21.write_cv_ops_mode(lead_address, 19, cv_value)
-            success_rear = z21_manager.z21.write_cv_ops_mode(rear_address, 19, cv_value)
-
-            if not (success_lead and success_rear):
-                mode_str = "Virtual" if new_virtual_mode else "DCC"
-                return {"success": False, "error": f"Consist updated in config but failed to write CV19 ({mode_str} Mode)"}
-
-            mode_str = "Virtual" if new_virtual_mode else "DCC"
-
-            # Refresh shared consist/locomotive data in-place (keeps all clients in sync)
-            from main import refresh_consist_data_inplace
-            import main as _main
-            refresh_consist_data_inplace()
-
-            # Reconcile z21_manager state (preserve runtime fields)
-            _sync_consist_state(z21_manager, address, _main.consist_data)
-
-            # Broadcast updated state to all connected clients (refresh dropdowns)
-            await broadcast_initial_state()
-
-            return {"success": True, "message": f"Consist {address} updated and switched to {mode_str} Mode (CV19 written)"}
-
         # Refresh shared consist/locomotive data in-place (keeps all clients in sync)
         from main import refresh_consist_data_inplace
         import main as _main
@@ -769,9 +732,25 @@ async def update_consist(
         # Reconcile z21_manager state (preserve runtime fields)
         _sync_consist_state(z21_manager, address, _main.consist_data)
 
+        # Same path as the controller's toggle: writing CV19 alone left the runtime
+        # mode (the one speed commands follow) on the old value, also after a restart.
+        mode_str = None
+        if virtual_mode_changed and z21_manager and z21_manager.z21:
+            consist_addr_int = int(address)
+            if new_virtual_mode:
+                switched = z21_manager.enable_virtual_mode(consist_addr_int)
+            else:
+                switched = z21_manager.disable_virtual_mode(consist_addr_int)
+            mode_str = "Virtual" if new_virtual_mode else "DCC"
+            if not switched:
+                await broadcast_initial_state()
+                return {"success": False, "error": f"Consist updated in config but failed to write CV19 ({mode_str} Mode)"}
+
         # Broadcast updated state to all connected clients (refresh dropdowns)
         await broadcast_initial_state()
 
+        if mode_str:
+            return {"success": True, "message": f"Consist {address} updated and switched to {mode_str} Mode (CV19 written)"}
         return {"success": True, "message": f"Consist {address} updated"}
 
     except Exception as e:
