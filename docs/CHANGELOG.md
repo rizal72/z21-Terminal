@@ -5,6 +5,14 @@ Active changelog for recent changes. Entries older than ~30 days are moved to
 
 ---
 
+## 2026-12-06 — Camera audio on demand
+
+- New `Audio` button on the video panel, off by default: it plays the camera's microphone
+  through `/ws/audio`. Nothing runs and no camera connection is opened while nobody listens.
+- Needs `ffmpeg` on the backend host; `start-backend.ps1` re-reads the `PATH` so that the
+  scheduled task on the PC finds it. Details and limits: `docs/REMOTE_VIDEO.md`,
+  "Camera audio".
+
 ## 2026-12-06 — Terminal controller: `r` reverses, as in the dashboard
 
 - In `scripts/z21_controller.py` the direction key is now `r` (was `d`), matching the dashboard,

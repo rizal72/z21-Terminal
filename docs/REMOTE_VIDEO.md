@@ -37,8 +37,42 @@ closed, so the bufferbloat slowed the control WebSocket too.
   the code and must not come back: a queue between the two pipelines couples
   their rates, so a slow viewer could stall recognition.
 
-RTSP connections: 2 (tracking + feed), whatever the number of viewers. Before
-phase 1 it was 2 + (viewers - 1).
+RTSP connections: 2 (tracking + feed), whatever the number of viewers, plus one
+while somebody listens to the audio. Before phase 1 it was 2 + (viewers - 1).
+
+## Camera audio
+
+Off by default: the `Audio` button on the video panel opens `/ws/audio`
+(`backend/audio_feed.py`). With no listener there is no process and no camera
+connection. One `ffmpeg` serves every listener and copies the camera's G.711
+A-law (8 kHz mono, 64 kbit/s) without re-encoding; the browser decodes and
+schedules it (`web/src/hooks/useCameraAudio.js`). `ffmpeg` must be on the `PATH`
+of the backend host, and the microphone enabled in the camera's app: anyone who
+can open the dashboard can then hear the room.
+
+- **Audio takes the other stream.** TP-Link documents two concurrent connections
+  per stream (`stream1`, `stream2`); tracking and video feed use both of the
+  configured one. TP-Link also states a limit of three local viewers, so watching
+  from the Tapo app on the home LAN while somebody listens may be refused.
+- **Measured 2026-12-06**: with two `stream2` sessions open, a third worked on
+  either stream; `stream1` carries 1.24 Mbit/s of video, discarded by `ffmpeg`,
+  against 0.43 on `stream2`; audio arrives at 7999 B/s, no drift.
+- **The camera sends nothing to an audio-only session**
+  (`-allowed_media_types audio`), so the video is always downloaded.
+- **Latency**: a whistle commanded to the Z21 was received from the camera about
+  0.3 s later on the LAN (same date). Audio and MJPEG video are separate
+  channels: nothing synchronises them.
+- **No AudioWorklet**: the dashboard is also served over plain `http` on the LAN,
+  which is not a secure context.
+- **The browser must not resample frame by frame.** Playing each 100 ms frame as
+  an 8 kHz buffer clicked ten times a second on Chrome and Safari: every buffer is
+  converted on its own and the joints do not match. The hook upsamples to the
+  context's rate itself, continuously, and schedules whole frames.
+- **The camera mutes what it takes for background noise**, to digital zero, before
+  the audio leaves it: sound comes and goes, and nothing downstream can restore it.
+  Measured here 2026-12-06 with a locomotive running and sounding. On the TP-Link
+  community (2026) owners report no app setting to disable the suppression, and
+  that beta firmware reducing it was provided for some models only.
 
 ## Phase 1: latest frame, automatic rate
 

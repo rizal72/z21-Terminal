@@ -1295,6 +1295,7 @@ function App() {
         {/* Video Feed Panel - Collapsible */}
         <VideoFeedPanel
           apiUrl={API_URL}
+          audioUrl={`${WS_URL}/audio`}
           isExpanded={videoFeedExpanded}
           onExpandChange={setVideoFeedExpanded}
           editMode={editMode}

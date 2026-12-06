@@ -22,6 +22,7 @@ from tracking_manager import TrackingManager
 from tracking.yolo_tracker import YOLOTracker
 import video_feed as video_feed_module
 from video_feed import generate_video_frames
+import audio_feed
 from config_loader import load_config, save_config, get_config_path, warm_config_cache
 from log_colors import log, colorize_status, enable_auto_coloring, STATUS_YELLOW, RESET
 from services.data_db import DataDB
@@ -556,6 +557,7 @@ async def lifespan(app: FastAPI):
             pass
     if tracking_manager:
         await tracking_manager.shutdown()
+    audio_feed.shutdown()
     if z21_manager:
         z21_manager.disconnect()
     log('[INIT]', f"Cleanup complete")
@@ -586,6 +588,7 @@ app.include_router(roster.router)
 app.include_router(status.router)
 app.include_router(speed_table.router)
 app.include_router(camera.router)
+app.include_router(audio_feed.router)
 
 
 async def reload_roster_data():

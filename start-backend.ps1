@@ -12,6 +12,10 @@ if ($PSVersionTable.PSVersion.Major -ge 7) {
 
 Set-Location C:\z21-Terminal\backend
 
+# Task Scheduler can keep a PATH older than the last install (ffmpeg, used by the
+# camera audio button), so read it again from the registry.
+$env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+
 # Sync Python dependencies (idempotent: fast no-op when already satisfied).
 # Deploy aliases do not run pip; a new import without install would crash the
 # backend at startup (happened 2026-09-11 with defusedxml, caught by review).

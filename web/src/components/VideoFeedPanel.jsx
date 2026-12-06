@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import GateEditor from './GateEditor';
+import useCameraAudio from '../hooks/useCameraAudio';
 
-export default function VideoFeedPanel({ apiUrl, isExpanded, onExpandChange, editMode, onEditModeChange, debugMode, onDebugModeChange, panelVisible, onPanelVisibleChange }) {
+export default function VideoFeedPanel({ apiUrl, audioUrl, isExpanded, onExpandChange, editMode, onEditModeChange, debugMode, onDebugModeChange, panelVisible, onPanelVisibleChange }) {
   const [isMobile, setIsMobile] = useState(false);
   const [videoDimensions, setVideoDimensions] = useState({ width: 0, height: 0 });
   const [feedAttempt, setFeedAttempt] = useState(0);
@@ -25,6 +26,14 @@ export default function VideoFeedPanel({ apiUrl, isExpanded, onExpandChange, edi
 
   // PTZ: one camera step per click, disabled while a request is in flight.
   const [ptzBusy, setPtzBusy] = useState(false);
+
+  // Camera microphone: off by default, released on collapse and unmount.
+  const audio = useCameraAudio(audioUrl);
+  const audioStop = audio.stop;
+
+  useEffect(() => {
+    if (!isExpanded) audioStop();
+  }, [isExpanded, audioStop]);
 
   const moveCamera = async (direction) => {
     if (ptzBusy) return;
@@ -126,7 +135,7 @@ export default function VideoFeedPanel({ apiUrl, isExpanded, onExpandChange, edi
         <div className="mt-3 rounded-lg overflow-hidden bg-control-black border-2 border-control-grey">
           {/* Toolbar */}
           <div className="flex items-center justify-between p-2 bg-control-dark border-b border-control-grey">
-            <div className="flex gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={() => {
                   fetch(`${apiUrl}/api/toggle-panel`, { method: 'POST' })
@@ -181,6 +190,25 @@ export default function VideoFeedPanel({ apiUrl, isExpanded, onExpandChange, edi
                 >
                   Edit
                 </button>
+              )}
+              <button
+                onClick={audio.toggle}
+                disabled={!audioUrl}
+                className={`px-3 py-1 text-sm rounded transition-colors disabled:opacity-40 ${
+                  audio.on
+                    ? 'bg-signal-amber text-control-black font-semibold'
+                    : 'bg-control-grey hover:bg-control-black text-track-steel'
+                }`}
+                title="Play camera microphone audio"
+                aria-pressed={audio.on}
+              >
+                Audio
+              </button>
+              {audio.connecting && (
+                <span className="self-center text-xs text-track-steel font-sans">Connecting audio...</span>
+              )}
+              {audio.error && (
+                <span role="status" className="self-center text-xs text-signal-red font-sans">{audio.error}</span>
               )}
             </div>
           </div>

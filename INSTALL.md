@@ -11,6 +11,9 @@ The project uses separate requirements files for different environments:
 | `requirements-cpu.txt` | macOS | PyTorch CPU-only (lighter) |
 | `requirements-gpu.txt` | Windows PC | PyTorch GPU with CUDA 11.8 |
 
+**Optional**: `ffmpeg` on the `PATH` of the backend host, only for the camera audio button
+(`docs/REMOTE_VIDEO.md`).
+
 ---
 
 ## macOS Development Setup (CPU-only)
