@@ -5,6 +5,13 @@ Active changelog for recent changes. Entries older than ~30 days are moved to
 
 ---
 
+## 2026-12-06 — Terminal controller: `r` reverses, as in the dashboard
+
+- In `scripts/z21_controller.py` the direction key is now `r` (was `d`), matching the dashboard,
+  where `d` toggles debug. Lowercase only: Shift+R remains F17.
+- The compact legend spells out `r=reverse`, joins the number keys into `1-0=10-100%`, and reads
+  `Shift+A-Z=functions`. The `,` `.` `-` keys still drive F26-F28 and show in the function list.
+
 ## 2026-12-05 — The stored configuration no longer carries comment keys
 
 ### Configuration

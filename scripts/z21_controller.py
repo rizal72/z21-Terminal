@@ -12,7 +12,7 @@ Comandi tastiera:
     0       - Velocità 100% (massima)
     SPACE   - STOP graduale (solo questa loco)
     TAB     - EMERGENCY STOP toggle (on: toglie corrente / off: riaccende)
-    d       - Cambia direzione (avanti/indietro)
+    r       - Cambia direzione (avanti/indietro)
     l       - Lista locomotive/consist disponibili
     c       - Cambia locomotiva
     f       - Rileggi lo stato delle funzioni
@@ -344,7 +344,7 @@ EMERGENCY:
              - Power OFF → Power on
 
 DIRECTION:
-  d          Change direction (forward ⇄ reverse)
+  r          Reverse direction (forward ⇄ reverse)
 
 FUNCTIONS (always visible below slider):
   Shift+A    Toggle F0 (first function)
@@ -407,7 +407,7 @@ OTHER:
         output += self._render_functions_display()
 
         output += "━" * 120 + "\n"
-        output += "Commands: w/s=±speed  \\=0%  1-9=10-90%  0=100%  d=dir  SPACE=stop  TAB=emergency  Shift+A-Z,.-=funcs  h=help  q=quit\n"
+        output += "Commands: w/s=±speed  \\=0%  1-0=10-100%  r=reverse  SPACE=stop  TAB=emergency  Shift+A-Z=functions  h=help  q=quit\n"
 
         print(output, end="", flush=True)
 
@@ -808,7 +808,7 @@ OTHER:
                             self.track_power_on = True
                         tty.setcbreak(sys.stdin.fileno())
                         self.show_status()
-                    elif cmd.lower() == 'd':
+                    elif cmd == 'r':  # Shift+R resta F17
                         self.toggle_direction()
                     elif cmd == '0':
                         # Velocità 100%
