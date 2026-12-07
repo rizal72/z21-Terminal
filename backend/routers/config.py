@@ -24,6 +24,23 @@ from math_utils import js_round
 router = APIRouter(tags=["config"])
 
 
+async def _apply_reference_change(address, pair, z21_manager, main_module):
+    """Make a new reference/adjust pair effective without restarting the backend.
+
+    Z21Manager uses it to pick the locomotive to compensate; the tracker, which copies it into
+    consist_config at startup, for the delta-t sign. Both must change, or the compensation would
+    correct in the wrong direction. The tracker restarts only if it was running.
+    """
+    entry = {"reference": pair[0], "adjust": pair[1]}
+    if z21_manager is not None:
+        z21_manager.reference_locos[str(address)] = entry
+    tracking_manager = getattr(main_module, "tracking_manager", None)
+    if tracking_manager is not None and tracking_manager.daemon_task:
+        log('[INIT]', f"Consist {address}: reference/adjust changed, restarting tracker")
+        await tracking_manager.stop_tracking()
+        await tracking_manager.start_tracking()
+
+
 def _sync_consist_state(z21_manager, address, consist_data):
     """Update z21_manager consist_state after a CRUD, preserving runtime fields.
 
@@ -710,6 +727,7 @@ async def update_consist(
                 consist["virtual_mode"] = new_virtual_mode
 
         # Update reference if reference_loco specified
+        old_pair = (consist.get("reference_loco"), consist.get("adjust_loco"))
         if "reference_loco" in request:
             lead_address = consist["lead_address"]
             rear_address = consist["rear_address"]
@@ -721,6 +739,9 @@ async def update_consist(
                 consist["reference_loco"] = rear_address
                 consist["adjust_loco"] = lead_address
 
+        new_pair = (consist.get("reference_loco"), consist.get("adjust_loco"))
+        pair_changed = new_pair != old_pair
+
         # Save config
         save_config(config)
 
@@ -728,6 +749,12 @@ async def update_consist(
         from main import refresh_consist_data_inplace
         import main as _main
         refresh_consist_data_inplace()
+
+        # Z21Manager (compensation) and the tracker (delta-t sign) read the pair once at startup:
+        # without this step the save would not take effect until a backend restart. It runs only
+        # when the pair really changed.
+        if pair_changed:
+            await _apply_reference_change(address, new_pair, z21_manager, _main)
 
         # Reconcile z21_manager state (preserve runtime fields)
         _sync_consist_state(z21_manager, address, _main.consist_data)

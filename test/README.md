@@ -22,6 +22,8 @@ test/
 │                                   # il primo passaggio (niente modello, telecamera o Z21)
 ├── check_consist_virtual_mode.py   # Verifica offline: il cambio virtuale/DCC dal Consist Manager
 │                                   # aggiorna lo stato operativo (niente Z21, server o database)
+├── check_reference_refresh.py      # Verifica offline: un nuovo pair reference/adjust arriva alla
+│                                   # compensazione e al tracker (niente Z21, server o database)
 └── README.md                       # Questo file
 ```
 

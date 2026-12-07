@@ -9,9 +9,8 @@ fields mean, and the roster facts the consists depend on.
 ## Two role pairs, on purpose
 
 **Lead / rear** is the functional pair, inherited from the JMRI consist definition. The lead
-carries the sound decoder and the controllable functions, the rear supplies motor power. The YOLO
-class names are built on it (`CLASS_NAMES` in `backend/tracking/yolo_tracker.py`), so a tracked
-consist must keep the same lead it was trained with.
+carries the sound decoder and the controllable functions, the rear supplies motor power. The
+tracker does not care about the order: every locomotive is recognised by its own address.
 
 **Reference / adjust** is the hardware pair used for speed matching. The reference locomotive is
 never commanded off its target speed; only the adjust one is offset, so that a stable decoder
@@ -95,6 +94,13 @@ The roster itself (addresses, CV values, speed tables) lives in the database; se
 - **Reference/adjust kept as separate config fields, not one section with an `is_reference` flag**:
   rejected because it merges two criteria (sound/functions vs decoder stability) that only happen
   to coincide on this layout.
+- **Lead always reference, rear always adjust (one pair instead of two)**: rejected. Functions
+  F1-F28 go to the lead only, and the sound is in the locomotives that are also the unstable
+  decoders, so reordering the consist to make the stable one lead would lose the sound functions,
+  show the other decoder's function list, and move the correction and the speed table to the
+  other locomotive. A change of reference from the Consist Manager takes effect at once: it
+  updates the speed compensation and restarts the tracker, which holds its own copy of the pair;
+  the restart closes the analytics session, and one that has no delta-t yet is discarded.
 - **Overlapping gates (both gates at one position, so the two timestamps of a pair are identical)**
   tried for the figure-8, superseded by asymmetric `gate_assignment`: distinct gates plus a single
   allowed pairing give the same clean Δt without depending on a camera-framing trick.

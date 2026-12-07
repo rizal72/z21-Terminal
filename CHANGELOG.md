@@ -5,6 +5,13 @@ Format: `## [YYYY-MM-DD] type | title`, where type is one of feature, fix, decis
 The period up to January 2026, in raw detail, lives in
 [docs/archive/CHANGELOG_ARCHIVE.md](docs/archive/CHANGELOG_ARCHIVE.md).
 
+## [2026-12-07] fix | Changing the reference locomotive from the Consist Manager took effect only after a restart
+
+The pair was saved but the speed compensation and the tracker kept the one read at startup, so
+after a swap the correction would have gone to the old adjust locomotive and the delta-t sign
+would have disagreed with it. A real change now updates the compensation and restarts the
+tracker; a save that leaves the pair as it was does nothing new. An offline check covers it.
+
 ## [2026-12-06] fix | A gate passage keeps its first timestamp
 
 A detection dropped for a few frames inside a gate counted as an exit, so the reappearance
