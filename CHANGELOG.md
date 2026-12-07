@@ -5,6 +5,13 @@ Format: `## [YYYY-MM-DD] type | title`, where type is one of feature, fix, decis
 The period up to January 2026, in raw detail, lives in
 [docs/archive/CHANGELOG_ARCHIVE.md](docs/archive/CHANGELOG_ARCHIVE.md).
 
+## [2026-12-07] decision | One camera connection for everything, weighed and dropped
+
+A relay (MediaMTX, go2rtc) or a single reader in the backend would cut the three camera connections to
+one. Dropped: it adds a process to start on every host, or couples recognition to video and audio,
+and the camera traffic stays on the home LAN, so the upload does not improve. Remote video stays
+bounded by the JPEG over the uplink.
+
 ## [2026-12-07] fix | Changing the reference locomotive from the Consist Manager took effect only after a restart
 
 The pair was saved but the speed compensation and the tracker kept the one read at startup, so

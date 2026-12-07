@@ -204,3 +204,10 @@ Mac in the office measured 2.1 fps from the camera against the LAN's 30.
 - Merging the viewer capture with the tracking capture.
 - Resizing the MJPEG stream while the gate editor depends on native coordinates.
 - Lowering `fps.active` to save bandwidth: recognition stays at full rate.
+- **A relay between the camera and everything else (MediaMTX, go2rtc), or one reader in the backend
+  feeding tracking, video and audio**: weighed and dropped. The relay is one more process to start and
+  keep alive on every host, and the single reader ties recognition to video and audio, which fail
+  separately today. The gain is not felt: the camera connections stay on the home LAN, so fewer of
+  them frees no upload, and the remote frame rate is bounded by the JPEG over the uplink, which only
+  phase 2 (H.264 to the browser) changes. If audio ever makes the boxes too jerky, investigate that
+  alone (the load of `ffmpeg`, the third connection) instead of restructuring the capture.
