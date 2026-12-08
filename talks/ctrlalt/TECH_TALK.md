@@ -15,7 +15,11 @@ mostri il teaser, va prima di questa schermata.
 
 ## 1 · Il nome
 
-Z21-Terminal si chiama così per due motivi. Il primo è letterale: la prima versione era **un
+Il nome ha due parti. **Z21** è la centralina digitale Roco che sta tra il computer e i binari: riceve
+i comandi dalla rete e li trasforma nel segnale che corre sul tracciato. La foto compare per prima, perché
+senza non si capisce di che cosa parla il resto.
+
+**Terminal** ha due motivi. Il primo è letterale: la prima versione era **un
 programma da terminale**, un prompt nero e una tastiera per dare corrente o cambiare velocità.
 Quando il controllo si è spostato nel browser il nome è rimasto, perché nel frattempo aveva assunto
 il suo secondo senso: in ferrovia un terminal è anche **una stazione di testa**, il capolinea dove i
@@ -60,14 +64,14 @@ legge i pacchetti dalle ruote, esegue quelli destinati al suo indirizzo, pilota 
 conserva la propria configurazione in una memoria non volatile a registri numerati, le **CV**
 (variabili di configurazione).
 
-Tra il computer e i binari c'è **una scatola bianca della Roco, la centralina Z21**. Verso i binari genera il segnale DCC; verso
+Tra il computer e i binari c'è **la centralina digitale Roco, la Z21**. Verso i binari genera il segnale DCC; verso
 la rete locale apre la porta **UDP 21105** e aspetta i comandi nel suo protocollo binario (X-Bus).
 Invece di passare dall'app ufficiale Roco o da librerie già pronte, **è il mio codice Python sul
 computer che costruisce quei pacchetti byte per byte** e li spedisce via rete alla centralina,
 ricostruendo i comandi nativi del protocollo, compreso quello che toglie corrente a tutto il plastico
 per lo stop di emergenza.
 
-Il primo limite l'ha imposto l'hardware: la Z21 bianca **non ha un comando per leggere le CV di una
+Il primo limite l'ha imposto l'hardware: la Z21 **non ha un comando per leggere le CV di una
 locomotiva mentre è sul tracciato**, ma **scriverle in corsa** funziona (si chiama POM, programmazione
 sul binario principale). Da questa asimmetria è nata l'architettura del sistema: i valori di partenza
 delle CV arrivano una volta sola da un file XML che descrive ogni locomotiva (lo genera JMRI, di
@@ -309,7 +313,7 @@ locomotiva senza sensori fisici sul binario.
 **Scarto ($\Delta t$)**: la differenza di tempo fra il passaggio delle due locomotive di un consist
 sui rispettivi gate.
 
-**Z21 e X-Bus**: la centralina bianca Roco e il protocollo binario su UDP (porta 21105) con cui il
+**Z21 e X-Bus**: la centralina digitale Roco e il protocollo binario su UDP (porta 21105) con cui il
 software la comanda.
 
 **JMRI**: il software storico usato qui solo quando aggiungo una locomotiva nuova, per leggerne il

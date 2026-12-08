@@ -64,7 +64,7 @@ resto: il plastico sta al piano di sopra, mentre io scrivo il codice al piano di
 resti davanti all'armadio, il sistema di controllo sei tu: guardi i treni, percepisci se uno sta
 recuperando sull'altro, correggi a occhio. Quando scendi le scale, l'occhio non c'è più.
 
-## 3. Il binario come bus di rete e la scatola bianca
+## 3. Il binario come bus di rete e la centralina Z21
 
 Per capire come un programma in Python arrivi a muovere un motore elettrico a un piano di distanza,
 bisogna guardare il ferromodellismo digitale in termini informatici.
@@ -84,12 +84,12 @@ byte ciascuno, che nel gergo ferroviario si chiamano CV, le variabili di configu
 sono scritti l'indirizzo della macchina, l'inerzia in accelerazione, la velocità massima e la curva
 di risposta del motore.
 
-Tra il computer e le rotaie c'è la centralina che fa da ponte: una scatola bianca della Roco, la Z21.
+Tra il computer e le rotaie c'è la centralina che fa da ponte: la centralina digitale Roco, la Z21.
 La mia è il modello base, quello che oggi si vende come Z21 Start: revisione hardware `0x0203`, la
 cosiddetta White Edition. Esiste un modello superiore, di colore nero, più costoso e dotato di un
 binario di programmazione dedicato e di porte aggiuntive, ma per governare il traffico non serviva.
 
-La Z21 bianca ha due interfacce. Verso il plastico genera il segnale elettrico DCC sui binari; verso la
+La Z21 ha due interfacce. Verso il plastico genera il segnale elettrico DCC sui binari; verso la
 rete locale espone una porta UDP, la 21105, su cui accetta comandi binari incapsulati secondo lo
 standard X-Bus, chiusi da un byte di controllo calcolato in XOR. Chiunque sappia impacchettare quei
 pochi byte nella sequenza giusta e spedirli in UDP ha già preso il comando di un treno.
@@ -103,7 +103,7 @@ solo pacchetto: lo stop di emergenza non è un artificio dell'interfaccia grafic
 nativa della centralina.
 
 Il contatto diretto con l'hardware mi ha insegnato subito anche la prima regola di tutto il progetto:
-la Z21 bianca non ha un comando di **lettura** diretto delle CV mentre la locomotiva si trova sul
+la Z21 non ha un comando di **lettura** diretto delle CV mentre la locomotiva si trova sul
 tracciato di marcia, e tutto quello che sa fare è mandare un valore e farsi confermare se è quello
 giusto. Con i decoder ESU basta a ricostruire la curva a tentativi; con il **decoder Hornby della
 locomotiva 7** no, perché quel decoder non risponde affatto alla lettura in corsa e l'unica strada
@@ -162,7 +162,7 @@ aggiornamenti di stato a tutti gli schermi collegati senza costringerli a interr
 intervalli fissi. Il cursore della velocità sul browser applica un throttling che invia i comandi al
 massimo ogni 200 millisecondi, trattenendo sempre l'ultimo valore toccato: in questo modo puoi
 trascinare il dito avanti e indietro sullo schermo del telefono senza intasare di pacchetti UDP la
-scatola bianca della Z21.
+Z21.
 
 Rispetto al terminale, la pagina web porta con sé i pannelli multipli per controllare più locomotive
 fianco a fianco senza uscire e rientrare dai menu. Ma avere più pannelli aperti sul computer era

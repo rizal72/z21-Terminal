@@ -42,7 +42,8 @@ and only the amber light reaches it.
 
 The photos and the footage are the sibling project's, under
 `../../../../z21-motion/public/`, loaded with a relative path: `photos/wide.jpg`,
-`photos/d2.jpg`, `footage/dashboard-live.mp4`. One copy only, the one the project already
+`photos/d2.jpg`, `photos/z21-front.png` (the Z21 on slide 1, a manufacturer's product image, so
+it stays out of this public repository), `footage/dashboard-live.mp4`. One copy only, the one the project already
 publishes; the deck follows it if it changes, and there is nothing to sync by hand.
 
 The video plays muted and loops the segment where a locomotive runs through the curve (from
