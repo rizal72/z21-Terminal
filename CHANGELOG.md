@@ -5,6 +5,11 @@ Format: `## [YYYY-MM-DD] type | title`, where type is one of feature, fix, decis
 The period up to January 2026, in raw detail, lives in
 [docs/archive/CHANGELOG_ARCHIVE.md](docs/archive/CHANGELOG_ARCHIVE.md).
 
+## [2026-12-09] decision | Vendor manuals are listed on a page
+
+With the PDFs out of git, a page says what each one covers, what it does not, and the vendor download
+page to fetch it again, so the files can be rebuilt on any machine and the search index can cite them.
+
 ## [2026-12-09] decision | Vendor manuals leave git
 
 The repository is public and the PDFs are copyrighted, so `docs/manuals/` is ignored and no longer tracked;

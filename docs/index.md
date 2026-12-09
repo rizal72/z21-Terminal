@@ -29,6 +29,7 @@ skill.
 - [Speed Table Viewer](SPEED_TABLE_VIEWER.md): what the CV67-94 editor shows, how checkpoints and floats work, how a write reaches the decoder
 - [Speed table recommendations](SPEED_TABLE_RECOMMENDATIONS.md): how Δt becomes weighted CV advice, and the tuning loop
 - [Decoder speed table behaviour](SPEED_TABLE_DECODER_BEHAVIOR.md): ESU mfx versus NMRA rules, and the manual speed-matching method
+- [Vendor manuals](MANUALS.md): which manual is on the Mac, what it covers and does not, where to download it again
 - [CV3/CV4 editor](CV3_CV4_EDITOR.md): why momentum is edited from the dashboard, and the TEST-mode trap
 
 ## Analytics and database
@@ -67,4 +68,4 @@ rules: no log entries, no lint.
 - [`../README.md`](../README.md): what the project is and how to run it
 - [`../INSTALL.md`](../INSTALL.md): requirements and setup on macOS and the PC
 - [`../README_CAMERA.md`](../README_CAMERA.md): camera credentials
-- `manuals/`: vendor PDFs (Z21, decoders), raw reference. Local only, not in git (copyrighted); redownload from the vendor
+- `manuals/`: vendor PDFs (Z21, decoders), raw reference. Local only, not in git (copyrighted); [Vendor manuals](MANUALS.md) lists them and where to download them again
