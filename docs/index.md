@@ -55,7 +55,9 @@ skill.
 ## Archive
 
 [`archive/`](archive/) holds raw sources and history: executed plans, refactors, audits, abandoned hardware,
-the changelog before the wiki. Never edited; a file enters only by moving, with the first line
+the changelog before the wiki. Never edited, with one exception: it was translated into English in place
+and the January dates written as 2025 were corrected to 2026, nothing else changed (git history keeps the
+Italian originals). A file enters only by moving, with the first line
 `Historical, kept as a record. Not current.` Read it only when a page points there.
 
 ## Talks

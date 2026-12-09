@@ -1,96 +1,96 @@
 # Z21 LAN Protocol
 
-Il protocollo Z21 LAN (UDP) come lo usiamo qui. La libreria è `scripts/z21.py`.
+The Z21 LAN protocol (UDP) as we use it here. The library is `scripts/z21.py`.
 
-L'indirizzo IP e la porta della Z21 non sono fissi in questo documento: stanno nella
-configurazione salvata (`z21.host`, `z21.port`), modificabili dalla dashboard, con
-`192.168.1.111:21105` come fallback nel codice. Porta di default 21105/UDP.
+The Z21 IP address and port are not fixed in this document: they live in the saved
+configuration (`z21.host`, `z21.port`), editable from the dashboard, with
+`192.168.1.111:21105` as fallback in the code. Default port 21105/UDP.
 
-Le note qui sotto sono state misurate su una **Z21 White** (hardware type `0x0203`); le
-limitazioni di quella versione sono segnalate dove contano.
+The notes below were measured on a **Z21 White** (hardware type `0x0203`); that
+version's limitations are flagged where they matter.
 
-## Comportamento dell'hardware
+## Hardware behaviour
 
-### Track power all'accensione
+### Track power at power-on
 
-La Z21 riporta sempre **track power ON** quando si accende, qualunque fosse lo stato prima.
-L'applicazione lo gestisce senza sorprese: il backend rileva lo stato reale con l'health
-check, badge e pulsante lo riflettono, e le locomotive non ripartono perché la velocità nel
-backend resta 0. È il default sicuro del produttore.
+The Z21 always reports **track power ON** when it powers up, whatever the state was before.
+The application handles it without surprises: the backend detects the real state with the
+health check, badge and button reflect it, and the locomotives do not start again because
+the speed in the backend stays 0. It is the manufacturer's safe default.
 
 ### Health check
 
-Il backend sonda la Z21 ogni 5 secondi. Una singola mancata risposta non significa offline:
-servono **due fallimenti consecutivi** prima di dichiararla offline, altrimenti un timeout
-isolato faceva lampeggiare il badge (e il grace period evita di riaprire la connessione per
-un pacchetto perso). Un successo azzera il contatore. Il tempo di rilevamento è quindi
-doppio rispetto all'intervallo.
+The backend probes the Z21 every 5 seconds. A single missed reply does not mean offline:
+it takes **two consecutive failures** before declaring it offline, otherwise an isolated
+timeout made the badge blink (and the grace period avoids reopening the connection for
+a lost packet). A success resets the counter. The detection time is therefore double
+the interval.
 
-## Formato dei pacchetti
+## Packet format
 
-- lunghezza e header in little endian
-- header `0x0040` per il tunnel X-Bus (comandi XpressNet)
-- XOR come checksum per i comandi XpressNet
+- length and header in little endian
+- header `0x0040` for the X-Bus tunnel (XpressNet commands)
+- XOR as checksum for XpressNet commands
 
-## Timeout
+## Timeouts
 
-- comandi info: risposta immediata
-- comandi di movimento: nessuna risposta (fire and forget)
-- timeout di default 2 s; poi è un parametro per chiamata: 1 s per un comando, 0,25 s per il
-  polling, dove una lettura lenta non deve fermare il ciclo
+- info commands: immediate reply
+- movement commands: no reply (fire and forget)
+- default timeout 2 s; after that it is a per-call parameter: 1 s for a command, 0,25 s for
+  polling, where a slow read must not stop the cycle
 
-## Comandi LAN implementati
+## Implemented LAN commands
 
 1. `LAN_GET_SERIAL_NUMBER` (0x10): serial number
-2. `LAN_GET_HWINFO` (0x1A): hardware e firmware
-3. `LAN_GET_STATUS` (0x85): stato sistema e telemetria (vedi `docs/MOTOR_LOAD_MONITORING.md`)
-4. `LAN_X_GET_LOCO_INFO` (X-Bus 0xE3 0xF0): stato completo di una locomotiva
-5. `LAN_X_SET_LOCO_DRIVE` (X-Bus 0xE4 0x13): movimento
-6. `LAN_X_SET_LOCO_FUNCTION` (X-Bus 0xE4 0x20-0x28): funzioni F0-F28
+2. `LAN_GET_HWINFO` (0x1A): hardware and firmware
+3. `LAN_GET_STATUS` (0x85): system status and telemetry (see `docs/MOTOR_LOAD_MONITORING.md`)
+4. `LAN_X_GET_LOCO_INFO` (X-Bus 0xE3 0xF0): full state of a locomotive
+5. `LAN_X_SET_LOCO_DRIVE` (X-Bus 0xE4 0x13): movement
+6. `LAN_X_SET_LOCO_FUNCTION` (X-Bus 0xE4 0x20-0x28): functions F0-F28
 7. `LAN_X_SET_STOP` (X-Bus 0x80 0x80): emergency stop
 8. `LAN_X_SET_TRACK_POWER` (X-Bus 0x21 0x80/0x81): power on/off
 
-## Lettura dello stato di una locomotiva (0xE3 0xF0)
+## Reading the state of a locomotive (0xE3 0xF0)
 
-Richiesta:
+Request:
 
 ```
 [0xE3] [0xF0] [MSB addr] [LSB addr] [XOR]
 ```
 
-Risposta (misurata: indirizzo 5, velocità 0, avanti):
+Reply (measured: address 5, speed 0, forward):
 
 ```
 ef 00 05 04 80 00 00 00 00 00 00 00 00 00 00 00 6e
 [0xEF] [addr MSB] [addr LSB] [0x04] [speed/dir] [F0-F4] [F5-F12] [F13-F20] [F21-F28] ... [XOR]
 ```
 
-Il parsing è bit per bit su tutte le 29 funzioni ed è la base della sincronizzazione dello
-stato dei controller.
+The parsing is bit by bit over all 29 functions and is the basis of the controller state
+synchronisation.
 
-Due trappole, entrambe già risolte nella libreria:
+Two traps, both already solved in the library:
 
-- **L'indirizzo va confrontato** con quello richiesto (`[1] & 0x3F` alto, `[2]` basso). Una
-  risposta arrivata dopo un timeout appartiene alla richiesta precedente, e senza il
-  confronto viene letta come se fosse di questa locomotiva.
-- **Il socket va svuotato prima di ogni invio** (`_send_packet` chiama `_drain_socket`),
-  altrimenti una risposta scaduta viene presa per quella di un'altra chiamata, anche dal
-  controllo della corrente.
+- **The address must be compared** with the requested one (`[1] & 0x3F` high, `[2]` low). A
+  reply that arrives after a timeout belongs to the previous request, and without the
+  comparison it is read as if it were of this locomotive.
+- **The socket must be emptied before every send** (`_send_packet` calls `_drain_socket`),
+  otherwise an expired reply is taken for the one of another call, including by the
+  current check.
 
-`_receive_packet` rimette il timeout com'era dopo ogni lettura, così un chiamante non eredita
-il timeout del precedente.
+`_receive_packet` puts the timeout back as it was after every read, so a caller does not
+inherit the previous one's timeout.
 
-## Controllo del movimento (0xE4 0x13)
+## Movement control (0xE4 0x13)
 
 ```
 [0xE4] [0x13] [MSB] [LSB] [speed/dir] [XOR]
 ```
 
-Bit 7 del byte speed = direzione (1 avanti, 0 indietro), bit 0-6 = velocità 0-126.
+Bit 7 of the speed byte = direction (1 forward, 0 reverse), bits 0-6 = speed 0-126.
 
-## Controllo delle funzioni (0xE4 0x20-0x28)
+## Function control (0xE4 0x20-0x28)
 
-| Gruppo | Funzioni | Subheader |
+| Group | Functions | Subheader |
 |---|---|---|
 | 1 | F0-F4 | 0x20 |
 | 2 | F5-F8 | 0x21 |
@@ -98,34 +98,34 @@ Bit 7 del byte speed = direzione (1 avanti, 0 indietro), bit 0-6 = velocità 0-1
 | 4 | F13-F20 | 0x23 |
 | 5 | F21-F28 | 0x28 |
 
-La Z21 non risponde con un ACK: il comando è fire and forget.
+The Z21 does not answer with an ACK: the command is fire and forget.
 
-**Trappola**: ogni comando manda lo stato completo del gruppo, non il singolo bit. Un byte
-costruito da una memoria vecchia spegne le altre funzioni dello stesso gruppo, quindi prima
-di inviare va letto lo stato dalla stazione (`z21_manager._current_functions`). Senza, un F1
-acceso da un altro throttle (CLI, JMRI) si spegne premendo F0 sulla dashboard.
+**Trap**: every command sends the full state of the group, not the single bit. A byte
+built from an old memory turns off the other functions of the same group, so before
+sending, the state must be read from the station (`z21_manager._current_functions`). Without
+that, an F1 turned on from another throttle (CLI, JMRI) goes off when pressing F0 on the dashboard.
 
-## Emergency stop e track power
+## Emergency stop and track power
 
-- `0x80 0x80` ferma tutte le locomotive
+- `0x80 0x80` stops all locomotives
 - `0x21 0x80` power off, `0x21 0x81` power on
 
-## Comportamento delle locomotive in consist
+## Behaviour of locomotives in a consist
 
-- Una locomotiva in consist **non risponde** ai comandi al suo indirizzo individuale: è il
-  comportamento DCC standard, non un guasto.
-- Un consist **risponde** al suo indirizzo virtuale e muove insieme le locomotive che ne
-  fanno parte.
+- A locomotive in a consist **does not answer** commands to its individual address: it is
+  standard DCC behaviour, not a fault.
+- A consist **answers** to its virtual address and moves together the locomotives that
+  are part of it.
 
-Quale consist contiene quali locomotive è una impostazione, non un fatto del protocollo:
-sta nella configurazione salvata (`consists`), modificabile dalla dashboard. Qui interessa
-solo il meccanismo.
+Which consist contains which locomotives is a setting, not a fact of the protocol:
+it lives in the saved configuration (`consists`), editable from the dashboard. Here only
+the mechanism matters.
 
-## Coesistenza con JMRI
+## Coexistence with JMRI
 
-JMRI e il controllo Z21 diretto possono girare insieme: entrambi parlano alla Z21 via UDP
-sulla stessa porta. Se due throttle comandano la stessa locomotiva vince l'ultimo comando
-inviato. In caso di interferenze strane, riavviare Z21 o JMRI le fa sparire.
+JMRI and the direct Z21 control can run together: both talk to the Z21 over UDP
+on the same port. If two throttles drive the same locomotive the last command sent
+wins. In case of strange interference, restarting Z21 or JMRI makes it disappear.
 
 ## Operations mode (POM)
 
@@ -135,34 +135,34 @@ inviato. In caso di interferenze strane, riavviare Z21 o JMRI le fa sparire.
 [0xE6] [0x30] [addr] [EC|cv_msb] [cv_lsb] [value] [xor]
 ```
 
-La Z21 non manda un ACK per il successo, solo l'errore `0x61`: si aspetta 500 ms e il
-silenzio vale come successo. Funziona su decoder ESU e su Hornby TXS.
+The Z21 does not send an ACK for success, only the error `0x61`: wait 500 ms and
+silence counts as success. It works on ESU decoders and on Hornby TXS.
 
-**CV read** (0xE6 0x30 con trucco verify):
+**CV read** (0xE6 0x30 with the verify trick):
 
 ```
 [0xE6] [0x30] [addr] [E4|cv_msb] [cv_lsb] [0x00] [xor]
 ```
 
-Risposta: `[0x64] [0x14] [addr_msb] [addr_lsb] [VALUE] [xor]`.
+Reply: `[0x64] [0x14] [addr_msb] [addr_lsb] [VALUE] [xor]`.
 
-Due limiti dell'hardware:
+Two hardware limits:
 
-- Funziona solo su decoder ESU, non su Hornby TXS.
-- **La Z21 White non supporta la lettura CV standard**, solo questo trucco verify: il
-  protocollo non offre una lettura diretta. Sul PC questo significa che un reimport della
-  speed table dal roster JMRI (`POST /api/speed-table/reimport/{consist_id}`) è
-  un'operazione da Mac.
+- It works only on ESU decoders, not on Hornby TXS.
+- **The Z21 White does not support standard CV reading**, only this verify trick: the
+  protocol offers no direct read. On the PC this means that a reimport of the
+  speed table from the JMRI roster (`POST /api/speed-table/reimport/{consist_id}`) is
+  an operation to do from the Mac.
 
-Lo stesso limite hardware chiude la strada al telemetria per locomotiva: la Z21 White non
-espone RailCom Plus via LAN (`docs/MOTOR_LOAD_MONITORING.md`).
+The same hardware limit closes the road to per-locomotive telemetry: the Z21 White does not
+expose RailCom Plus over LAN (`docs/MOTOR_LOAD_MONITORING.md`).
 
 ## Decisions and dead ends
 
-- **Una sola connessione UDP alla Z21**: la libreria è sincrona, un comando per volta con i
-  suoi timeout; lettura dello stato, telemetria e comandi condividono lo stesso socket.
-- **Il polling delle funzioni parte solo con un browser collegato**: senza client non c'è
-  nessuno da aggiornare e il traffico verso la Z21 è inutile.
-- **RailCom Plus via LAN sulla Z21 White: non esiste**. Verificato empiricamente con RailCom
-  abilitato sul decoder (CV29, CV106) e monitoraggio per 60 s: zero pacchetti `0x0088`.
-  Servirebbe una Z21 Black o Pro.
+- **A single UDP connection to the Z21**: the library is synchronous, one command at a time with its
+  timeouts; state reading, telemetry and commands share the same socket.
+- **Function polling starts only with a browser connected**: without a client there is no
+  one to update and the traffic to the Z21 is useless.
+- **RailCom Plus over LAN on the Z21 White: it does not exist**. Verified empirically with RailCom
+  enabled on the decoder (CV29, CV106) and monitoring for 60 s: zero `0x0088` packets.
+  It would take a Z21 Black or Pro.

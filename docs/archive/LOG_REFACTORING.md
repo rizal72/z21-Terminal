@@ -1,14 +1,14 @@
 Historical, kept as a record. Not current.
 
-# Log Refactoring - Design Definitivo
+# Log Refactoring - Final Design
 
-**Data**: 2025-01-09
-**Status**: ✅ **COMPLETATO** (commit 99d46cf, merged to main 040458e)
+**Date**: 2026-01-09
+**Status**: ✅ **COMPLETED** (commit 99d46cf, merged to main 040458e)
 
-## Obiettivo
-Refactoring completo del sistema di logging da approccio "low-level" (costanti importate) a design pattern centralizzato con mapping PREFIX → COLOR.
+## Goal
+Full refactoring of the logging system from a "low-level" approach (imported constants) to a centralized design pattern with PREFIX → COLOR mapping.
 
-## Design Pattern Finale
+## Final Design Pattern
 
 ### File `backend/log_colors.py`:
 
@@ -69,7 +69,7 @@ def colorize_status(text: str) -> str:
     return text
 ```
 
-### Utilizzo nei file:
+### Usage in the files:
 
 ```python
 # Opzione 1: Import funzione
@@ -84,57 +84,57 @@ import log_colors
 log_colors.log('[WARN]', 'Camera disconnected')
 ```
 
-## Vantaggi del nuovo design
+## Advantages of the new design
 
-1. ✅ **Single source of truth**: Cambi colore in 1 solo punto (PREFIXES dict)
-2. ✅ **Aggiungi prefix facilmente**: Basta aggiungere entry al dict
-3. ✅ **Import più semplice**: `from log_colors import log` invece di importare N costanti
-4. ✅ **Manutenibilità**: Modifiche future in 1 file invece di 5+ files
-5. ✅ **Consistenza**: Impossibile usare colori sbagliati per prefix
+1. ✅ **Single source of truth**: Change a color in 1 single place (PREFIXES dict)
+2. ✅ **Add a prefix easily**: Just add an entry to the dict
+3. ✅ **Simpler import**: `from log_colors import log` instead of importing N constants
+4. ✅ **Maintainability**: Future changes in 1 file instead of 5+ files
+5. ✅ **Consistency**: Impossible to use the wrong colors for a prefix
 
-## Cambiamenti rispetto allo stato attuale
+## Changes compared to the current state
 
-### Nuovi prefix:
-- **[ERROR]** - Per errori critici (file not found, JSON invalid, connection failed)
-  - Attualmente marcati come [WARN] ma sono veri errori
-  - Colore: Red bright (91m) - alta visibilità
+### New prefixes:
+- **[ERROR]** - For critical errors (file not found, JSON invalid, connection failed)
+  - Currently marked as [WARN] but they are real errors
+  - Color: Red bright (91m) - high visibility
 
-- **[STOP]** - Per emergency stop e stop commands
-  - Attualmente marcati come [COMP] ma non sono compensation
-  - Colore: Red bright (91m) - sicurezza critica
+- **[STOP]** - For emergency stop and stop commands
+  - Currently marked as [COMP] but they are not compensation
+  - Color: Red bright (91m) - critical safety
 
-### Rinominazioni:
+### Renames:
 - **[TRACK] → [DETECT]** - YOLO detection/tracking
-  - Motivo: "Track" ambiguo (tracciamento vs binario/tracciato ferroviario)
-  - [DETECT] più chiaro e comprensibile (detection locomotive)
+  - Reason: "Track" is ambiguous (tracking vs track/railway track)
+  - [DETECT] clearer and more understandable (loco detection)
 
-### Colori modificati:
+### Changed colors:
 - **[INIT]**: Cyan dim → **White bright** (97m)
-  - Motivo: Startup messages importanti, alta visibilità su dark/light terminal
+  - Reason: Startup messages are important, high visibility on dark/light terminal
 
-- **[SHUT]**: Cyan dim → **Viola** (35m)
-  - Motivo: Differenziare da altri prefix, shutdown è evento speciale
+- **[SHUT]**: Cyan dim → **Purple** (35m)
+  - Reason: Differentiate from other prefixes, shutdown is a special event
 
-- **[WS]**: Cyan dim → **Blue normale** (34m)
-  - Motivo: Differenziare da altri prefix, network-related
+- **[WS]**: Cyan dim → **Blue normal** (34m)
+  - Reason: Differentiate from other prefixes, network-related
 
-- **[WARN]**: Cyan dim → **Yellow bright** (93m) ✅ GIÀ FATTO
-  - Motivo: Warning deve essere visibile, giallo standard
+- **[WARN]**: Cyan dim → **Yellow bright** (93m) ✅ ALREADY DONE
+  - Reason: Warning must be visible, standard yellow
 
-## Files da modificare
+## Files to modify
 
 ### Backend files:
-1. `backend/log_colors.py` - Refactor completo con nuovo design
+1. `backend/log_colors.py` - Full refactor with the new design
 2. `backend/main.py` - Replace all print statements
 3. `backend/z21_manager.py` - Replace all print statements
 4. `backend/tracking_daemon.py` - Replace all print statements + [TRACK]→[DETECT]
 5. `backend/tracking_manager.py` - Replace all print statements
 6. `backend/config_loader.py` - Replace all print statements
-7. `backend/video_feed.py` - Replace all print statements + errori → [ERROR]
+7. `backend/video_feed.py` - Replace all print statements + errors → [ERROR]
 8. `backend/tracking/yolo_tracker.py` - Replace all print statements + [TRACK]→[DETECT]
-9. `backend/tracking/rtsp_handler.py` - Replace all print statements + errori → [ERROR]
+9. `backend/tracking/rtsp_handler.py` - Replace all print statements + errors → [ERROR]
 
-### Pattern da sostituire:
+### Pattern to replace:
 ```python
 # OLD (low-level)
 from log_colors import CYAN, CYAN_DIM, YELLOW, RESET
@@ -147,7 +147,7 @@ log('[DETECT]', 'message')
 log('[WARN]', 'message')
 ```
 
-### Casi speciali - Emergency stop:
+### Special cases - Emergency stop:
 ```python
 # OLD
 print(f"{MAGENTA}[COMP]{RESET} Emergency stop: all consists stopped (compensation reset)")
@@ -158,7 +158,7 @@ log('[STOP]', 'Emergency stop: all consists stopped (compensation reset)')
 log('[STOP]', 'STOP: both locos set to 0 (compensation reset)')
 ```
 
-### Casi speciali - Errori critici:
+### Special cases - Critical errors:
 ```python
 # OLD
 print(f"{YELLOW}[WARN]{RESET} ERROR: Camera config not found")
@@ -171,41 +171,41 @@ log('[ERROR]', 'Invalid JSON in camera config')
 log('[ERROR]', 'Failed to connect to Z21')
 ```
 
-## Stima tempi
-- **Refactor log_colors.py**: ~5 minuti
-- **Replace pattern in 9 files**: ~15 minuti
-- **Test manuale**: ~2-3 minuti
-- **TOTALE**: ~20-25 minuti
+## Time estimate
+- **Refactor log_colors.py**: ~5 minutes
+- **Replace pattern in 9 files**: ~15 minutes
+- **Manual test**: ~2-3 minutes
+- **TOTAL**: ~20-25 minutes
 
-## Note importanti
-- **White (97m)** funziona su dark/light terminal:
-  - Dark terminal: bianco brillante ⚪ (alta visibilità)
-  - Light terminal: nero/scuro ⚫ (auto-convertito per leggibilità)
+## Important notes
+- **White (97m)** works on dark/light terminal:
+  - Dark terminal: bright white ⚪ (high visibility)
+  - Light terminal: black/dark ⚫ (auto-converted for readability)
 
-- **[VIRT]** rimane Cyan normale (36m):
-  - Log molto frequente (ogni cambio velocità)
-  - Non deve essere troppo visibile (tecnico, bassa priority)
+- **[VIRT]** stays Cyan normal (36m):
+  - Very frequent log (every speed change)
+  - Must not be too visible (technical, low priority)
 
-- **colorize_status()** resta invariato:
-  - SYNCED/WARNING/CRITICAL keywords colorati come prima
-  - Usato per Δt status in COMP/SYNC logs
+- **colorize_status()** stays unchanged:
+  - SYNCED/WARNING/CRITICAL keywords colored as before
+  - Used for Δt status in COMP/SYNC logs
 
-## Priorità implementazione
-1. ✅ Refactor `log_colors.py` con nuovo design
-2. ✅ Sostituire pattern in tutti i 9 files
-3. ✅ [TRACK] → [DETECT] rinomina
+## Implementation priority
+1. ✅ Refactor `log_colors.py` with the new design
+2. ✅ Replace pattern in all 9 files
+3. ✅ [TRACK] → [DETECT] rename
 4. ✅ Emergency stop → [STOP]
-5. ✅ Errori critici → [ERROR]
-6. ✅ Test manuale log output
+5. ✅ Critical errors → [ERROR]
+6. ✅ Manual test of log output
 
 ---
 
-## ✅ Implementazione Completata (2025-01-09)
+## ✅ Implementation Completed (2026-01-09)
 
-### Risultati
+### Results
 
-**Files refactored** (9 totali):
-- ✅ `backend/log_colors.py` - NEW file con PREFIXES mapping + log() helper
+**Files refactored** (9 total):
+- ✅ `backend/log_colors.py` - NEW file with PREFIXES mapping + log() helper
 - ✅ `backend/config_loader.py`
 - ✅ `backend/main.py`
 - ✅ `backend/tracking/rtsp_handler.py`
@@ -218,51 +218,51 @@ log('[ERROR]', 'Failed to connect to Z21')
 **Commit**: `99d46cf` - refactor: centralized logging system with PREFIX→COLOR mapping
 **Merged to main**: `040458e`
 
-### Cambiamenti Effettuati
+### Changes Made
 
-1. **Nuovo design centralizzato**:
+1. **New centralized design**:
    - Single source of truth: `PREFIXES = {[PREFIX]: COLOR}` dict
    - Helper function: `log(prefix, message)`
-   - Import semplificato: `from log_colors import log`
+   - Simplified import: `from log_colors import log`
 
-2. **Nuovi prefixes**:
-   - `[ERROR]` - Errori critici (Red bright 91m)
+2. **New prefixes**:
+   - `[ERROR]` - Critical errors (Red bright 91m)
    - `[STOP]` - Emergency stop (Red bright 91m)
 
-3. **Rinominazioni**:
-   - `[TRACK]` → `[DETECT]` - Più chiaro per YOLO detection
+3. **Renames**:
+   - `[TRACK]` → `[DETECT]` - Clearer for YOLO detection
 
-4. **Colori aggiornati**:
-   - `[INIT]`: White bright (97m) - Alta visibilità startup
-   - `[SHUT]`: Purple (35m) - Distintivo per shutdown
+4. **Updated colors**:
+   - `[INIT]`: White bright (97m) - High startup visibility
+   - `[SHUT]`: Purple (35m) - Distinctive for shutdown
    - `[WS]`: Blue (34m) - Network operations
    - `[WARN]`: Yellow bright (93m) - Standard warning
 
-5. **Fix aggiuntivi**:
-   - Auto-compensation toggle ora salva su config.json
-   - Log sempre visibile (non più sotto debug_enabled)
-   - Prefix `[COMP]` per consistency
+5. **Additional fixes**:
+   - Auto-compensation toggle now saves to config.json
+   - Log always visible (no longer under debug_enabled)
+   - Prefix `[COMP]` for consistency
 
-### Tempo Effettivo
+### Actual Time
 
-**Stimato**: 20-25 minuti
-**Effettivo**: ~25 minuti (usando sed per velocità + fix syntax errors)
+**Estimated**: 20-25 minutes
+**Actual**: ~25 minutes (using sed for speed + fixing syntax errors)
 
 ### Testing
 
-- ✅ Backend riavviato con uvicorn --reload
-- ✅ Tutti i log visibili con nuovi colori
-- ✅ Auto-compensation toggle con log e persistenza
-- ✅ Python syntax check passed su tutti i files
+- ✅ Backend restarted with uvicorn --reload
+- ✅ All logs visible with the new colors
+- ✅ Auto-compensation toggle with log and persistence
+- ✅ Python syntax check passed on all files
 
-### Benefici Confermati
+### Confirmed Benefits
 
-- ✅ Manutenibilità: cambiare colore in 1 punto invece di 5+ files
-- ✅ Consistenza: impossibile usare colori sbagliati per prefixes
-- ✅ Scalabilità: aggiungere nuovo prefix = 1 riga nel dict
-- ✅ Import puliti: 1 import invece di N costanti
+- ✅ Maintainability: change a color in 1 place instead of 5+ files
+- ✅ Consistency: impossible to use the wrong colors for prefixes
+- ✅ Scalability: adding a new prefix = 1 line in the dict
+- ✅ Clean imports: 1 import instead of N constants
 
 ---
 
-**Decisione finale**: Approvato per implementazione → ✅ COMPLETATO
-**Prossimo step**: Procedere con refactoring completo → ✅ FATTO
+**Final decision**: Approved for implementation → ✅ COMPLETED
+**Next step**: Proceed with the full refactoring → ✅ DONE

@@ -1,83 +1,83 @@
-# Modalità consist: virtuale e DCC
+# Consist modes: virtual and DCC
 
-Un consist può essere guidato in due modi, e la differenza è solo in cosa il decoder riceve.
+A consist can be driven in two ways, and the difference lies only in what the decoder receives.
 
-- **DCC**: CV19 di entrambe le locomotive vale l'indirizzo del consist. I comandi di velocità
-  vanno all'indirizzo del consist e la sincronizzazione la fa lo Z21.
-- **Virtuale**: CV19 = 0, ogni locomotiva risponde al proprio indirizzo e il backend comanda lead e
-  reference separatamente. Solo in questa modalità la compensazione di velocità può agire, perché
-  richiede due comandi distinti.
+- **DCC**: CV19 of both locomotives holds the consist address. Speed commands go to the consist
+  address and the Z21 does the synchronisation.
+- **Virtual**: CV19 = 0, each locomotive answers to its own address and the backend drives lead and
+  reference separately. Only in this mode can speed compensation act, because it
+  needs two distinct commands.
 
-Il mode vive in due posti: `virtual_mode` nella configurazione salvata (il documento `consists`) e
-lo stato operativo nella tabella `consist_state` (mode, compensazione attiva, Δt, compensazione
-accumulata). All'avvio `z21_manager._load_persisted_state` legge `consist_state`; se la riga manca
-ricade su virtuale con compensazione attiva. Il perché e la logica del Δt stanno in
+The mode lives in two places: `virtual_mode` in the saved configuration (the `consists` document) and
+the operational state in the `consist_state` table (mode, active compensation, Δt, accumulated
+compensation). At startup `z21_manager._load_persisted_state` reads `consist_state`; if the row is missing
+it falls back to virtual with compensation active. The why and the Δt logic are in
 `CONSISTS.md`.
 
-## Chi scrive CV19
+## Who writes CV19
 
-Il percorso della dashboard è `backend/routers/config.py`, non più un metodo del consist manager:
+The dashboard path is `backend/routers/config.py`, no longer a consist manager method:
 
-- `POST /api/consists` crea il consist, virtuale per default, e scrive CV19 (0 oppure l'indirizzo
-  del consist) in operations mode su entrambe le locomotive.
-- `PUT /api/consists/{address}`, se il mode è cambiato nella richiesta, passa da
-  `enable_virtual_mode` / `disable_virtual_mode` come il toggle. Scrivere solo CV19 lasciava lo stato
-  operativo, quello che seguono i comandi di velocità, sul mode vecchio anche dopo un riavvio.
-  Verifica offline: `test/check_consist_virtual_mode.py`.
-- `DELETE /api/consists/{address}` scrive prima CV19 = 0 se il consist era in DCC, così le
-  locomotive non restano legate a un consist che non esiste più: usa `enable_virtual_mode`, non
+- `POST /api/consists` creates the consist, virtual by default, and writes CV19 (0 or the consist
+  address) in operations mode on both locomotives.
+- `PUT /api/consists/{address}`, if the mode changed in the request, goes through
+  `enable_virtual_mode` / `disable_virtual_mode` like the toggle. Writing only CV19 left the operational
+  state, the one the speed commands follow, on the old mode even after a restart.
+  Offline check: `test/check_consist_virtual_mode.py`.
+- `DELETE /api/consists/{address}` first writes CV19 = 0 if the consist was in DCC, so the
+  locomotives do not stay bound to a consist that no longer exists: it uses `enable_virtual_mode`, not
   `disable_virtual_mode`.
-- Il toggle nel pannello (`ConsistController.jsx`) passa da WebSocket: `toggle_virtual_mode` e
-  `toggle_auto_compensation` finiscono in `backend/websocket_handlers/ws_control.py`, che chiama
-  `enable_virtual_mode` / `disable_virtual_mode` e salva lo stato in `consist_state`.
+- The toggle in the panel (`ConsistController.jsx`) goes through WebSocket: `toggle_virtual_mode` and
+  `toggle_auto_compensation` end up in `backend/websocket_handlers/ws_control.py`, which calls
+  `enable_virtual_mode` / `disable_virtual_mode` and saves the state in `consist_state`.
 
-In tutti i casi la scrittura è in operations mode: nessun binario di programmazione, nessuna
-locomotiva da spostare. Se una delle due scritture fallisce la configurazione è già salvata: la
-risposta lo dice, invece di fingere che il mode sia applicato.
+In every case the write is in operations mode: no programming track, no
+locomotive to move. If one of the two writes fails the configuration is already saved: the
+response says so, instead of pretending the mode was applied.
 
-## Compensazione di velocità
+## Speed compensation
 
-Il loop gira su ogni Δt che il tracker pubblica: se il consist è virtuale, la compensazione è
-attiva e la velocità non è zero, `set_speed` viene richiamato con `is_auto_compensation=True`
-(`backend/websocket_handlers/ws_tracking.py`). Dentro `z21_manager.set_speed`:
+The loop runs on every Δt the tracker publishes: if the consist is virtual, compensation is
+active and the speed is not zero, `set_speed` is called again with `is_auto_compensation=True`
+(`backend/websocket_handlers/ws_tracking.py`). Inside `z21_manager.set_speed`:
 
-- Sotto `|Δt| < warning` (soglia di `tracking.timing_thresholds`) la locomotiva adjust torna al
-  valore richiesto in un colpo solo e la compensazione accumulata si azzera.
-- Sopra `|Δt| > critical` l'adjust riceve uno scostamento fisso di 2 passi, in salita se è in
-  ritardo, in discesa se è in anticipo. Solo l'adjust viene toccato.
-- Fra `warning` e `critical` non si fa niente: è la banda morta che evita di inseguire il rumore
-  delle detection.
-- Ai limiti 0 e 126 la compensazione che non entra passa alla reference, e ogni cinque overflow
-  consecutivi un avviso suggerisce di intervenire su CV2/CV5.
-- Stop e retromarcia azzerano Δt e compensazione: la compensazione vale solo in marcia avanti.
-  Questo è il motivo per cui il timing non ha senso in inversione.
+- Below `|Δt| < warning` (threshold of `tracking.timing_thresholds`) the adjust locomotive returns to the
+  requested value in one go and the accumulated compensation resets to zero.
+- Above `|Δt| > critical` the adjust receives a fixed offset of 2 steps, upwards if it is
+  late, downwards if it is early. Only the adjust is touched.
+- Between `warning` and `critical` nothing is done: it is the dead band that avoids chasing the
+  noise of the detections.
+- At limits 0 and 126 the compensation that does not fit passes to the reference, and every five consecutive
+  overflows a warning suggests acting on CV2/CV5.
+- Stop and reverse reset Δt and compensation: compensation only applies when running forward.
+  This is why timing makes no sense in reverse.
 
-Lo stato applicato (velocità e correzione di adjust e reference) viene salvato nel consist per la
-UI, che mostra Δt e correzioni accanto al cursore.
+The applied state (speed and correction of adjust and reference) is saved in the consist for the
+UI, which shows Δt and corrections next to the slider.
 
-Se il modello YOLO non si trova, `tracking_manager` disattiva e persiste la compensazione su tutti
-i consist: senza Δt non c'è niente da inseguire, mentre il Virtual Mode resta disponibile.
+If the YOLO model is not found, `tracking_manager` disables and persists compensation on all
+consists: without Δt there is nothing to chase, while Virtual Mode stays available.
 
-## Limiti noti
+## Known limits
 
-- Servono due gate per consist e il tracking attivo, altrimenti Δt non arriva.
-- Solo in avanti (vedi sopra).
-- Il passo di 2 è empirico: corregge in fretta ma resta sensibile alla precisione delle detection.
-- L'uscita proposta non è un PID: con gate lontani e pochi eventi per giro una regolazione continua
-  avrebbe poco da inseguire.
-- Le scritture CV19 su ESU e Hornby TXS sono verificate; su Zimo MX630 mai provate (la locomotiva
-  non è in servizio).
+- Two gates per consist and active tracking are needed, otherwise Δt does not arrive.
+- Forward only (see above).
+- The step of 2 is empirical: it corrects quickly but stays sensitive to detection precision.
+- The proposed output is not a PID: with distant gates and few events per lap a continuous adjustment
+  would have little to chase.
+- The CV19 writes on ESU and Hornby TXS are verified; on Zimo MX630 never tried (the locomotive
+  is not in service).
 
-## Decisioni e vicoli ciechi
+## Decisions and dead ends
 
-- **CV19 in operations mode invece del binario di programmazione**: le locomotive restano sul
-  plastico e il cambio di mode è un click, reversibile subito.
-- **Virtuale come default alla creazione**: è il mode sicuro, le locomotive rispondono al proprio
-  indirizzo e niente si muove in modo inatteso.
-- **Compensazione proporzionale** (`int(Δt × 5)` passi, attiva oltre 100 ms) abbandonata:
-  con Δt rumoroso oscillava. Sostituita da passo fisso, soglia critica e banda morta, con rientro
-  immediato nella zona sincronizzata.
-- **Stato persistito in un file JSON** sostituito dalla tabella `consist_state`: un solo writer per
-  host, condivisione fra Mac e PC e niente copie da allineare al deploy.
-- **Decadimento progressivo della compensazione** scartato in favore del rientro immediato: con
-  eventi radi (un passaggio per giro) il decadimento arrivava tardi e lasciava overshoot.
+- **CV19 in operations mode instead of the programming track**: the locomotives stay on the
+  layout and the mode change is a click, immediately reversible.
+- **Virtual as default at creation**: it is the safe mode, the locomotives answer to their own
+  address and nothing moves unexpectedly.
+- **Proportional compensation** (`int(Δt × 5)` steps, active beyond 100 ms) abandoned:
+  with noisy Δt it oscillated. Replaced by a fixed step, critical threshold and dead band, with immediate
+  return into the synchronised zone.
+- **State persisted in a JSON file** replaced by the `consist_state` table: a single writer per
+  host, shared between Mac and PC and no copies to align at deploy.
+- **Progressive decay of compensation** discarded in favour of immediate return: with
+  sparse events (one pass per lap) the decay arrived late and left overshoot.

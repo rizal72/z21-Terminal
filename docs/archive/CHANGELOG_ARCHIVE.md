@@ -145,9 +145,9 @@ For recent changes, see docs/CHANGELOG.md.
 
 ---
 
-## Changelog 2025-01-16 to 2025-01-18
+## Changelog 2026-01-16 to 2026-01-18
 
-### 2025-01-18 - ⚙️ **Settings UI Complete + Consist Manager Enhancements**
+### 2026-01-18 - ⚙️ **Settings UI Complete + Consist Manager Enhancements**
 
 **Status**: ✅ **COMPLETE** - Unified settings management + gate assignment feature
 
@@ -257,7 +257,7 @@ For recent changes, see docs/CHANGELOG.md.
 
 **Documentation**:
 - `bfa1957` - docs: document timing_thresholds refactoring plan
-- `f9f0764` - docs: complete changelog for 2025-01-18
+- `f9f0764` - docs: complete changelog for 2026-01-18
 
 **Files Modified** (15 total):
 - **Migration**: `migrate_config_unified.py` (NEW)
@@ -267,11 +267,11 @@ For recent changes, see docs/CHANGELOG.md.
 
 **Testing**: ✅ Complete deployment and functional testing on PC production environment
 
-**User Feedback**: "stupendo pare funzioni tutto" (Settings UI save), gate_assignment load/save verified working
+**User Feedback**: "awesome, looks like everything works" (Settings UI save), gate_assignment load/save verified working
 
 ---
 
-### 2025-01-17 - 🎉 **JMRI INDEPENDENCE ACHIEVED** (v1.0.0)
+### 2026-01-17 - 🎉 **JMRI INDEPENDENCE ACHIEVED** (v1.0.0)
 
 **Status**: ✅ **MILESTONE COMPLETE** - z21-Terminal is now fully autonomous for daily operations
 
@@ -362,7 +362,7 @@ z21-restart
 - ✅ `docs/JMRI_INTEGRATION.md` (updated independence status)
 - ✅ `docs/Z21_PROTOCOL.md`, `docs/CONSIST_ROSTER.md` (comprehensive specs)
 
-**User Quote**: "Questa è la vera release 1.0.0" 🎉
+**User Quote**: "This is the real 1.0.0 release" 🎉
 
 **For detailed implementation notes** (Speed Table DB Migration, Interactive Editing, etc.), see sections below.
 
@@ -459,7 +459,7 @@ z21-restart
    - **Frontend**: Use `cumulativeData.total_delta_t_events` for accurate stats card
 
 2. **Button Design Rejected** (`web/src/components/charts/SpeedTableViewer.jsx`):
-   - **User Feedback**: "i due nuovi bottoni fanno cacare. Solo icona, meglio se rimpicciliti"
+   - **User Feedback**: "the two new buttons are crap. Icon only, better if made smaller"
    - **Fix**: Changed to icon-only, smaller (`px-2 py-2`), right-aligned with `ml-auto`
 
 3. **UI Not Refreshing After Write/Undo**:
@@ -555,13 +555,13 @@ z21-restart
 - `config.json` (TRANSFORMED - unified structure)
 - `docs/SPEED_TABLE_DB_MIGRATION.md` (NEW - design doc)
 
-**User Feedback**: "stupendo pare funzioni tutto" 🎯
+**User Feedback**: "awesome, looks like everything works" 🎯
 
 **Versioning**: Tagged as **v1.0.0** (JMRI independence milestone achieved)
 
 ---
 
-### 2025-01-17 - 🎯 **Speed Table Viewer Phase 2: Direct CV Write** (v1.0.0 FINAL)
+### 2026-01-17 - 🎯 **Speed Table Viewer Phase 2: Direct CV Write** (v1.0.0 FINAL)
 
 **Status**: ✅ **PRODUCTION READY** - Complete interactive CV editor with direct decoder programming
 
@@ -580,11 +580,11 @@ z21-restart
 
 **Production Testing**: ✅ All 28 CVs written successfully in ~2.8s, verified via Hornby Bluetooth app
 
-**User Feedback**: "perfetto, valori scritti correttamente!" ✅
+**User Feedback**: "perfect, values written correctly!" ✅
 
 ---
 
-### 2025-01-16 - 📊 **SPEED TABLE VIEWER: Phase 1 Complete** (Read-Only CV Analysis)
+### 2026-01-16 - 📊 **SPEED TABLE VIEWER: Phase 1 Complete** (Read-Only CV Analysis)
 
 **Status**: ✅ **PRODUCTION READY** - Visual JMRI-style speed table with CV recommendations
 
@@ -598,7 +598,7 @@ z21-restart
 
 **Algorithm**: `step = floor(dcc_speed / 4.5) + 1` | Direction: `delta_t < 0` → decrease CV, `delta_t > 0` → increase CV
 
-**User Feedback**: "Stupendo, un lavoro fantastico" 🎯
+**User Feedback**: "Awesome, a fantastic job" 🎯
 
 **Documentation**: `docs/SPEED_TABLE_VIEWER.md` (complete technical spec)
 
@@ -608,7 +608,7 @@ z21-restart
 ---
 
 
-### 2025-01-12 - 🔌 **Z21 OFFLINE HANDLING FIX**
+### 2026-01-12 - 🔌 **Z21 OFFLINE HANDLING FIX**
 
 #### Problem
 - When Z21 went offline (startup or runtime disconnect), UI showed track power ON
@@ -617,13 +617,13 @@ z21-restart
 
 #### Solution: Dual Fix (Frontend + Backend)
 
-**Fix 1: Frontend Immediate Fallback** (`0d12c64` - 2025-01-11 23:46)
+**Fix 1: Frontend Immediate Fallback** (`0d12c64` - 2026-01-11 23:46)
 - **Location**: `web/src/App.jsx`
 - **Trigger**: Runtime Z21 disconnect (health check detects offline)
 - **Action**: WebSocket `z21_status` listener forces `trackPower = false` immediately
 - **Result**: Instant visual feedback (power badge OFF, emergency stop button disabled, power OFF sound)
 
-**Fix 2: Backend Startup State** (`d7e960d` - 2025-01-12 00:09)
+**Fix 2: Backend Startup State** (`d7e960d` - 2026-01-12 00:09)
 - **Location**: `backend/main.py`
 - **Trigger**: App startup with Z21 unreachable
 - **Action**:
@@ -640,7 +640,7 @@ z21-restart
 
 ---
 
-### 2025-01-12 - ⚙️ **CONFIGURABLE IDLE TIMEOUT & ANALYTICS PLANNING**
+### 2026-01-12 - ⚙️ **CONFIGURABLE IDLE TIMEOUT & ANALYTICS PLANNING**
 
 #### Configurable Idle Timeout (`e563f1c`)
 
@@ -662,7 +662,7 @@ z21-restart
 
 **Commit**: `e563f1c` - "feat: make idle timeout configurable in config.json"
 
-#### Analytics Suite Implementation (2025-01-12)
+#### Analytics Suite Implementation (2026-01-12)
 
 **Status**: ✅ **IMPLEMENTED**
 
@@ -685,7 +685,7 @@ z21-restart
 
 ---
 
-### 2025-01-12 - 📊 **ANALYTICS UI IMPROVEMENTS - SESSION FILTERING & AUTO-REFRESH**
+### 2026-01-12 - 📊 **ANALYTICS UI IMPROVEMENTS - SESSION FILTERING & AUTO-REFRESH**
 
 #### Session Filtering Fix (`1784f1e`)
 
@@ -774,7 +774,7 @@ useEffect(() => {
 
 ---
 
-### 2025-01-12 - 🐛 **IDLE COOLDOWN TIMER FIX (VIRTUAL MODE)**
+### 2026-01-12 - 🐛 **IDLE COOLDOWN TIMER FIX (VIRTUAL MODE)**
 
 #### Problem
 - Idle cooldown timer not working in Virtual Mode
@@ -822,7 +822,7 @@ Virtual Mode sends speed commands to individual locomotives (L7, L8), NOT consis
 
 ---
 
-### 2025-01-12 - 🔄 **PAGE RELOAD TRACKING FREEZE FIX**
+### 2026-01-12 - 🔄 **PAGE RELOAD TRACKING FREEZE FIX**
 
 #### Problem (Corner Case)
 User reloads page while locomotives moving (speed=70):
@@ -869,9 +869,9 @@ First attempt (`506c03c`) synced daemon when client connects:
 
 ---
 
-## Changelog 2025-01-11
+## Changelog 2026-01-11
 
-### 2025-01-11 - 🚀 **TENSORRT OPTIMIZATION & ONNX FALLBACK**
+### 2026-01-11 - 🚀 **TENSORRT OPTIMIZATION & ONNX FALLBACK**
 
 #### Motivation
 - Reduce bbox lag from 2-3s to <0.5s via GPU acceleration
@@ -922,7 +922,7 @@ First attempt (`506c03c`) synced daemon when client connects:
 
 ---
 
-### 2025-01-11 - 🔧 **WEB DASHBOARD FIXES & POWERSHELL INVESTIGATION**
+### 2026-01-11 - 🔧 **WEB DASHBOARD FIXES & POWERSHELL INVESTIGATION**
 
 #### Debug Button Sync Fix
 - **Problem**: Debug button showed disabled after page reload even when debug mode was active
@@ -975,57 +975,57 @@ First attempt (`506c03c`) synced daemon when client connects:
 
 ---
 
-## Changelog 2025-01-10
+## Changelog 2026-01-10
 
-### 2025-01-10 - 🔄 **YOLO OBB IMPLEMENTATION + AUTO MODEL SWITCHING + TESTING**
+### 2026-01-10 - 🔄 **YOLO OBB IMPLEMENTATION + AUTO MODEL SWITCHING + TESTING**
 
 #### 🎯 YOLO OBB (Oriented Bounding Boxes) Implementation
-- **Motivazione**: Locomotive diagonali con bbox axis-aligned causavano overlap eccessivo → NMS sopprimeva detection quando loco si passavano vicino
-- **Soluzione**: YOLOv8-OBB con bbox ruotati che seguono l'orientamento delle locomotive
+- **Motivation**: Diagonal locomotives with axis-aligned bboxes caused excessive overlap → NMS suppressed detection when locos passed close to each other
+- **Solution**: YOLOv8-OBB with rotated bboxes that follow the orientation of the locomotives
 
 **Training OBB Model (v6)**:
-- **Dataset**: Roboflow BiancAlice v5 - annotazioni smart select (contorni perfetti) → convertite automaticamente in OBB
-- **Script**: `scripts/utils/3_train_yolo_colab.py` aggiornato per OBB
-  - Download: `dataset = version.download("yolov8-obb")` invece di `"yolov8"`
-  - Model: `YOLO('yolov8n-obb.pt')` invece di `'yolov8n.pt'`
-- **Training**: Google Colab GPU T4, ~4 minuti
-- **Results**: mAP50 = 0.917 (91.7%, leggermente inferiore a v5 93.1%)
-- **Model size**: 6.6M (best_obb.pt creato)
+- **Dataset**: Roboflow BiancAlice v5 - smart select annotations (perfect outlines) → automatically converted to OBB
+- **Script**: `scripts/utils/3_train_yolo_colab.py` updated for OBB
+  - Download: `dataset = version.download("yolov8-obb")` instead of `"yolov8"`
+  - Model: `YOLO('yolov8n-obb.pt')` instead of `'yolov8n.pt'`
+- **Training**: Google Colab GPU T4, ~4 minutes
+- **Results**: mAP50 = 0.917 (91.7%, slightly lower than v5 93.1%)
+- **Model size**: 6.6M (best_obb.pt created)
 
 **Config Changes**:
 - **New parameter** `yolo_obb` (true/false) in `config.json` tracking section
-  - `true` = Oriented Bounding Boxes (bbox ruotati)
+  - `true` = Oriented Bounding Boxes (rotated bboxes)
   - `false` = Standard axis-aligned boxes
 - **Initial config**: `yolo_confidence: 0.4`, `yolo_iou: 0.7`, `yolo_obb: true`
 
 **Implementation Bugs (CRITICAL - Multi-iteration debugging)**:
-1. **Array shape misunderstanding**: `box.xyxyxyxy[0]` ritorna shape `(4, 2)` non flat array
-   - Fix: `points[:, 0].mean()` per center_x, `points[:, 1].mean()` per center_y
+1. **Array shape misunderstanding**: `box.xyxyxyxy[0]` returns shape `(4, 2)`, not a flat array
+   - Fix: `points[:, 0].mean()` for center_x, `points[:, 1].mean()` for center_y
    - Commit: `3bb1a29`
-2. **Detection storage indentation**: Salvataggio detection FUORI dal loop nel branch OBB
-   - YOLO trovava 3 loco ma salvava solo 1
-   - Fix: Spostato blocco dentro loop
+2. **Detection storage indentation**: Detection saving OUTSIDE the loop in the OBB branch
+   - YOLO found 3 locos but saved only 1
+   - Fix: Moved block inside loop
    - Commit: `d4b553a`
-3. **Video feed bbox length check**: `video_feed.py` assumeva `len(bbox) == 4`
-   - Fix: Supporto sia 4 (standard) che 8 (OBB) valori
+3. **Video feed bbox length check**: `video_feed.py` assumed `len(bbox) == 4`
+   - Fix: Support both 4 (standard) and 8 (OBB) values
    - Commit: `f798a5f`
-4. **JSON serialization**: numpy int64 non serializzabile → WebSocket disconnect loop
+4. **JSON serialization**: numpy int64 not serializable → WebSocket disconnect loop
    - Fix: `bbox_json = [int(x) for x in det['bbox']]`
    - Commit: `e867cea`
 
 **Files Modified**:
 - `config.json`: +1 parameter (`yolo_obb`)
 - `backend/tracking/yolo_tracker.py`: Dual mode (standard vs OBB)
-- `backend/video_feed.py`: Draw bbox come polygon se 8 valori
+- `backend/video_feed.py`: Draw bbox as polygon if 8 values
 - `backend/tracking_daemon.py`: JSON serialization fix
-- `scripts/models/best.pt`: Updated a modello OBB (6.6M)
-- `scripts/utils/3_train_yolo_colab.py`: Updated per OBB training
+- `scripts/models/best.pt`: Updated to the OBB model (6.6M)
+- `scripts/utils/3_train_yolo_colab.py`: Updated for OBB training
 
-**Commits**: 11 totali (training script, config, tracker, video feed, daemon, debug, cleanup)
+**Commits**: 11 total (training script, config, tracker, video feed, daemon, debug, cleanup)
 
 #### 🎨 Debug Overlay Improvements
 - **Changed center markers** from large hollow circles (15px, thickness=2) to **small filled circles** (8px, filled)
-- **Motivation**: User preference - pallini pieni piccoli more visually clean
+- **Motivation**: User preference - small filled dots more visually clean
 - **Colors maintained**: Yellow (Gr675), Orange (D645), Green (E656), Red (E444)
 - **Commit**: `c7b6393`
 
@@ -1106,85 +1106,85 @@ First attempt (`506c03c`) synced daemon when client connects:
 - **Files**: `~\Documents\PowerShell\Microsoft.PowerShell_profile.ps1` (PC)
 
 #### 🔧 PowerShell 7 Migration (PC Windows)
-- **Motivazione**: PowerShell 5.1 obsoleto, PS7 moderno e cross-platform
-- **Migrazione**: SSH default shell PS5.1 → PS7.5.4
+- **Motivation**: PowerShell 5.1 obsolete, PS7 modern and cross-platform
+- **Migration**: SSH default shell PS5.1 → PS7.5.4
 - **Registry**: `HKLM:\SOFTWARE\OpenSSH\DefaultShell` → pwsh.exe
-- **posh-git**: Installato per PS7 (git autocompletion)
+- **posh-git**: Installed for PS7 (git autocompletion)
 - **Profile structure**:
   - Master: `PowerShell\Microsoft.PowerShell_profile.ps1` (PS7)
   - Symlink: `WindowsPowerShell\Microsoft.PowerShell_profile.ps1` → PS7 master
-  - Modifiche future: SOLO sul master PS7
-- **⚠️ CRITICO**: SSH su PC usa SEMPRE PowerShell 7 da ora in poi
+  - Future changes: ONLY on the PS7 master
+- **⚠️ CRITICAL**: SSH on the PC ALWAYS uses PowerShell 7 from now on
 
 ---
 
-## Changelog 2025-01-09
+## Changelog 2026-01-09
 
-### 2025-01-09 - 🔄 **LOG ROTATION - AUTOMATIC BACKEND.LOG CLEANUP**
+### 2026-01-09 - 🔄 **LOG ROTATION - AUTOMATIC BACKEND.LOG CLEANUP**
 - **🔄 Log Rotation Implementation** - Keep current log clean and fast
-  - **Problema**: `backend.log` cresceva indefinitamente (100+ MB dopo settimane)
-    - File giganti rallentano `z21-log` e editor
-    - Nessun cleanup automatico implementato
-  - **Soluzione**: Rotate al restart
-    - `start-backend.ps1` rinomina `backend.log` → `backend.log.old` prima di avviare backend
-    - Log corrente sempre piccolo e veloce da leggere
-    - Ultimi 2 restart disponibili per debugging (current + old)
+  - **Problem**: `backend.log` grew indefinitely (100+ MB after weeks)
+    - Huge files slow down `z21-log` and editors
+    - No automatic cleanup implemented
+  - **Solution**: Rotate on restart
+    - `start-backend.ps1` renames `backend.log` → `backend.log.old` before starting the backend
+    - Current log always small and quick to read
+    - Last 2 restarts available for debugging (current + old)
   - **Workflow**:
     ```powershell
     z21-restart  # Rotate automatico: backend.log → backend.log.old
     z21-log      # Sempre veloce (file piccolo)
     ```
-  - **Benefici**:
-    - ✅ Log corrente sempre pulito
-    - ✅ Storico disponibile (.old file)
-    - ✅ `.old` già gitignored (no commit accidentali)
-    - ✅ Zero maintenance manuale
-  - **File modificato**: `start-backend.ps1`
+  - **Benefits**:
+    - ✅ Current log always clean
+    - ✅ History available (.old file)
+    - ✅ `.old` already gitignored (no accidental commits)
+    - ✅ Zero manual maintenance
+  - **File changed**: `start-backend.ps1`
   - **Commit**: `fca1c47` - feat: add log rotation to start-backend.ps1
   - **Merged to main**: `69146d1`
 
-### 2025-01-09 - 🔌 **Z21 CONNECTION STATUS - EXPLICIT STARTUP LOGGING**
+### 2026-01-09 - 🔌 **Z21 CONNECTION STATUS - EXPLICIT STARTUP LOGGING**
 - **🔌 Z21 Status Visibility** - Clear ONLINE/OFFLINE feedback at startup
-  - **Problema**: Z21 offline all'avvio era silenzioso (nessun log)
-    - UDP è connectionless → socket creato ma nessun error fino al primo comando
-    - Badge rosso mostrato ma nessun messaggio nel log
-    - Log `[INIT] Z21 connection: ONLINE` era sotto `debug_enabled` flag
-  - **Soluzione**: Log esplicito per entrambi gli stati
-    - `[OK] Z21 connection: ONLINE` (verde, sempre visibile)
-    - `[FAIL] Z21 connection: OFFLINE` (rosso, sempre visibile)
-    - Rimosso debug flag da ONLINE log
-    - Aggiunto `else:` branch per offline detection
-  - **Comportamento**:
-    - **All'avvio**: Log immediato dello stato Z21 (online o offline)
-    - **Durante runtime**: Health check ogni 5s logga solo su **cambio stato**
-  - **Benefici**:
-    - ✅ Feedback chiaro all'avvio (non più silenzioso quando offline)
-    - ✅ Log consistenti (online e offline sempre visibili)
-    - ✅ Debug più facile (stato Z21 evidente nei log)
-  - **Edge case testato**: Z21 offline + Tapo camera in IR night mode
-    - RTSP reconnect loop visibile (~2s delay tra tentativi)
-    - Loop attivo SOLO se client WebSocket connesso
-    - Client disconnesso → tracking daemon si ferma automaticamente
-  - **File modificato**: `backend/main.py`
+  - **Problem**: Z21 offline at startup was silent (no log)
+    - UDP is connectionless → socket created but no error until the first command
+    - Red badge shown but no message in the log
+    - `[INIT] Z21 connection: ONLINE` log was behind the `debug_enabled` flag
+  - **Solution**: Explicit log for both states
+    - `[OK] Z21 connection: ONLINE` (green, always visible)
+    - `[FAIL] Z21 connection: OFFLINE` (red, always visible)
+    - Removed debug flag from the ONLINE log
+    - Added `else:` branch for offline detection
+  - **Behavior**:
+    - **At startup**: Immediate log of the Z21 state (online or offline)
+    - **During runtime**: Health check every 5s logs only on **state change**
+  - **Benefits**:
+    - ✅ Clear feedback at startup (no longer silent when offline)
+    - ✅ Consistent logs (online and offline always visible)
+    - ✅ Easier debugging (Z21 state obvious in the logs)
+  - **Edge case tested**: Z21 offline + Tapo camera in IR night mode
+    - RTSP reconnect loop visible (~2s delay between attempts)
+    - Loop active ONLY if a WebSocket client is connected
+    - Client disconnected → tracking daemon stops automatically
+  - **File changed**: `backend/main.py`
   - **Commit**: `73c0c23` - feat: add explicit Z21 connection status logging at startup
   - **Merged to main**: `e96f35f`
 
 ---
 
-## Changelog 2025-01-08
+## Changelog 2026-01-08
 
-### 2025-01-08 - 🎨 **LOGGING SYSTEM REFACTOR - CENTRALIZED PREFIX→COLOR MAPPING**
+### 2026-01-08 - 🎨 **LOGGING SYSTEM REFACTOR - CENTRALIZED PREFIX→COLOR MAPPING**
 - **🎨 Complete Logging System Redesign** - From low-level constants to centralized design pattern
-  - **Problema precedente**:
-    - Ogni file importava N costanti colore individuali (`CYAN, YELLOW, RED, RESET, ...`)
-    - Cambiare colore di un prefix richiedeva modificare 5+ files
-    - Inconsistenze possibili (colori sbagliati per prefix)
-    - Import verbosi e poco manutenibili
-  - **Nuovo design**:
-    - `backend/log_colors.py` (NEW) - Single source of truth con `PREFIXES = {[PREFIX]: COLOR}` mapping
-    - `log(prefix, message)` helper function - Import centralizzato
-    - Modificare colore = 1 linea nel dict, propagazione automatica ovunque
-  - **Refactoring completato**: 9 backend files
+  - **Previous problem**:
+    - Every file imported N individual color constants (`CYAN, YELLOW, RED, RESET, ...`)
+    - Changing the color of one prefix required editing 5+ files
+    - Possible inconsistencies (wrong colors per prefix)
+    - Verbose and hard to maintain imports
+  - **New design**:
+    - `backend/log_colors.py` (NEW) - Single source of truth with `PREFIXES = {[PREFIX]: COLOR}` mapping
+    - `log(prefix, message)` helper function - Centralized import
+    - Changing a color = 1 line in the dict, automatic propagation everywhere
+  - **Refactoring completed**: 9 backend files
     - `backend/config_loader.py`
     - `backend/main.py`
     - `backend/tracking/rtsp_handler.py`
@@ -1194,96 +1194,96 @@ First attempt (`506c03c`) synced daemon when client connects:
     - `backend/video_feed.py`
     - `backend/z21_manager.py`
     - Pattern: `from log_colors import CYAN, YELLOW, ...` → `from log_colors import log`
-  - **Nuovi log prefixes**:
-    - `[ERROR]` - Errori critici (file not found, connection failed, JSON invalid) - Red bright (91m)
-    - `[STOP]` - Emergency stop commands (distinto da compensation) - Red bright (91m)
-  - **Prefixes rinominati**:
-    - `[TRACK]` → `[DETECT]` - YOLO detection/tracking (più chiaro, evita ambiguità con "binario ferroviario")
-  - **Colori aggiornati**:
-    - `[INIT]`: Cyan dim → **White bright (97m)** - Alta visibilità per startup messages
-    - `[SHUT]`: Cyan dim → **Purple (35m)** - Colore distintivo per shutdown
+  - **New log prefixes**:
+    - `[ERROR]` - Critical errors (file not found, connection failed, JSON invalid) - Red bright (91m)
+    - `[STOP]` - Emergency stop commands (distinct from compensation) - Red bright (91m)
+  - **Renamed prefixes**:
+    - `[TRACK]` → `[DETECT]` - YOLO detection/tracking (clearer, avoids confusion with "railway track")
+  - **Updated colors**:
+    - `[INIT]`: Cyan dim → **White bright (97m)** - High visibility for startup messages
+    - `[SHUT]`: Cyan dim → **Purple (35m)** - Distinctive color for shutdown
     - `[WS]`: Cyan dim → **Blue (34m)** - Network-related operations
     - `[WARN]`: Cyan dim → **Yellow bright (93m)** - Standard warning color
   - **Auto-compensation toggle fix**:
-    - Aggiunta chiamata `_save_persisted_state()` per persistere setting su config.json
-    - Log sempre visibile (non più sotto debug_enabled)
-    - Prefix `[COMP]` invece di `[INIT]` per consistency
-    - Messaggio: `Auto-compensation enabled/disabled for consist X (saved to config.json)`
-  - **Benefici**:
-    - ✅ Manutenibilità: cambia 1 file invece di 5+
-    - ✅ Consistenza: impossibile usare colori sbagliati
-    - ✅ Scalabilità: aggiungere prefix = 1 riga
-    - ✅ Import semplificati: `from log_colors import log`
+    - Added `_save_persisted_state()` call to persist the setting to config.json
+    - Log always visible (no longer behind debug_enabled)
+    - Prefix `[COMP]` instead of `[INIT]` for consistency
+    - Message: `Auto-compensation enabled/disabled for consist X (saved to config.json)`
+  - **Benefits**:
+    - ✅ Maintainability: change 1 file instead of 5+
+    - ✅ Consistency: impossible to use wrong colors
+    - ✅ Scalability: adding a prefix = 1 line
+    - ✅ Simplified imports: `from log_colors import log`
   - **Commit**: `99d46cf` - refactor: centralized logging system with PREFIX→COLOR mapping
   - **Merged to main**: `040458e`
 
-### 2025-01-09 - 🧹 **UNICODE SYMBOLS CLEANUP - ASCII LOGGING**
+### 2026-01-09 - 🧹 **UNICODE SYMBOLS CLEANUP - ASCII LOGGING**
 - **🧹 Remove Unicode Symbols from Logs** - Added [OK] and [FAIL] prefixes
-  - **Problema**:
-    - Simboli unicode (✓✗✅❌⚠️) non visualizzati correttamente su Windows terminals
-    - Output illeggibile: `Ô£ô Video stream opened` invece di checkmark
-    - Encoding issues su PowerShell 5.1 (default Windows)
-  - **Soluzione**:
-    - Aggiunti `[OK]` (green bright) e `[FAIL]` (red bright) a PREFIXES dict
-    - Sostituiti tutti i simboli unicode con `log('[OK]', ...)` e `log('[FAIL]', ...)`
-    - Rimossi `⚠️` da return messages (plain text per frontend notifications)
-  - **Files modificati** (5):
+  - **Problem**:
+    - Unicode symbols (✓✗✅❌⚠️) not displayed correctly on Windows terminals
+    - Unreadable output: `Ô£ô Video stream opened` instead of a checkmark
+    - Encoding issues on PowerShell 5.1 (Windows default)
+  - **Solution**:
+    - Added `[OK]` (green bright) and `[FAIL]` (red bright) to the PREFIXES dict
+    - Replaced all unicode symbols with `log('[OK]', ...)` and `log('[FAIL]', ...)`
+    - Removed `⚠️` from return messages (plain text for frontend notifications)
+  - **Files changed** (5):
     - `backend/log_colors.py` - Added [OK] and [FAIL] to PREFIXES
     - `backend/video_feed.py` - 4 replacements (✓ → [OK], ✗ → [FAIL])
     - `backend/tracking_manager.py` - 2 replacements (✓ → [OK], ✅ → [OK])
     - `backend/main.py` - 3 replacements (✅/❌ → [OK]/[FAIL], ✗ → [FAIL])
     - `backend/z21_manager.py` - 4 replacements (✗ → [FAIL], ⚠️ removed)
-  - **Sostituzioni totali**:
-    - ✓ → `log('[OK]', ...)` (4 occorrenze)
-    - ✗ → `log('[FAIL]', ...)` (4 occorrenze)
-    - ✅/❌ → `log('[OK]'/'[FAIL]', ...)` (2 occorrenze)
-    - ⚠️ rimosso da return messages (3 occorrenze)
-  - **Benefici**:
-    - ✅ Logging consistente ASCII-only (no encoding issues)
-    - ✅ Readable su tutti i terminali (Windows, macOS, Linux)
-    - ✅ Colori centralizzati via PREFIXES dict
-    - ✅ Professional output su Windows PC production deployment
+  - **Total replacements**:
+    - ✓ → `log('[OK]', ...)` (4 occurrences)
+    - ✗ → `log('[FAIL]', ...)` (4 occurrences)
+    - ✅/❌ → `log('[OK]'/'[FAIL]', ...)` (2 occurrences)
+    - ⚠️ removed from return messages (3 occurrences)
+  - **Benefits**:
+    - ✅ Consistent ASCII-only logging (no encoding issues)
+    - ✅ Readable on all terminals (Windows, macOS, Linux)
+    - ✅ Centralized colors via the PREFIXES dict
+    - ✅ Professional output on Windows PC production deployment
   - **Commit**: `4161bee` - refactor: remove unicode symbols from logs, use [OK] and [FAIL] prefixes
   - **Merged to main**: `493323c`
 - **🔄 Unicode Symbols Cleanup** - Full ASCII conversion (Δt → dT, → → ->)
-  - **Problema**: Simboli unicode visualizzati incorrettamente su Windows terminals
-    - `Δt` → `╬öt` nei log, `??` in OpenCV video feed
-    - `→` → `ÔåÆ` nei log (reset accumulated, CV profile toggle)
-  - **Soluzione**: Sostituito tutti i simboli unicode con ASCII equivalenti
-    - `Δt` → `dT` usando sed (62 occorrenze in 5 file)
-    - `→` → `->` usando sed (7 occorrenze in z21_manager.py)
-  - **Files modificati**:
+  - **Problem**: Unicode symbols displayed incorrectly on Windows terminals
+    - `Δt` → `╬öt` in the logs, `??` in the OpenCV video feed
+    - `→` → `ÔåÆ` in the logs (reset accumulated, CV profile toggle)
+  - **Solution**: Replaced all unicode symbols with ASCII equivalents
+    - `Δt` → `dT` using sed (62 occurrences in 5 files)
+    - `→` → `->` using sed (7 occurrences in z21_manager.py)
+  - **Files changed**:
     - Delta-t: main.py, yolo_tracker.py, tracking_daemon.py, video_feed.py, z21_manager.py
     - Arrow: z21_manager.py (log messages + comments)
-  - **OpenCV issue**: HERSHEY_SIMPLEX font non supporta caratteri unicode → `dT` anche nel video feed panel
-  - **Risultato**: ASCII consistente ovunque (logs + video overlay + code comments)
+  - **OpenCV issue**: HERSHEY_SIMPLEX font does not support unicode characters → `dT` in the video feed panel too
+  - **Result**: Consistent ASCII everywhere (logs + video overlay + code comments)
   - **Commits**:
     - `8bb59e1` - refactor: replace Δt unicode symbol with dT (ASCII)
-    - `bebb2e2` - feat: use Δt unicode symbol in video feed panel (tentativo fallito)
+    - `bebb2e2` - feat: use Δt unicode symbol in video feed panel (attempt failed)
     - `ec836dc` - fix: revert Δt to dT in video feed panel (OpenCV font encoding issue)
     - `6cfc99d` - fix: replace → arrow symbol with -> (ASCII) in logs
   - **Merged to main**: `9fcdd18`, `7b37695`, `979fd45`, `c87af0d`
 
-### 2025-01-09 - 🔧 **WINDOWS TASK SCHEDULER - TRULY DETACHED BACKEND**
-- **🔧 Task Scheduler Fix** - Backend ora sopravvive veramente a SSH close
-  - **Problema**: `Start-Process -WindowStyle Hidden` NON è detached
-    - Processo legato alla sessione SSH
-    - Chiudi SSH → processo termina
-    - Riapri SSH → backend morto, serviva z21-start di nuovo
-  - **Soluzione**: Windows Task Scheduler
-    - Task "z21-backend" creato automaticamente al primo `z21-start`
-    - Esegue `C:\z21-Terminal\start-backend.ps1` (nuovo file committato)
-    - Processo veramente detached dal sistema operativo
-    - Sopravvive a: SSH close, logout, persino reboot (se configurato)
-  - **Files aggiunti**:
-    - `start-backend.ps1` (NEW) - Script startup per Task Scheduler
+### 2026-01-09 - 🔧 **WINDOWS TASK SCHEDULER - TRULY DETACHED BACKEND**
+- **🔧 Task Scheduler Fix** - Backend now truly survives SSH close
+  - **Problem**: `Start-Process -WindowStyle Hidden` is NOT detached
+    - Process tied to the SSH session
+    - Close SSH → process terminates
+    - Reopen SSH → backend dead, z21-start needed again
+  - **Solution**: Windows Task Scheduler
+    - "z21-backend" task created automatically on the first `z21-start`
+    - Runs `C:\z21-Terminal\start-backend.ps1` (new committed file)
+    - Process truly detached from the operating system
+    - Survives: SSH close, logout, even reboot (if configured)
+  - **Files added**:
+    - `start-backend.ps1` (NEW) - Startup script for Task Scheduler
       - Location: Project root (tracked by git)
-      - Eseguito da Task Scheduler con utente corrente
+      - Run by Task Scheduler as the current user
       - Log output: `C:\z21-Terminal\backend.log` via Tee-Object
-  - **PowerShell aliases aggiornati** (su PC Windows):
-    - `z21-start`: Crea task (se non esiste) + Start-ScheduledTask
+  - **PowerShell aliases updated** (on the Windows PC):
+    - `z21-start`: Creates the task (if it does not exist) + Start-ScheduledTask
     - `z21-stop`: Stop-ScheduledTask + cleanup Python processes
-    - `z21-status`: Controlla Task Scheduler state invece di solo processi Python
+    - `z21-status`: Checks Task Scheduler state instead of only Python processes
     - `z21-restart`: Stop + Start via Task Scheduler
   - **Workflow:**
     ```powershell
@@ -1292,103 +1292,103 @@ First attempt (`506c03c`) synced daemon when client connects:
     # Riapri SSH
     z21-status  # Backend ancora ATTIVO! ✅
     ```
-  - **Benefici**:
-    - ✅ Backend veramente persistente (not session-bound)
-    - ✅ Zero setup manuale (task auto-creato al primo z21-start)
-    - ✅ Gestibile via Task Scheduler GUI (taskschd.msc)
-    - ✅ Può essere configurato per auto-start on reboot (opzionale)
-  - **Documentazione aggiornata**:
-    - `docs/GPU_DEPLOYMENT.md` - Funzioni PowerShell + caratteristiche chiave
-    - Note: docs/ è gitignored (documentazione locale)
-  - **Commit**: Script start-backend.ps1 committato (condiviso per Windows users)
+  - **Benefits**:
+    - ✅ Truly persistent backend (not session-bound)
+    - ✅ Zero manual setup (task auto-created on the first z21-start)
+    - ✅ Manageable via Task Scheduler GUI (taskschd.msc)
+    - ✅ Can be configured for auto-start on reboot (optional)
+  - **Documentation updated**:
+    - `docs/GPU_DEPLOYMENT.md` - PowerShell functions + key features
+    - Note: docs/ is gitignored (local documentation)
+  - **Commit**: start-backend.ps1 script committed (shared for Windows users)
 
-### 2025-01-09 - 📖 **README UPDATE - CV PROFILES DOCUMENTATION**
+### 2026-01-09 - 📖 **README UPDATE - CV PROFILES DOCUMENTATION**
 - **📖 CV Profiles Documentation** - Added feature description to README
-  - **Sezioni aggiornate**:
-    - **Core Features**: Bullet point sintetico "CV Profiles: One-click TEST/NORMAL toggle"
-    - **CV Operations checklist**: Dettagli tecnici (hotkey T, CV3/CV4, badge, config.json)
-    - **Speed Matching notes**: Workflow pratico + warning importante
-  - **Contenuto aggiunto**:
-    - Hotkey T per toggle TEST/NORMAL (~1.2s)
+  - **Sections updated**:
+    - **Core Features**: Short bullet point "CV Profiles: One-click TEST/NORMAL toggle"
+    - **CV Operations checklist**: Technical details (hotkey T, CV3/CV4, badge, config.json)
+    - **Speed Matching notes**: Practical workflow + important warning
+  - **Content added**:
+    - Hotkey T to toggle TEST/NORMAL (~1.2s)
     - Badge indicator (Flask = TEST, Check = NORMAL)
-    - TEST mode: CV3≈0, CV4≈0 (risposta istantanea)
-    - NORMAL mode: CV3/CV4 ripristinati (accelerazione realistica)
-    - ⚠️ Warning: Tornare a NORMAL prima di chiudere/deployare
-  - **Motivo**: Feature implementata 2025-01-08 ma non documentata in README
-  - **File modificato**: `README.md`
+    - TEST mode: CV3≈0, CV4≈0 (instant response)
+    - NORMAL mode: CV3/CV4 restored (realistic acceleration)
+    - ⚠️ Warning: Return to NORMAL before closing/deploying
+  - **Reason**: Feature implemented 2026-01-08 but not documented in the README
+  - **File changed**: `README.md`
   - **Commit**: `629cd12` - docs: add CV Profiles feature to README
   - **Merged to main**: `7104b51`
 
-### 2025-01-09 - 🔔 **NOTIFICATION IMPROVEMENTS - ACCUMULATED CORRECTIONS**
+### 2026-01-09 - 🔔 **NOTIFICATION IMPROVEMENTS - ACCUMULATED CORRECTIONS**
 - **🔔 Speed Correction Notifications** - Distinguish new vs maintained corrections
-  - **Problema**: Notifica mostrava "Speed +2%" anche quando correzione era già attiva (WARNING zone)
-  - **Comportamento precedente**:
-    - CRITICAL +2 → notifica "Speed +2%" ✅
-    - WARNING (ancora +2) → notifica "Speed +2%" ❌ (confuso, sembrava nuova modifica)
-  - **Soluzione**: Messaggio diverso se correzione non cambia
-    - **Nuova/cambiata**: "Loco 1: Speed +2%" (valore appena applicato o incrementato)
-    - **Mantenuta**: "Loco 1: still at +2%" (stesso valore, WARNING zone)
-    - **Sincronizzata**: "Consist 10: SYNCED" (correzione azzerata)
-  - **Benefici**:
-    - ✅ Chiaro quando correzione aumenta (+2 → +4 → +6)
-    - ✅ Chiaro quando correzione è mantenuta (still at)
-    - ✅ Mostra sempre valore accumulato totale
-    - ✅ Evita confusione su correzioni persistenti
-  - **File modificato**: `web/src/App.jsx` (notification logic)
+  - **Problem**: Notification showed "Speed +2%" even when the correction was already active (WARNING zone)
+  - **Previous behavior**:
+    - CRITICAL +2 → notification "Speed +2%" ✅
+    - WARNING (still +2) → notification "Speed +2%" ❌ (confusing, looked like a new change)
+  - **Solution**: Different message when the correction does not change
+    - **New/changed**: "Loco 1: Speed +2%" (value just applied or increased)
+    - **Maintained**: "Loco 1: still at +2%" (same value, WARNING zone)
+    - **Synced**: "Consist 10: SYNCED" (correction reset to zero)
+  - **Benefits**:
+    - ✅ Clear when the correction increases (+2 → +4 → +6)
+    - ✅ Clear when the correction is maintained (still at)
+    - ✅ Always shows the total accumulated value
+    - ✅ Avoids confusion on persistent corrections
+  - **File changed**: `web/src/App.jsx` (notification logic)
   - **Commit**: `097c129` - feat: improve notification message for maintained speed corrections
   - **Merged to main**: `3548a70`
 
-### 2025-01-09 - ⚡ **UVICORN AUTO-RELOAD - DEV MODE ONLY**
-- **⚡ Development Workflow Optimization** - Auto-reload per sviluppo locale
-  - **Problema**:
-    - Flag `--reload` su `z21-start` (background) causa interruzioni log file
-    - `--reload` + `Tee-Object` conflitto: log si ferma dopo poche righe
-    - Uvicorn watchdog chiude file descriptor ad ogni restart
-  - **Soluzione finale**: `--reload` SOLO su `z21-backend` (interactive mode)
-    - `z21-backend`: Interactive mode con `--reload` ✅ (dev locale su PC)
-    - `z21-start`: Background production SENZA `--reload` ✅ (log stabili)
+### 2026-01-09 - ⚡ **UVICORN AUTO-RELOAD - DEV MODE ONLY**
+- **⚡ Development Workflow Optimization** - Auto-reload for local development
+  - **Problem**:
+    - `--reload` flag on `z21-start` (background) causes log file interruptions
+    - `--reload` + `Tee-Object` conflict: the log stops after a few lines
+    - Uvicorn watchdog closes the file descriptor on every restart
+  - **Final solution**: `--reload` ONLY on `z21-backend` (interactive mode)
+    - `z21-backend`: Interactive mode with `--reload` ✅ (local dev on PC)
+    - `z21-start`: Background production WITHOUT `--reload` ✅ (stable logs)
   - **Production workflow** (backend-only changes via SSH):
     ```powershell
     git pull
     z21-restart  # ✅ Riavvio manuale veloce (~2s)
     ```
-  - **Dev workflow** (locale su PC):
+  - **Dev workflow** (local on PC):
     ```powershell
     z21-backend  # ✅ Auto-reload attivo, vedi log real-time
     ```
-  - **Quando serve z21-deploy**:
-    - ✅ Modifiche frontend (rebuild Vite necessario)
-    - ✅ Modifiche dipendenze (requirements*.txt)
-    - ✅ Config critici (struttura config.json)
-  - **Benefici**:
-    - ✅ Log stabili su production (Tee-Object funziona correttamente)
-    - ✅ Auto-reload disponibile per dev locale (z21-backend)
-    - ✅ Workflow production: `git pull + z21-restart` (2 comandi, veloce)
-  - **Documentazione aggiornata**:
-    - `docs/GPU_DEPLOYMENT.md` - Sezione "Update Workflow" corretta
-    - PowerShell alias: `z21-backend` con `--reload`, `z21-start` senza
-  - **Note**: Documentazione solo locale (gitignored), commit non necessario
+  - **When z21-deploy is needed**:
+    - ✅ Frontend changes (Vite rebuild required)
+    - ✅ Dependency changes (requirements*.txt)
+    - ✅ Critical config (config.json structure)
+  - **Benefits**:
+    - ✅ Stable logs in production (Tee-Object works correctly)
+    - ✅ Auto-reload available for local dev (z21-backend)
+    - ✅ Production workflow: `git pull + z21-restart` (2 commands, fast)
+  - **Documentation updated**:
+    - `docs/GPU_DEPLOYMENT.md` - "Update Workflow" section corrected
+    - PowerShell alias: `z21-backend` with `--reload`, `z21-start` without
+  - **Note**: Local documentation only (gitignored), commit not needed
 
-### 2025-01-08 - 📦 **REQUIREMENTS STRUCTURE REFACTOR - CPU/GPU SEPARATION**
+### 2026-01-08 - 📦 **REQUIREMENTS STRUCTURE REFACTOR - CPU/GPU SEPARATION**
 - **📦 Requirements Files Refactor** - Separate CPU (Mac) and GPU (PC) dependencies
-  - **Problema**:
-    - Mac usa Python di sistema (Homebrew) → vulnerabile a `brew upgrade python` (break dependencies)
-    - PC usa venv ma PyTorch GPU non tracciato (comando manuale da docs/GPU_DEPLOYMENT.md)
-    - Nessuna protezione da upgrade, no reproducibility
-  - **Soluzione**:
-    - `requirements-cpu.txt` (NEW) - PyTorch CPU-only per macOS development (torch==2.2.2, torchvision==0.17.2)
-    - `requirements-gpu.txt` (NEW) - PyTorch GPU + CUDA 11.8 per Windows PC production (con `--index-url`)
-    - `INSTALL.md` (NEW) - Guida completa installazione: venv/conda, Mac/PC, troubleshooting
-    - `README.md` - Link a INSTALL.md nella sezione Installation
+  - **Problem**:
+    - Mac uses system Python (Homebrew) → vulnerable to `brew upgrade python` (breaks dependencies)
+    - PC uses a venv but the GPU PyTorch install is not tracked (manual command from docs/GPU_DEPLOYMENT.md)
+    - No protection from upgrades, no reproducibility
+  - **Solution**:
+    - `requirements-cpu.txt` (NEW) - CPU-only PyTorch for macOS development (torch==2.2.2, torchvision==0.17.2)
+    - `requirements-gpu.txt` (NEW) - GPU PyTorch + CUDA 11.8 for Windows PC production (with `--index-url`)
+    - `INSTALL.md` (NEW) - Complete installation guide: venv/conda, Mac/PC, troubleshooting
+    - `README.md` - Link to INSTALL.md in the Installation section
     - `backend/requirements.txt` - FastAPI dependencies (unchanged)
     - `scripts/requirements.txt` - ultralytics + opencv-python (unchanged)
-  - **docs/GPU_DEPLOYMENT.md** (local, gitignored) - Updated step 4 per usare requirements-gpu.txt
-  - **Benefici**:
-    - ✅ Versioni pinnate (reproducible builds)
-    - ✅ Zero comandi manuali (no più `pip install torch --index-url ...`)
-    - ✅ Separazione chiara CPU vs GPU
-    - ✅ Protezione da Homebrew upgrades (con venv)
-  - **Raccomandazione Mac**: Creare venv per isolare da system Python
+  - **docs/GPU_DEPLOYMENT.md** (local, gitignored) - Updated step 4 to use requirements-gpu.txt
+  - **Benefits**:
+    - ✅ Pinned versions (reproducible builds)
+    - ✅ Zero manual commands (no more `pip install torch --index-url ...`)
+    - ✅ Clear CPU vs GPU separation
+    - ✅ Protection from Homebrew upgrades (with venv)
+  - **Mac recommendation**: Create a venv to isolate from system Python
     ```bash
     python3 -m venv venv
     source venv/bin/activate
@@ -1396,7 +1396,7 @@ First attempt (`506c03c`) synced daemon when client connects:
     ```
   - **Commit**: `18bdb5d` - feat: separate CPU and GPU requirements files
 
-### 2025-01-08 - 🔌 **PHASE 9: MOTOR LOAD MONITORING - TELEMETRY WIDGETS**
+### 2026-01-08 - 🔌 **PHASE 9: MOTOR LOAD MONITORING - TELEMETRY WIDGETS**
 - **✅ Phase 9 Part 1 - Z21 Track-Level Telemetry** - Backend telemetry parsing
   - **z21.py extension**: `get_status()` now parses bytes 0-11 (telemetry data)
     - MainCurrent (mA), ProgCurrent (mA), FilteredCurrent (mA)
@@ -1430,65 +1430,65 @@ First attempt (`506c03c`) synced daemon when client connects:
   - **Commit**: `99cb9e1` - feat: Phase 9 Part 2 - frontend telemetry popovers with hover/click UX
 - **📚 Documentation Updates**:
   - `docs/MOTOR_LOAD_MONITORING.md`:
-    - Status updated: ✅ PHASE 1-2 COMPLETED (2025-01-08)
+    - Status updated: ✅ PHASE 1-2 COMPLETED (2026-01-08)
     - Added Part 2 section with component architecture, UX design, API integration
     - Renamed RailCom section to Part 3 (future research)
   - `CLAUDE.md`: This changelog entry
-- **🎯 Result**: Real-time telemetry monitoring con dual UX (hover on desktop, tap on mobile)
+- **🎯 Result**: Real-time telemetry monitoring with dual UX (hover on desktop, tap on mobile)
   - Professional UI with warning indicators
   - Graceful degradation (disabled when offline)
   - Production-ready Phase 9 implementation ✅
 
-### 2025-01-08 - 🔬 **PHASE 9 PART 3 RESEARCH + LOG IMPROVEMENTS**
+### 2026-01-08 - 🔬 **PHASE 9 PART 3 RESEARCH + LOG IMPROVEMENTS**
 - **🔬 RailCom Plus Research (Phase 9 Part 3)** - Z21 White compatibility test
-  - **Obiettivo**: Verificare se Z21 White (HW 0x0203) supporta RailCom Plus via LAN protocol
-  - **Script creati**:
-    - `scripts/utils/enable_railcom_plus.py` (227 righe) - Enable RailCom on ESU decoders
+  - **Goal**: Verify whether Z21 White (HW 0x0203) supports RailCom Plus via the LAN protocol
+  - **Scripts created**:
+    - `scripts/utils/enable_railcom_plus.py` (227 lines) - Enable RailCom on ESU decoders
       - CV29 bit 3 (RailCom enable) + CV106=1 (RailCom Plus enable)
-      - Operations mode programming con 3x retry (no ACK)
-      - Warning per decoder non-ESU (Hornby TXS, Zimo MX630)
-    - `scripts/utils/test_railcom_listener.py` (197 righe) - Monitor 0x0088 packets
+      - Operations mode programming with 3x retry (no ACK)
+      - Warning for non-ESU decoders (Hornby TXS, Zimo MX630)
+    - `scripts/utils/test_railcom_listener.py` (197 lines) - Monitor 0x0088 packets
       - Subscribe to Z21 broadcasts (flag 0x00000008 = RailCom bit 3)
       - Listen for LAN_RAILCOM_DATACHANGED (0x0088) packets
-      - 60s monitoring window con statistics
-  - **Test eseguito**: Loco 8 (E444 056 - ESU LokPilot 5)
+      - 60s monitoring window with statistics
+  - **Test performed**: Loco 8 (E444 056 - ESU LokPilot 5)
     - CV29 = 30 (bit 3 already set), CV106 = 1 (written 3x)
-    - Locomotive in movimento per 60s
-    - **Risultato**: Zero 0x0088 packets received
-  - **❌ Conclusione**: Z21 White does NOT expose RailCom Plus via LAN protocol
-    - RailCom funziona internamente (POM read/write confermato)
-    - Per-locomotive telemetry richiede Z21 Black o Z21 Pro
+    - Locomotive running for 60s
+    - **Result**: Zero 0x0088 packets received
+  - **❌ Conclusion**: Z21 White does NOT expose RailCom Plus via LAN protocol
+    - RailCom works internally (POM read/write confirmed)
+    - Per-locomotive telemetry requires Z21 Black or Z21 Pro
     - **Phase 9 Part 3 marked as NOT FEASIBLE** on current hardware
-  - **Documentazione**: `docs/MOTOR_LOAD_MONITORING.md` updated with research findings
+  - **Documentation**: `docs/MOTOR_LOAD_MONITORING.md` updated with research findings
 - **🐛 Temperature Bug Fix** - Z21 telemetry parsing
-  - **Problema**: Dashboard mostrava 2.9°C invece di 29°C
+  - **Problem**: Dashboard showed 2.9°C instead of 29°C
   - **Root cause**: Incorrect `/10.0` division in `scripts/z21.py:171`
   - **Fix**: `temperature / 10.0` → `float(temperature)`
   - **Reason**: Z21 sends temperature as integer °C, not °C × 10 (unlike voltage in mV)
-  - **Verifica**: App Z21 confermava 29°C
+  - **Verification**: Z21 app confirmed 29°C
 - **📱 iPhone WiFi Issue** - Z21 app connectivity
-  - **Problema**: iPhone non connetteva a Z21 app, tablet OK
-  - **Troubleshooting**: IP privato, tracciamento, subnet mask, DNS
-  - **Soluzione**: "Forget network + reboot iPhone"
+  - **Problem**: iPhone would not connect to the Z21 app, tablet OK
+  - **Troubleshooting**: Private IP, tracking, subnet mask, DNS
+  - **Solution**: "Forget network + reboot iPhone"
   - **Root cause**: Corrupted DHCP lease/cache (IP changed .7 → .32)
 - **🖥️ PowerShell 7 Installation** - UTF-8 support attempt
-  - **Installato**: PowerShell 7.5.4 via winget su PC Windows
-  - **Obiettivo**: Fix emoji display in backend.log file
-  - **Risultato**: Emoji scritte correttamente (UTF-8) ma font terminale non le visualizza
-  - **Soluzione finale**: Lasciato z21-backend per emoji live, z21-start per production
-  - **Note**: pwsh resta installato (~100MB), non interferisce con PowerShell 5.1
+  - **Installed**: PowerShell 7.5.4 via winget on the Windows PC
+  - **Goal**: Fix emoji display in the backend.log file
+  - **Result**: Emoji written correctly (UTF-8) but the terminal font does not render them
+  - **Final solution**: Kept z21-backend for live emoji, z21-start for production
+  - **Note**: pwsh stays installed (~100MB), does not interfere with PowerShell 5.1
 - **⚙️ z21-log Alias** - Quick log viewing
-  - **Comando**: `Get-Content C:\z21-Terminal\backend.log -Wait -Tail 50`
-  - **Aggiunto a**: PowerShell profile (`Microsoft.PowerShell_profile.ps1`)
-  - **Usage**: `z21-log` per vedere log real-time (Ctrl+C to exit)
+  - **Command**: `Get-Content C:\z21-Terminal\backend.log -Wait -Tail 50`
+  - **Added to**: PowerShell profile (`Microsoft.PowerShell_profile.ps1`)
+  - **Usage**: `z21-log` to view logs real-time (Ctrl+C to exit)
 - **🔇 Telemetry HTTP Logs Filter** - Spam reduction
-  - **Problema**: Log invaso da `GET /api/z21/telemetry` ogni 5s
-  - **Soluzione**: Logging filter in `backend/main.py` lifespan startup
-  - **Implementazione**:
+  - **Problem**: Log flooded by `GET /api/z21/telemetry` every 5s
+  - **Solution**: Logging filter in `backend/main.py` lifespan startup
+  - **Implementation**:
     - `TelemetryFilter` class filters `/api/z21/telemetry` messages
     - Applied to `uvicorn.access` logger
     - Moved to `lifespan()` instead of `__main__` (uvicorn reload compatibility)
-  - **Risultato**: Log pulito, mantiene WebSocket/GET/POST importanti
+  - **Result**: Clean log, keeps important WebSocket/GET/POST
   - **Commits**:
     - `ac7702a` - feat: filter telemetry HTTP logs to reduce spam
     - `5fd100f` - fix: move telemetry filter to lifespan startup
@@ -1499,56 +1499,56 @@ First attempt (`506c03c`) synced daemon when client connects:
   - `backend/main.py`: Telemetry filter in lifespan
   - `C:\Users\<username>\Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1`: z21-log alias
 
-### 2025-01-08 - 🐍 **VENV SETUP MAC - CPU DEPENDENCIES**
-- **🐍 Virtual Environment Setup (macOS)** - Isolamento da system Python
-  - **Setup eseguito**:
+### 2026-01-08 - 🐍 **VENV SETUP MAC - CPU DEPENDENCIES**
+- **🐍 Virtual Environment Setup (macOS)** - Isolation from system Python
+  - **Setup performed**:
     ```bash
     python3 -m venv venv
     source venv/bin/activate
     pip install --upgrade pip
     pip install -r backend/requirements.txt -r scripts/requirements.txt -r requirements-cpu.txt
     ```
-  - **Dependencies installate**:
+  - **Dependencies installed**:
     - FastAPI 0.115.5 + Uvicorn 0.32.1 + WebSocket 13.1
     - PyTorch 2.2.2 + torchvision 0.17.2 (CPU-only)
-    - NumPy 1.26.4 (downgrade da 2.2.6 per compatibilità PyTorch)
+    - NumPy 1.26.4 (downgrade from 2.2.6 for PyTorch compatibility)
     - OpenCV 4.12.0.88 + Ultralytics 8.3.249 (YOLO)
   - **NumPy compatibility fix**:
-    - PyTorch 2.2.2 compilato con NumPy 1.x
-    - opencv-python 4.12 richiede numpy>=2 (ma funziona con 1.26.4)
-    - Pip warning su dependency resolver = **false positive**
-    - Verifica: `import torch; import cv2; import numpy as np` → ✅ OK
-  - **requirements-cpu.txt updated**: Aggiunto `numpy<2` constraint
-  - **INSTALL.md updated**: Aggiunta sezione troubleshooting per NumPy warning
-  - **Benefici**:
-    - ✅ Protezione da `brew upgrade python` (isolation)
-    - ✅ Dependencies pinnate per reproducibility
-    - ✅ Alias bash attivano automaticamente venv se esiste
+    - PyTorch 2.2.2 compiled with NumPy 1.x
+    - opencv-python 4.12 requires numpy>=2 (but works with 1.26.4)
+    - Pip warning on dependency resolver = **false positive**
+    - Verification: `import torch; import cv2; import numpy as np` → ✅ OK
+  - **requirements-cpu.txt updated**: Added `numpy<2` constraint
+  - **INSTALL.md updated**: Added troubleshooting section for the NumPy warning
+  - **Benefits**:
+    - ✅ Protection from `brew upgrade python` (isolation)
+    - ✅ Pinned dependencies for reproducibility
+    - ✅ Bash aliases automatically activate the venv if it exists
   - **Full stack test**: PyTorch + OpenCV + Ultralytics → ✅ YOLO ready
 
-### 2025-01-08 - 🖥️ **WINDOWS PC ALIASES - STATUS CHECK & LOGGING FIX**
+### 2026-01-08 - 🖥️ **WINDOWS PC ALIASES - STATUS CHECK & LOGGING FIX**
 - **🖥️ z21-status Alias (Windows PC)** - Quick backend status check
-  - **Funzione aggiunta a PowerShell profile**: `C:\Users\<username>\Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1`
-  - **Check method**: Verifica porta 8000 in ascolto (TCP listen state)
+  - **Function added to PowerShell profile**: `C:\Users\<username>\Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1`
+  - **Check method**: Verify port 8000 is listening (TCP listen state)
   - **Output**:
     - `[OK] Backend ATTIVO (porta 8000 in ascolto)` - Backend running
     - `[X] Backend NON ATTIVO` - Backend stopped
-  - **Motivo**: API localhost:8000 non risponde correttamente (timeout/CORS), più affidabile check porta TCP
+  - **Reason**: localhost:8000 API does not respond correctly (timeout/CORS), TCP port check is more reliable
 - **🐛 Backend Logging Fix** - Unbuffered Python output
-  - **Problema**: Backend.log non scriveva in tempo reale (buffering di `Tee-Object`)
-  - **Soluzione**: Aggiunto flag `-u` (unbuffered) a Python in `z21-start`
+  - **Problem**: Backend.log did not write in real time (`Tee-Object` buffering)
+  - **Solution**: Added `-u` (unbuffered) flag to Python in `z21-start`
   - **Before**: `python.exe -m uvicorn ...`
   - **After**: `python.exe -u -m uvicorn ...`
-  - **Risultato**: Log scritti immediatamente su file, no più buffering delays
-  - **Note**: Solo `z21-start` (background mode), NON `z21-backend` (interactive mode)
+  - **Result**: Logs written immediately to file, no more buffering delays
+  - **Note**: Only `z21-start` (background mode), NOT `z21-backend` (interactive mode)
 - **♻️ z21-reload → z21-restart** - Alias renamed for clarity
-  - **Old**: `z21-reload` (ambiguo - reload vs restart?)
-  - **New**: `z21-restart` (chiaro - stop + start backend)
-  - **Usage**: `z21-restart` per riavviare backend in background dopo updates
+  - **Old**: `z21-reload` (ambiguous - reload vs restart?)
+  - **New**: `z21-restart` (clear - stop + start backend)
+  - **Usage**: `z21-restart` to restart the backend in background after updates
 - **📁 File Modified**:
   - `C:\Users\<username>\Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1` (via SSH + scp workflow)
 
-### 2025-01-08 - 🧹 **CLEANUP: CONSIST_STATE.JSON REMOVAL**
+### 2026-01-08 - 🧹 **CLEANUP: CONSIST_STATE.JSON REMOVAL**
 - **🧹 consist_state.json Deprecated** - Migration to config.json completed
   - **Files deleted**:
     - `backend/consist_state.json` (gitignored runtime file)
@@ -1570,84 +1570,84 @@ First attempt (`506c03c`) synced daemon when client connects:
         → Set 'virtual_mode: true' in config.json consists.{id} for proper operation
     ```
   - **Benefit**: Prevents silent failures when locomotives don't respond (wrong address)
-  - **Note**: Current config.json già ha `virtual_mode: true` per consist 10 e 11 ✅
+  - **Note**: Current config.json already has `virtual_mode: true` for consists 10 and 11 ✅
   - **Commit**: `fdbe2db` - feat: add warning for consist virtual_mode misconfiguration
 
-### 2025-01-08 - 🐛 **SHIFT+KEY BUG FIX - DUAL CONTROLLER RESPONSE**
+### 2026-01-08 - 🐛 **SHIFT+KEY BUG FIX - DUAL CONTROLLER RESPONSE**
 - **🐛 SHIFT+key only triggered one controller** - Critical keyboard shortcut regression
-  - **Problema rilevato**:
-    - SHIFT+7 dovrebbe cambiare velocità su ENTRAMBI i controller (Consist 10 + Consist 11)
-    - In realtà solo Controller #1 rispondeva (Consist 10)
-    - Controller #2 (Consist 11) non rispondeva mai
-    - Console logs mostravano Controller #1 trigger 3x volte invece di 1x
-  - **Root cause identificata**:
-    - Handler functions (`handleSpeedChange`, `handleDirectionChange`, `handleFunctionToggle`, `handleToggleVirtualMode`, `handleToggleAutoCompensation`, `showNotification`) erano **NON wrappati in useCallback**
-    - Ad ogni render, React creava NUOVE istanze delle funzioni
-    - ConsistController's `useEffect` dipendeva da questi handlers → re-run ad ogni cambio
-    - Multiple event listeners venivano aggiunti senza cleanup → listener duplicati
-    - Controller #1 processava evento, triggering re-render → nuovo listener aggiunto → stesso evento processato 3x
-    - Controller #2's listener veniva corrotto dalle re-render continue
-  - **Soluzione applicata**:
+  - **Problem detected**:
+    - SHIFT+7 should change speed on BOTH controllers (Consist 10 + Consist 11)
+    - In reality only Controller #1 responded (Consist 10)
+    - Controller #2 (Consist 11) never responded
+    - Console logs showed Controller #1 triggering 3x times instead of 1x
+  - **Root cause identified**:
+    - Handler functions (`handleSpeedChange`, `handleDirectionChange`, `handleFunctionToggle`, `handleToggleVirtualMode`, `handleToggleAutoCompensation`, `showNotification`) were **NOT wrapped in useCallback**
+    - On every render, React created NEW instances of the functions
+    - ConsistController's `useEffect` depended on these handlers → re-run on every change
+    - Multiple event listeners were added without cleanup → duplicate listeners
+    - Controller #1 processed the event, triggering a re-render → new listener added → same event processed 3x
+    - Controller #2's listener was corrupted by the continuous re-renders
+  - **Solution applied**:
     - ✅ **web/src/App.jsx**: Wrapped all handlers in `useCallback` with proper dependencies
     - ✅ **web/src/hooks/useNotification.jsx**: Wrapped `showNotification` in `useCallback`
     - ✅ **web/src/components/ConsistController.jsx**: Removed debug console.log statements
-  - **Verifica funzionamento**:
+  - **Functionality check**:
     - SHIFT+7 → Both controllers respond: "Controller #1 setting speed 70%" + "Controller #2 setting speed 70%"
     - SHIFT+backslash → Both controllers stop: "Controller #1 setting speed 0%" + "Controller #2 setting speed 0%"
-    - Due notifiche appaiono correttamente (una per controller)
-  - **Benefici**:
+    - Two notifications appear correctly (one per controller)
+  - **Benefits**:
     - ✅ SHIFT shortcuts now work correctly on BOTH controllers simultaneously
     - ✅ No more duplicate event listeners
     - ✅ Cleaner re-render behavior (handlers stable across renders)
     - ✅ Consistent behavior with design intent
   - **Commit**: `8099b00` - fix: SHIFT+key now triggers both controllers correctly
 
-### 2025-01-08 - 🐛 **TRACKING DAEMON RTSP RECONNECT FIX**
+### 2026-01-08 - 🐛 **TRACKING DAEMON RTSP RECONNECT FIX**
 - **🐛 Tracking stops after long idle periods** - RTSP timeout breaks YOLO inference
-  - **Problema rilevato**:
-    - User apre video feed, lascia aperto per minuti/ore senza far partire locomotive
-    - Quando locomotive partono, YOLO tracking non funziona più
-    - Nessun bounding box visualizzato, nessun speed sync
-    - Debug toggle on/off non risolve, tracking morto permanentemente
-    - Video feed continua a funzionare correttamente (video visibile)
-  - **Root cause identificata**:
-    - **RTSP stream timeout** dopo periodo di idle prolungato (no activity)
-    - `tracking_daemon.py` loop: `cap.read()` fallisce → log "Lost video connection" → `sleep(1)` → retry con **stesso cap object morto**
-    - Loop infinito provando a leggere da VideoCapture object disconnesso
-    - **video_feed.py** HA logica di reconnect (rilascia cap + riconnette) → per questo video funziona
-    - **tracking_daemon.py** NON aveva logica di reconnect → tracking si bloccava
-  - **Soluzione applicata**:
-    - ✅ Import `reconnect_rtsp_stream()` da `tracking.rtsp_handler` (funzione già esistente)
-    - ✅ Quando `cap.read()` fallisce: close vecchio cap + crea nuovo VideoCapture con `buffer=1`
-    - ✅ Retry ogni 2s finché RTSP non risponde (consistent con video_feed.py)
+  - **Problem detected**:
+    - User opens the video feed, leaves it open for minutes/hours without starting any locomotive
+    - When the locomotives start, YOLO tracking no longer works
+    - No bounding box displayed, no speed sync
+    - Debug toggle on/off does not help, tracking permanently dead
+    - Video feed keeps working correctly (video visible)
+  - **Root cause identified**:
+    - **RTSP stream timeout** after a prolonged idle period (no activity)
+    - `tracking_daemon.py` loop: `cap.read()` fails → log "Lost video connection" → `sleep(1)` → retry with the **same dead cap object**
+    - Infinite loop trying to read from a disconnected VideoCapture object
+    - **video_feed.py** HAS reconnect logic (releases cap + reconnects) → that is why video works
+    - **tracking_daemon.py** did NOT have reconnect logic → tracking got stuck
+  - **Solution applied**:
+    - ✅ Import `reconnect_rtsp_stream()` from `tracking.rtsp_handler` (function already existing)
+    - ✅ When `cap.read()` fails: close the old cap + create a new VideoCapture with `buffer=1`
+    - ✅ Retry every 2s until RTSP responds (consistent with video_feed.py)
     - ✅ Log state changes: "Lost video connection, reconnecting..." → "Video connection restored"
-  - **Comportamento dopo fix**:
-    - Tracking daemon sopravvive a RTSP timeout durante long idle periods
-    - YOLO inference riprende automaticamente quando stream reconnects
-    - Bounding boxes + speed sync funzionano normalmente dopo reconnect
-    - Consistent behavior tra video_feed.py e tracking_daemon.py
-  - **Benefici**:
+  - **Behavior after the fix**:
+    - Tracking daemon survives RTSP timeouts during long idle periods
+    - YOLO inference resumes automatically when the stream reconnects
+    - Bounding boxes + speed sync work normally after reconnect
+    - Consistent behavior between video_feed.py and tracking_daemon.py
+  - **Benefits**:
     - ✅ No more permanent tracking death after long idle
     - ✅ RTSP stream resilience (auto-reconnect every 2s)
     - ✅ YOLO inference resumes transparently after reconnect
     - ✅ Production reliability improvement (daemon survives network hiccups)
-  - **File modificato**: `backend/tracking_daemon.py` (6 lines: +3 import, +3 reconnect logic)
+  - **File changed**: `backend/tracking_daemon.py` (6 lines: +3 import, +3 reconnect logic)
   - **Commit**: `c3d26b7` - fix: tracking daemon now reconnects RTSP on timeout
 
-### 2025-01-08 - 🎚️ **CV PROFILES - GLOBAL TEST/NORMAL MODE TOGGLE**
-- **🎚️ CV Profiles Feature** - One-click toggle tra Test e Normal mode per TUTTE le locomotive
-  - **Problema**:
-    - Loco 1 (ESU LokSound V4.0) e Loco 7 (Hornby TXS) NON hanno funzione "Momentum Off" (F4)
-    - Altre loco (ESU LokPilot 5) hanno F4 nativo per bypassare CV3/CV4 temporaneamente
-    - Per speed matching tests serve CV3≈0, CV4≈0 (risposta immediata)
-    - Per uso quotidiano serve CV3/CV4 alti (accelerazione/decelerazione lenta tipo treno vero)
-    - Cambio manuale CV via DecoderPro ogni volta = sbattimento
-  - **Soluzione**: CV Profiles globali con toggle unico
-    - **Hotkey T**: Toggle globale Test ↔ Normal mode per TUTTE le locomotive
-    - **Badge header**: Flask icon (amber) per TEST / Check icon (green) per NORMAL
-    - **Operations mode write**: CV scritti mentre loco circolano (no programming track)
-    - **NO backup**: Config.json contiene ENTRAMBI i profili (normal + testing sempre presenti)
-  - **CV Profiles configurati** (6 locomotive attive):
+### 2026-01-08 - 🎚️ **CV PROFILES - GLOBAL TEST/NORMAL MODE TOGGLE**
+- **🎚️ CV Profiles Feature** - One-click toggle between Test and Normal mode for ALL locomotives
+  - **Problem**:
+    - Loco 1 (ESU LokSound V4.0) and Loco 7 (Hornby TXS) do NOT have a "Momentum Off" function (F4)
+    - Other locos (ESU LokPilot 5) have native F4 to bypass CV3/CV4 temporarily
+    - Speed matching tests need CV3≈0, CV4≈0 (immediate response)
+    - Daily use needs high CV3/CV4 (slow acceleration/deceleration like a real train)
+    - Changing CVs manually via DecoderPro every time = a hassle
+  - **Solution**: Global CV Profiles with a single toggle
+    - **Hotkey T**: Global Test ↔ Normal mode toggle for ALL locomotives
+    - **Header badge**: Flask icon (amber) for TEST / Check icon (green) for NORMAL
+    - **Operations mode write**: CVs written while the locos run (no programming track)
+    - **NO backup**: Config.json contains BOTH profiles (normal + testing always present)
+  - **Configured CV Profiles** (6 active locomotives):
     ```json
     "cv_profiles": {
       "1": {"normal": {"cv3": 78, "cv4": 58}, "testing": {"cv3": 0, "cv4": 0}},
@@ -1659,48 +1659,48 @@ First attempt (`506c03c`) synced daemon when client connects:
     },
     "test_mode": "normal"
     ```
-  - **Note valori CV**:
-    - **Loco 1**: CV3=78, CV4=58 (motore molto reattivo, serve "frenarlo" per matchare altre)
-    - **Loco 7**: CV3=24, CV4=16 normal, **CV3=1, CV4=1 testing** (0,0 troppo brusco vs loco 8)
-    - **Altre loco**: CV3=22-23, CV4=14-16 (ESU LokPilot 5 standard)
-    - **Loco 4**: Non inclusa (in disuso, mai utilizzata)
-  - **Workflow utente**:
-    1. Premi **T** → Badge cambia immediatamente (ottimistico)
-    2. Backend controlla track power + short circuit (errore immediato se off)
-    3. Backend scrive CV testing/normal da config.json (**~1.2s totali**, fire-and-forget + 100ms delays)
-    4. Notifica finale conferma successo (3s duration) o errore con dettagli
-    5. Fai speed matching tests (slider risponde istantaneamente)
-    6. **⚠️ IMPORTANTE**: Ripremi **T** per tornare a normal mode **PRIMA** di chiudere/deployare
+  - **CV value notes**:
+    - **Loco 1**: CV3=78, CV4=58 (very reactive motor, needs "braking" to match the others)
+    - **Loco 7**: CV3=24, CV4=16 normal, **CV3=1, CV4=1 testing** (0,0 too abrupt vs loco 8)
+    - **Other locos**: CV3=22-23, CV4=14-16 (ESU LokPilot 5 standard)
+    - **Loco 4**: Not included (out of use, never used)
+  - **User workflow**:
+    1. Press **T** → Badge changes immediately (optimistic)
+    2. Backend checks track power + short circuit (immediate error if off)
+    3. Backend writes testing/normal CVs from config.json (**~1.2s total**, fire-and-forget + 100ms delays)
+    4. Final notification confirms success (3s duration) or error with details
+    5. Run the speed matching tests (slider responds instantly)
+    6. **⚠️ IMPORTANT**: Press **T** again to return to normal mode **BEFORE** closing/deploying
   - **⚠️ CRITICAL: Deploy Consistency Rule**:
-    - **PC deployment**: `z21-deploy` esegue `git reset --hard` → **config.json sovrascritto**
-    - **SE dimentichi di tornare a normal**: Locomotive hanno CV test (0,0) ma config dice "normal"
-    - **Conseguenza**: Disallineamento stato fisico vs backend (treni rispondono istantaneamente)
-    - **Fix**: Premi T due volte (test → normal → test → normal) per riallineare
-    - **Procedura operativa corretta**:
-      1. Premi T → TEST mode
-      2. Fai speed matching
-      3. **Premi T → NORMAL mode** (ripristina CV)
-      4. OK per chiudere/deployare
-  - **Ottimizzazioni implementate**:
-    - ✅ **Fire-and-forget CV write**: Rimosso get_loco_info() + wait error loop → da 6s a ~1.2s
-    - ✅ **NO backup file**: Config.json ha entrambi i profili → niente da sovrascrivere
-    - ✅ **NO CV read**: Config.json è SoT → zero delay lettura (~20s risparmiati)
-    - ✅ **Track power check**: Validazione preventiva → errore chiaro se power off
-    - ✅ **Success/failure count**: Messaggio dettagliato se alcune loco falliscono
-    - ✅ **Dynamic notification duration**: Fix CSS animation hardcoded 2s → rispetta duration parametro
-  - **Benefici**:
-    - ✅ Approccio uniforme per TUTTE le locomotive (non serve ricordare chi ha F4)
-    - ✅ Velocissimo: ~1.2s invece di manuale DecoderPro
-    - ✅ Funziona anche su Hornby TXS (che non avrà mai Momentum Off hardware)
-    - ✅ Config.json tracked by git → valori CV versionati
-    - ✅ Zero cognitive load: premi T, lavori, ripremi T, fatto
-  - **Implementazione**:
-    - `config.json`: Sezione `cv_profiles` + `test_mode` state persistence
-    - Backend: `toggle_test_mode()` con track power validation + error handling
+    - **PC deployment**: `z21-deploy` runs `git reset --hard` → **config.json overwritten**
+    - **IF you forget to return to normal**: Locomotives have test CVs (0,0) but config says "normal"
+    - **Consequence**: Mismatch between physical state and backend (trains respond instantly)
+    - **Fix**: Press T twice (test → normal → test → normal) to realign
+    - **Correct operating procedure**:
+      1. Press T → TEST mode
+      2. Run the speed matching
+      3. **Press T → NORMAL mode** (restores the CVs)
+      4. OK to close/deploy
+  - **Optimizations implemented**:
+    - ✅ **Fire-and-forget CV write**: Removed get_loco_info() + wait error loop → from 6s to ~1.2s
+    - ✅ **NO backup file**: Config.json has both profiles → nothing to overwrite
+    - ✅ **NO CV read**: Config.json is the SoT → zero read delay (~20s saved)
+    - ✅ **Track power check**: Upfront validation → clear error if power is off
+    - ✅ **Success/failure count**: Detailed message if some locos fail
+    - ✅ **Dynamic notification duration**: Fixed hardcoded 2s CSS animation → respects the duration parameter
+  - **Benefits**:
+    - ✅ Uniform approach for ALL locomotives (no need to remember who has F4)
+    - ✅ Very fast: ~1.2s instead of doing it by hand in DecoderPro
+    - ✅ Works on Hornby TXS too (which will never have hardware Momentum Off)
+    - ✅ Config.json tracked by git → versioned CV values
+    - ✅ Zero cognitive load: press T, work, press T again, done
+  - **Implementation**:
+    - `config.json`: `cv_profiles` section + `test_mode` state persistence
+    - Backend: `toggle_test_mode()` with track power validation + error handling
     - Backend endpoints: `/api/toggle-test-mode` (POST), `/api/test-mode` (GET)
-    - Frontend: Hotkey T + clickable badge (flask/check icon) + rollback su errore
-    - Operations mode: CV3/CV4 scritti via `z21.write_cv_ops_mode()` fire-and-forget
-  - **Files modificati**:
+    - Frontend: Hotkey T + clickable badge (flask/check icon) + rollback on error
+    - Operations mode: CV3/CV4 written via `z21.write_cv_ops_mode()` fire-and-forget
+  - **Files changed**:
     - `config.json`: Added cv_profiles + test_mode
     - `backend/z21_manager.py`: toggle_test_mode() method
     - `backend/main.py`: API endpoints
@@ -1711,12 +1711,12 @@ First attempt (`506c03c`) synced daemon when client connects:
 
 ---
 
-## Recent Changelog (2025-12-28 → 2025-01-05)
+## Recent Changelog (2025-12-28 → 2026-01-05)
 
-### 2025-01-05 - 🚀 **YOLO v5 SQUARE MODEL + GATE DISPLAY FIXES**
-- **🎯 YOLO v5 Square Model (640x640)** - CPU-optimized training completato
+### 2026-01-05 - 🚀 **YOLO v5 SQUARE MODEL + GATE DISPLAY FIXES**
+- **🎯 YOLO v5 Square Model (640x640)** - CPU-optimized training completed
   - **mAP50: 0.931** (better than v4 rectangular 0.919!)
-  - Training script: supporto dual mode via `RECTANGULAR` flag
+  - Training script: dual mode support via `RECTANGULAR` flag
   - Roboflow preprocessing: "Stretch to 640x640" (v5) vs "Fit within 1280x1280" (v4)
   - Auto-fetch latest Roboflow version (no hardcoded version number)
   - Deploy strategy: v5 (square) for Mac CPU, v4 (rectangular) for PC GPU future deployment
@@ -1727,26 +1727,26 @@ First attempt (`506c03c`) synced daemon when client connects:
   - `track_consist_yolo.py`: loads and uses `self.yolo_imgsz` from config
   - Easy switch: 640 (fast CPU) ↔ [640, 1152] (accurate GPU) without code changes
   - Notes field explains: "640 for square models (fast, CPU), [640, 1152] for rectangular models (accurate, GPU)"
-- **🎨 Gate Display Fixes** - Colori corretti finalmente visibili
-  - **ROOT CAUSE**: `gate_json_to_dict()` non copiava il campo `color` dal config
-  - **FIX**: Aggiunto `color` field a gate dict conversion (con fallback yellow)
-  - **RGB→BGR**: `draw_gates_overlay()` ora converte correttamente `(R,G,B)` → `(B,G,R)` per OpenCV
+- **🎨 Gate Display Fixes** - Correct colors finally visible
+  - **ROOT CAUSE**: `gate_json_to_dict()` did not copy the `color` field from the config
+  - **FIX**: Added `color` field to gate dict conversion (with yellow fallback)
+  - **RGB→BGR**: `draw_gates_overlay()` now correctly converts `(R,G,B)` → `(B,G,R)` for OpenCV
   - **Color scheme**: Gate 1-2 Orange [255,165,0] (C11), Gate 3-4 Cyan [0,255,255] (C10)
-  - Rimosso hardcoded `GATE_COLORS` array (ora legge da config)
+  - Removed hardcoded `GATE_COLORS` array (now reads from config)
 - **✨ Immediate Gate Rendering After ENTER** - No more disappearing gates!
-  - **PROBLEMA**: ENTER salvava solo in `marker_state.config['gates']`, `draw_gates_overlay()` leggeva da `tracker.gates`
-  - **SOLUZIONE**: `save_current_gate(tracker)` ora aggiorna ENTRAMBI:
-    - `config['gates']` (JSON format per S save)
-    - `tracker.gates` (dict format per rendering immediato)
-  - Workflow: ENTER → gate visibile subito con colore corretto ✅
-  - Tracking: serve ancora riavvio script + assign gate_ids in config.json
+  - **PROBLEM**: ENTER saved only to `marker_state.config['gates']`, `draw_gates_overlay()` read from `tracker.gates`
+  - **SOLUTION**: `save_current_gate(tracker)` now updates BOTH:
+    - `config['gates']` (JSON format for S save)
+    - `tracker.gates` (dict format for immediate rendering)
+  - Workflow: ENTER → gate visible immediately with the correct color ✅
+  - Tracking: still needs a script restart + assign gate_ids in config.json
 - **🎬 Pause Feedback Banner** - Visual confirmation for SPACE key
   - **Design**: Semi-transparent black overlay (70% opaque) + white text centered
-  - **Size**: 300x80px banner centro schermo
+  - **Size**: 300x80px banner at screen center
   - **Duration**: 2 seconds, then auto-disappears
   - **Text**: "PAUSED" or "RESUMED" (ASCII only, no emoji for OpenCV compatibility)
   - **Font**: `FONT_HERSHEY_SIMPLEX` with `thickness=4` for bold effect
-  - Console log + visual feedback doppio conferma
+  - Console log + visual feedback double confirmation
 - **📐 Config.json Inline Array Formatting** - Improved readability
   - Arrays reformatted from multi-line to inline: `"center": [1227, 213]`
   - File size reduced: 130 lines → 96 lines (26% smaller)
@@ -1758,7 +1758,7 @@ First attempt (`506c03c`) synced daemon when client connects:
   - `backend/tracking_daemon.py` - load yolo_imgsz from config
   - `config.json` - yolo_imgsz parameter + inline arrays + gate color scheme
 
-### 2025-01-05 (tardi) - 🎥 **RTSP BUFFER LAG FIX + CLI FUNCTION STATES FIX**
+### 2026-01-05 (late) - 🎥 **RTSP BUFFER LAG FIX + CLI FUNCTION STATES FIX**
 - **🎥 CRITICAL FIX: RTSP Stream Buffer Accumulation** - Video feed no longer lags 20+ seconds
   - **Problem**: Video feed and gate tracking accumulated progressive lag over time
     - Initial: 3-4s delay, After 10+ min: 20+ seconds delay
@@ -1797,32 +1797,32 @@ First attempt (`506c03c`) synced daemon when client connects:
   - `a5cdecc` - fix: RTSP stream buffer lag (CAP_PROP_BUFFERSIZE = 1)
   - `19a539a` - fix: CLI function state sync for locomotives in consists
 
-### 2025-01-03 (sera) - ♻️ **REFACTOR: Centralized Config Loading**
-- **🎯 Obiettivo**: Eliminare duplicazione config loading (~6 file con json.load/dump)
-- **✅ Config Loader Module**: `backend/config_loader.py` creato
-  - `load_config()`: carica config.json + merge config.local.json (gitignored)
-  - `save_config()`: salva SOLO config.json (mai config.local.json)
-  - `get_config_path()`: path centralizzato
-  - Deep merge algorithm per override ricorsivo
+### 2026-01-03 (evening) - ♻️ **REFACTOR: Centralized Config Loading**
+- **🎯 Goal**: Eliminate config loading duplication (~6 files with json.load/dump)
+- **✅ Config Loader Module**: `backend/config_loader.py` created
+  - `load_config()`: loads config.json + merges config.local.json (gitignored)
+  - `save_config()`: saves ONLY config.json (never config.local.json)
+  - `get_config_path()`: centralized path
+  - Deep merge algorithm for recursive override
   - Priority: config.local.json > config.json
-- **✅ File Refactorati** (7 totali):
-  - `backend/main.py` - API endpoints (~12 load_config chiamate)
+- **✅ Refactored Files** (7 total):
+  - `backend/main.py` - API endpoints (~12 load_config calls)
   - `backend/tracking_daemon.py` - daemon startup + gate config
   - `backend/video_feed.py` - video overlay + FPS settings
   - `backend/z21_manager.py` - persisted state load/save
   - `backend/roster_loader.py` - consist loader
-  - `scripts/track_consist_yolo.py` - standalone script con wrapper
-  - `.gitignore` - aggiunto config.local.json
-- **✅ Benefici**:
-  - Single source of truth per config loading
-  - Machine-specific settings (debug mode PC) senza git conflicts
-  - DRY principle - zero duplicazione codice
+  - `scripts/track_consist_yolo.py` - standalone script with wrapper
+  - `.gitignore` - added config.local.json
+- **✅ Benefits**:
+  - Single source of truth for config loading
+  - Machine-specific settings (PC debug mode) without git conflicts
+  - DRY principle - zero code duplication
   - Consistent error handling
-  - First-load log (stampa solo 1 volta, no spam da 18 chiamate)
-- **📄 Config.local.json Support**: Override machine-specific
-  - Example file: `config.local.json.example` con istruzioni
-  - Gitignored (mai committato)
-  - Caso d'uso: `debug.enabled: true` su PC, `false` su Mac
+  - First-load log (prints only 1 time, no spam from 18 calls)
+- **📄 Config.local.json Support**: Machine-specific override
+  - Example file: `config.local.json.example` with instructions
+  - Gitignored (never committed)
+  - Use case: `debug.enabled: true` on PC, `false` on Mac
 - **📊 Testing**:
   - ✅ Config loading verified (Mac)
   - ✅ Override functionality tested
@@ -1831,393 +1831,393 @@ First attempt (`506c03c`) synced daemon when client connects:
 - **📦 Commits**:
   - `132ad18` - refactor: centralized config loading
   - `93376c5` - config: disable debug mode for production (debug.enabled: true→false)
-  - Merged develop→main→pushed entrambi
+  - Merged develop→main→pushed both
 
-### 2025-01-03 (notte) - 🔧 **PHASE 6 ENHANCEMENTS: Virtual/DCC Mode + CV19 Management**
-- **✅ Virtual/DCC Mode Selection** - Consist form con scelta modalità
+### 2026-01-03 (night) - 🔧 **PHASE 6 ENHANCEMENTS: Virtual/DCC Mode + CV19 Management**
+- **✅ Virtual/DCC Mode Selection** - Consist form with mode selection
   - Radio buttons: Virtual Mode (default) vs DCC Mode
   - Virtual Mode: CV19=0, software consist control (safe default)
   - DCC Mode: CV19=consist_address, hardware consist (writes CV)
-  - Warning dinamico quando DCC Mode selezionato
-  - Form context-aware: "Creating in" vs "Switching to" per edit
-- **✅ CV19 Management Completo** - Backend gestisce CV19 automaticamente
-  - **POST /api/consists**: scrive CV19 basato su virtual_mode parameter
-  - **PUT /api/consists**: rileva mode change e scrive CV19 di conseguenza
-  - **DELETE /api/consists**: scrive CV19=0 se consist in DCC mode
-  - Reload consist_data dopo ogni CRUD prima di broadcast
-- **✅ Delete Modal con CV19 Warning** - Conferma intelligente
-  - DCC Mode: warning amber "⚠️ Will write CV19=0 to both locomotives"
-  - Virtual Mode: messaggio generico "permanently remove from configuration"
-  - Dual button: Cancel (grigio) + Delete (rosso)
-  - Z-index 100/110 per overlay corretto
-- **✅ WebSocket Real-Time Sync** - Auto-refresh dopo CRUD
-  - Broadcast `initial_state` dopo create/update/delete
-  - Frontend riceve update → dropdowns si aggiornano automaticamente
-  - Multi-device sync: modifiche da un device aggiornano tutti
-- **🛡️ Tracking Daemon Improvements** - Gestione errori robusta
-  - Skip consists senza `gate_ids` (Virtual Consist software-only)
-  - Skip consists con locomotive non-trained in YOLO (graceful degradation)
-  - Warning chiaro: "Trained locomotives: [1, 5, 7, 8]"
-  - Sistema non crasha mai, qualunque configurazione utente crei
+  - Dynamic warning when DCC Mode is selected
+  - Form context-aware: "Creating in" vs "Switching to" for edit
+- **✅ Complete CV19 Management** - Backend handles CV19 automatically
+  - **POST /api/consists**: writes CV19 based on virtual_mode parameter
+  - **PUT /api/consists**: detects mode change and writes CV19 accordingly
+  - **DELETE /api/consists**: writes CV19=0 if consist is in DCC mode
+  - Reload consist_data after every CRUD before broadcast
+- **✅ Delete Modal with CV19 Warning** - Smart confirmation
+  - DCC Mode: amber warning "⚠️ Will write CV19=0 to both locomotives"
+  - Virtual Mode: generic message "permanently remove from configuration"
+  - Dual button: Cancel (grey) + Delete (red)
+  - Z-index 100/110 for correct overlay
+- **✅ WebSocket Real-Time Sync** - Auto-refresh after CRUD
+  - Broadcast `initial_state` after create/update/delete
+  - Frontend receives update → dropdowns refresh automatically
+  - Multi-device sync: changes from one device update all
+- **🛡️ Tracking Daemon Improvements** - Robust error handling
+  - Skip consists without `gate_ids` (software-only Virtual Consist)
+  - Skip consists with locomotives not trained in YOLO (graceful degradation)
+  - Clear warning: "Trained locomotives: [1, 5, 7, 8]"
+  - System never crashes, whatever configuration the user creates
 - **🎨 UI Polish** - Header refinements
-  - Status indicators: rimosso box background, solo contenuto
-  - Track Power indicator: `w-4` invece di `w-7` (spacing compatto)
-  - Reload Roster: solo icona (consistente con Add Controller, Consist Manager)
-- **🖥️ Deploy Scripts Improvements** - Controllo remoto PC production
-  - **z21-stop.bat** (NEW): killa backend Python processes via `taskkill`
-  - **z21-deploy.bat** (MODIFIED): NON avvia backend automaticamente
-  - Workflow: `z21-deploy` → `z21-backend` manuale → `z21-stop` quando necessario
-  - SSH-friendly: pieno controllo da Mac, log visibili
+  - Status indicators: removed box background, content only
+  - Track Power indicator: `w-4` instead of `w-7` (compact spacing)
+  - Reload Roster: icon only (consistent with Add Controller, Consist Manager)
+- **🖥️ Deploy Scripts Improvements** - Remote control of PC production
+  - **z21-stop.bat** (NEW): kills backend Python processes via `taskkill`
+  - **z21-deploy.bat** (MODIFIED): does NOT start the backend automatically
+  - Workflow: `z21-deploy` → `z21-backend` manually → `z21-stop` when needed
+  - SSH-friendly: full control from Mac, logs visible
 - **📊 Testing & Deployment**:
-  - ✅ Consist 12 creato/testato/cancellato (Virtual Mode senza gates)
-  - ✅ CV19 write verificato per tutti i mode changes
-  - ✅ Dropdowns aggiornati automaticamente dopo CRUD
+  - ✅ Consist 12 created/tested/deleted (Virtual Mode without gates)
+  - ✅ CV19 write verified for all mode changes
+  - ✅ Dropdowns updated automatically after CRUD
   - ✅ Tracking daemon skip non-trained locos (no crash)
-  - ✅ Merge develop→main completato
+  - ✅ Merge develop→main completed
   - ✅ Push GitHub main branch
-  - ✅ Deploy PC Windows production (GPU) - backend perfettamente funzionante
-- **📁 File Modificati**:
-  - Backend: `main.py` (+407/-43 righe), `tracking_daemon.py` (+48/-10)
-  - Frontend: `ConsistForm.jsx` (+68 righe mode selection), `ConsistManagerModal.jsx` (+50 modal)
+  - ✅ Deploy PC Windows production (GPU) - backend fully working
+- **📁 Files Modified**:
+  - Backend: `main.py` (+407/-43 lines), `tracking_daemon.py` (+48/-10)
+  - Frontend: `ConsistForm.jsx` (+68 lines mode selection), `ConsistManagerModal.jsx` (+50 modal)
   - Frontend: `App.jsx` (header UI polish)
   - Scripts PC: `z21-stop.bat` (NEW), `z21-deploy.bat` (UPDATED)
-- **🎯 Status**: Phase 6 completo e deployment live su entrambi Mac (dev) e PC (production)
+- **🎯 Status**: Phase 6 complete and deployment live on both Mac (dev) and PC (production)
 
-### 2025-01-03 (sera) - 🎉 **PHASE 6: CONSIST MANAGER UI - COMPLETATA**
+### 2026-01-03 (evening) - 🎉 **PHASE 6: CONSIST MANAGER UI - COMPLETED**
 - **✅ Phase 6A: Mobile Header Refactor** - Responsive hamburger menu
-  - MobileMenu component con slide-in animation (300ms ease-out)
+  - MobileMenu component with slide-in animation (300ms ease-out)
   - Hamburger button mobile-only (<768px)
-  - Desktop mantiene inline layout con pulsante "⚙️ Consists"
+  - Desktop keeps inline layout with a "⚙️ Consists" button
   - Menu items: Consist Manager, Add Controller, Reload Roster, Wake Lock
 - **✅ Phase 6B: Backend CRUD API** - Consist management endpoints
-  - **GET `/api/consists`**: restituisce consists + gates + tracking_assignments + reference_locos
-  - **POST `/api/consists`**: crea nuovo consist con reference/adjust config
-  - **PUT `/api/consists/{address}`**: aggiorna consist esistente
-  - **DELETE `/api/consists/{address}`**: elimina consist da config.json + reference_locos
-  - **POST `/api/restart-daemon`**: riavvia tracking daemon per reload config
-  - Salvataggio automatico in `config.json` (tracking_assignments + reference_locos)
-- **✅ Phase 6B: Frontend Components** - UI completa consist manager
-  - **ConsistManagerModal.jsx**: modal overlay con backdrop, load/create/edit/delete consists
-  - **ConsistCard.jsx**: display consist con badges Reference/Adjust colorati
-  - **ConsistForm.jsx**: form create/edit con radio buttons "Reference Locomotive"
-  - Integration App.jsx: sostituito placeholder con componente reale
-- **🎯 Reference/Adjust Strategy FIX**: Lead/Rear fisica ≠ Reference/Adjust speed matching
-  - **Decoupled logic**: Lead/Rear = posizione fisica, Reference/Adjust = speed matching role
-  - **config.json**: sezione `reference_locos` con mapping consist → reference/adjust addresses
-  - **UI badges**: verde "Reference" (mai toccata), amber "Adjust" (da compensare)
-  - **Default**: Rear = Reference (decoder stabile), Lead = Adjust
-  - **Esempio C11**: Lead=7 (Hornby, Adjust), Rear=8 (ESU, Reference)
-- **📊 Features Implementate**:
-  - View: lista consist con locomotive, gates, Virtual Mode status
-  - Create: nuovo consist con selezione lead/rear/gates/reference
-  - Edit: modifica consist esistente (address locked)
-  - Delete: rimozione con conferma + cleanup reference_locos
-  - Auto daemon restart dopo ogni CRUD operation
-  - Validazione form: address required, lead≠rear, numero valido
-- **📁 File Creati/Modificati**:
-  - Backend: `main.py` (+168 righe API endpoints)
-  - Frontend: `ConsistManagerModal.jsx` (NEW - 218 righe)
-  - Frontend: `ConsistCard.jsx` (NEW - 152 righe)
-  - Frontend: `ConsistForm.jsx` (NEW - 260 righe)
-  - Frontend: `MobileMenu.jsx` (NEW - 82 righe)
-  - Frontend: `App.jsx` (+5 righe import/integration)
-  - CSS: `index.css` (+18 righe slide-in animation)
+  - **GET `/api/consists`**: returns consists + gates + tracking_assignments + reference_locos
+  - **POST `/api/consists`**: creates a new consist with reference/adjust config
+  - **PUT `/api/consists/{address}`**: updates existing consist
+  - **DELETE `/api/consists/{address}`**: deletes consist from config.json + reference_locos
+  - **POST `/api/restart-daemon`**: restarts tracking daemon to reload config
+  - Automatic save to `config.json` (tracking_assignments + reference_locos)
+- **✅ Phase 6B: Frontend Components** - Complete consist manager UI
+  - **ConsistManagerModal.jsx**: modal overlay with backdrop, load/create/edit/delete consists
+  - **ConsistCard.jsx**: display consist with colored Reference/Adjust badges
+  - **ConsistForm.jsx**: form create/edit with radio buttons "Reference Locomotive"
+  - Integration App.jsx: replaced placeholder with the real component
+- **🎯 Reference/Adjust Strategy FIX**: Physical Lead/Rear ≠ Reference/Adjust speed matching
+  - **Decoupled logic**: Lead/Rear = physical position, Reference/Adjust = speed matching role
+  - **config.json**: `reference_locos` section with consist → reference/adjust addresses mapping
+  - **UI badges**: green "Reference" (never touched), amber "Adjust" (to be compensated)
+  - **Default**: Rear = Reference (stable decoder), Lead = Adjust
+  - **Example C11**: Lead=7 (Hornby, Adjust), Rear=8 (ESU, Reference)
+- **📊 Implemented Features**:
+  - View: consist list with locomotives, gates, Virtual Mode status
+  - Create: new consist with lead/rear/gates/reference selection
+  - Edit: edit existing consist (address locked)
+  - Delete: removal with confirmation + reference_locos cleanup
+  - Auto daemon restart after every CRUD operation
+  - Form validation: address required, lead≠rear, valid number
+- **📁 Files Created/Modified**:
+  - Backend: `main.py` (+168 lines API endpoints)
+  - Frontend: `ConsistManagerModal.jsx` (NEW - 218 lines)
+  - Frontend: `ConsistCard.jsx` (NEW - 152 lines)
+  - Frontend: `ConsistForm.jsx` (NEW - 260 lines)
+  - Frontend: `MobileMenu.jsx` (NEW - 82 lines)
+  - Frontend: `App.jsx` (+5 lines import/integration)
+  - CSS: `index.css` (+18 lines slide-in animation)
 - **🎯 Next**: Testing Mac → Merge develop→main → Push → Deploy PC production
 
-### 2025-01-03 (tardo pomeriggio) - 📚 **DOCUMENTATION REFACTOR: CLAUDE.md Reduction**
-- **🎯 Obiettivo**: Ridurre CLAUDE.md spostando sezioni grandi in docs/ folder
-  - File troppo pesante (2066 righe) difficile da navigare
-  - Adottata strategia: file docs/ specializzati con link da CLAUDE.md
-- **📝 File docs/ creati**:
-  - **docs/CONSIST_ROSTER.md** (93 righe) - Consist 10/11 + roster completo 7 locomotive
-  - **docs/WEB_DASHBOARD.md** (488 righe) - Stack tecnologico, features, workflow development
-  - **docs/COMPUTER_VISION.md** (995 righe) - Sistema YOLO tracking, gate detection, Virtual Mode
-  - **docs/CONFIG_REFACTOR.md** (280 righe) - Technical doc refactoring config.json (2025-01-03)
-- **✂️ CLAUDE.md ridotto**:
-  - **Sezione "Consist Configuration & Locomotive Roster"**: 93 righe → 9 righe summary + link
-  - **Sezione "Web Dashboard"**: 488 righe → 26 righe summary + link
-  - **Sezione "Computer Vision Tracking System"**: 995 righe → 34 righe summary + link
-- **📊 Risultato**:
-  - **Righe originali**: 2066
-  - **Righe finali**: 643
-  - **Riduzione totale**: 1423 righe (-68.9%)
-  - **Totale estratto in docs/**: 1856 righe (4 files)
-- **✅ Benefici**:
-  - CLAUDE.md ora è un indice conciso con overview + link
-  - Documentazione specializzata più facile da navigare
-  - Stessa strategia usata per Z21_PROTOCOL.md, JMRI_INTEGRATION.md, etc.
-  - Index completo in sezione "📚 Documentazione Estesa"
+### 2026-01-03 (late afternoon) - 📚 **DOCUMENTATION REFACTOR: CLAUDE.md Reduction**
+- **🎯 Goal**: Reduce CLAUDE.md by moving large sections into the docs/ folder
+  - File too heavy (2066 lines), hard to navigate
+  - Adopted strategy: specialized docs/ files with links from CLAUDE.md
+- **📝 docs/ files created**:
+  - **docs/CONSIST_ROSTER.md** (93 lines) - Consist 10/11 + complete roster of 7 locomotives
+  - **docs/WEB_DASHBOARD.md** (488 lines) - Technology stack, features, development workflow
+  - **docs/COMPUTER_VISION.md** (995 lines) - YOLO tracking system, gate detection, Virtual Mode
+  - **docs/CONFIG_REFACTOR.md** (280 lines) - Technical doc refactoring config.json (2026-01-03)
+- **✂️ CLAUDE.md reduced**:
+  - **"Consist Configuration & Locomotive Roster" section**: 93 lines → 9-line summary + link
+  - **"Web Dashboard" section**: 488 lines → 26-line summary + link
+  - **"Computer Vision Tracking System" section**: 995 lines → 34-line summary + link
+- **📊 Result**:
+  - **Original lines**: 2066
+  - **Final lines**: 643
+  - **Total reduction**: 1423 lines (-68.9%)
+  - **Total extracted into docs/**: 1856 lines (4 files)
+- **✅ Benefits**:
+  - CLAUDE.md is now a concise index with overview + links
+  - Specialized documentation easier to navigate
+  - Same strategy used for Z21_PROTOCOL.md, JMRI_INTEGRATION.md, etc.
+  - Complete index in the "📚 Extended Documentation" section
 
-### 2025-01-03 - 🎉 **MILESTONE: Phase 4 FULLY COMPLETED + GPU Deployment LIVE**
+### 2026-01-03 - 🎉 **MILESTONE: Phase 4 FULLY COMPLETED + GPU Deployment LIVE**
 - **✅ Task 4.1 COMPLETED**: Video Performance Optimization
   - Frame queue sharing architecture tested and verified
-  - Video NO LONGER freezes durante Δt calculation
-  - Performance confermata: smooth video feed con gate crossing detection
+  - Video NO LONGER freezes during Δt calculation
+  - Performance confirmed: smooth video feed with gate crossing detection
 - **✅ Task 4.2 COMPLETED**: Generic Gate Tracking Refactor
-  - Multi-consist support via config.json completato
-  - `consist_data` dict sostituisce tutte le variabili hardcoded
-  - Generic `_update_gate_timing()` funziona per ANY consist
-  - Sistema ora completamente config-driven
+  - Multi-consist support via config.json completed
+  - `consist_data` dict replaces all hardcoded variables
+  - Generic `_update_gate_timing()` works for ANY consist
+  - System now fully config-driven
 - **✅ Phase 4B COMPLETED**: Virtual Consist Mode
-  - CV19 toggle automatico implementato (DCC ↔ Virtual Mode)
-  - Speed compensation con Δt feedback da gate timing funzionante
-  - UI toggle in ConsistController con status indicators
+  - Automatic CV19 toggle implemented (DCC ↔ Virtual Mode)
+  - Speed compensation with Δt feedback from gate timing working
+  - UI toggle in ConsistController with status indicators
   - Auto-compensation enable/disable implemented
-  - Backend: z21_manager.py con enable/disable_virtual_mode()
+  - Backend: z21_manager.py with enable/disable_virtual_mode()
   - WebSocket: toggle_virtual_mode + toggle_auto_compensation messages
   - Persist state: consist_state.json
 - **🖥️ GPU Deployment LIVE**: PC Windows production deployment
-  - ✅ SSH passwordless configurato
-  - ✅ Python + CUDA environment setup completato
-  - ✅ Repository clonato + dependencies installate
-  - ✅ Tailscale Serve configurato (https://hostname.tailXXXXXX.ts.net)
-  - ✅ Backend running in production mode (porta 8000)
-  - ✅ Frontend build servito da FastAPI (conditional serving)
-  - ✅ YOLO tracking su GPU (CPU usage ridotto 800% → ~100%)
-  - ✅ Deployment script `z21-deploy` funzionante
-  - ✅ Testato e verificato: sistema completamente operativo
+  - ✅ SSH passwordless configured
+  - ✅ Python + CUDA environment setup completed
+  - ✅ Repository cloned + dependencies installed
+  - ✅ Tailscale Serve configured (https://hostname.tailXXXXXX.ts.net)
+  - ✅ Backend running in production mode (port 8000)
+  - ✅ Frontend build served by FastAPI (conditional serving)
+  - ✅ YOLO tracking on GPU (CPU usage reduced 800% → ~100%)
+  - ✅ Deployment script `z21-deploy` working
+  - ✅ Tested and verified: system fully operational
 
-### 2025-12-30 (sera)
-- **🎯 Phase 4: Gate Timing Detection COMPLETATA**: Cross-gate timing implementato per Consist 11
-  - Gate 1 posizione aggiornata (spostato 80px più in alto)
-  - Fix critico Δt calculation con "fresh timestamps" logic
-  - Session summary al quit (durata, frames, gate crossings, stats)
-  - Console logging ottimizzato (ridotto rumore)
-- **🎨 Fix colori OpenCV**: Risolti problemi leggibilità
-  - ⚠️ **REGOLA**: OpenCV NON supporta Unicode/emoji - solo ASCII
-  - Colori Loco 8 corretti (rosso brillante)
-  - Testo Δt waiting: bianco per leggibilità
-- **🎯 Next: Phase 4B - Virtual Consist Mode** (pianificato 2025-12-31)
+### 2025-12-30 (evening)
+- **🎯 Phase 4: Gate Timing Detection COMPLETED**: Cross-gate timing implemented for Consist 11
+  - Gate 1 position updated (moved 80px higher)
+  - Critical Δt calculation fix with "fresh timestamps" logic
+  - Session summary on quit (duration, frames, gate crossings, stats)
+  - Optimized console logging (reduced noise)
+- **🎨 OpenCV color fixes**: Readability problems solved
+  - ⚠️ **RULE**: OpenCV does NOT support Unicode/emoji - ASCII only
+  - Loco 8 colors fixed (bright red)
+  - Δt waiting text: white for readability
+- **🎯 Next: Phase 4B - Virtual Consist Mode** (planned 2025-12-31)
 
 ### 2025-12-31 (YOLO Integration - Phase 4 Complete)
-- **🚀 Tracking Daemon Integrato**: Headless YOLO + WebSocket broadcast
+- **🚀 Integrated Tracking Daemon**: Headless YOLO + WebSocket broadcast
   - `backend/tracking_daemon.py` - YOLO inference, gate timing, cross-gate Δt
   - Auto-reconnect WebSocket (exponential backoff 2s→30s)
-  - Tracking continua offline, riconnette automaticamente
-- **🎥 Video Feed con Overlay**: MJPEG stream + gate markers + Δt panel
+  - Tracking keeps running offline, reconnects automatically
+- **🎥 Video Feed with Overlay**: MJPEG stream + gate markers + Δt panel
   - `backend/video_feed.py` - RTSP→MJPEG, draw gates + Δt stats
-  - Pannello Δt sempre visibile (anche "Waiting...")
-  - Pallini YOLO rimossi (delay RTSP ingestibile)
+  - Δt panel always visible (even "Waiting...")
+  - YOLO dots removed (unmanageable RTSP delay)
 - **📊 Frontend Δt Stats**: React component + WebSocket sync
-  - VideoFeedPanel.jsx collapsible (default chiuso)
-  - Prevent re-render inutili (check valore cambiato)
-- **⚙️ Soglie Timing Aggiornate**: |Δt| < 1.0s SYNCED, 1.0-2.0s WARNING, >2.0s CRITICAL
-  - Aggiornato daemon, yolo track, frontend
-- **🔧 Fix Logica Cross-Gate**: Ripristinata logica originale identica
-  - 4 detection points tutti cross-gate (L7@G1-L8@G2, L7@G2-L8@G1)
-  - Rimosso check `< 5.0s` ridondante
+  - VideoFeedPanel.jsx collapsible (closed by default)
+  - Prevent useless re-renders (check value changed)
+- **⚙️ Timing Thresholds Updated**: |Δt| < 1.0s SYNCED, 1.0-2.0s WARNING, >2.0s CRITICAL
+  - Updated daemon, yolo track, frontend
+- **🔧 Cross-Gate Logic Fix**: Original logic restored identically
+  - 4 detection points all cross-gate (L7@G1-L8@G2, L7@G2-L8@G1)
+  - Removed redundant `< 5.0s` check
   - Fresh timestamp check: `> self.last_delta_t_time`
-- **📁 Camera Config Centralizzato**: `camera_config.json` project root
-  - `scripts/camera_utils.py` loader condiviso
-  - Tutti script aggiornati (tracking, video feed, utilities)
-  - README_CAMERA.md istruzioni setup
-- **🔄 Alias z21 Aggiornato**: 3 tab iTerm2 (backend + frontend + daemon)
-- **⚠️ Issue Performance**: Daemon molto più lento di track_consist_yolo.py standalone
-  - Detection ogni 5 giri vs ogni giro (yolo track)
-  - Ritardo 10+ secondi vs immediato
-  - Da investigare: WebSocket overhead, frame rate, RTSP buffering
-- **🎯 Status**: MVP tracking integrato ma performance non accettabile - serve ottimizzazione
+- **📁 Centralized Camera Config**: `camera_config.json` at project root
+  - `scripts/camera_utils.py` shared loader
+  - All scripts updated (tracking, video feed, utilities)
+  - README_CAMERA.md setup instructions
+- **🔄 z21 Alias Updated**: 3 iTerm2 tabs (backend + frontend + daemon)
+- **⚠️ Performance Issue**: Daemon much slower than track_consist_yolo.py standalone
+  - Detection every 5 laps vs every lap (yolo track)
+  - 10+ seconds delay vs immediate
+  - To investigate: WebSocket overhead, frame rate, RTSP buffering
+- **🎯 Status**: MVP tracking integrated but performance not acceptable - needs optimization
 
-### 2025-12-31 (sera) - 🎯 **PERFORMANCE FIX CRITICO**
-- **🐛 ROOT CAUSE IDENTIFICATA**: Doppio daemon in conflitto!
-  - **Problema**: Alias `z21` lanciava daemon manuale + TrackingManager lanciava daemon auto
-  - **Conflitto**: DUE processi leggevano stessa camera RTSP + YOLO inference contemporanea
-  - **Sintomi**: Detection saltate, lag 10+ secondi, valori Δt errati/alternanti
-- **✅ SOLUZIONE**: Rimosso daemon da alias `z21`
-  - Alias aggiornato: solo 2 tab (backend + frontend)
-  - TrackingManager gestisce daemon automaticamente (start/stop con cooldown 10s)
-  - Nessun daemon manuale necessario
-- **🚀 RISULTATO**: Performance perfette ripristinate!
-  - Detection **ogni giro** (non più ogni 5 giri)
-  - Δt **immediato** (non più ritardo 10+ secondi)
-  - Valori **corretti** (0.156s, 0.309s SYNCED)
-  - Cooldown funzionante (daemon auto-killed dopo 10s stop)
-- **📝 File modificati**:
-  - `~/.bash_aliases` - Funzione `z21()` aggiornata (rimossa 3a tab tracking)
-  - `web/src/components/VideoFeedPanel.jsx` - Fix aspect ratio video (`objectFit: contain`)
+### 2025-12-31 (evening) - 🎯 **CRITICAL PERFORMANCE FIX**
+- **🐛 ROOT CAUSE IDENTIFIED**: Double daemon in conflict!
+  - **Problem**: The `z21` alias launched a manual daemon + TrackingManager launched an auto daemon
+  - **Conflict**: TWO processes read the same RTSP camera + concurrent YOLO inference
+  - **Symptoms**: Missed detections, 10+ second lag, wrong/alternating Δt values
+- **✅ SOLUTION**: Removed daemon from the `z21` alias
+  - Alias updated: only 2 tabs (backend + frontend)
+  - TrackingManager handles the daemon automatically (start/stop with 10s cooldown)
+  - No manual daemon needed
+- **🚀 RESULT**: Perfect performance restored!
+  - Detection **every lap** (no longer every 5 laps)
+  - Δt **immediate** (no longer a 10+ second delay)
+  - Values **correct** (0.156s, 0.309s SYNCED)
+  - Cooldown working (daemon auto-killed after 10s stop)
+- **📝 Files modified**:
+  - `~/.bash_aliases` - `z21()` function updated (removed 3rd tracking tab)
+  - `web/src/components/VideoFeedPanel.jsx` - Video aspect ratio fix (`objectFit: contain`)
 
-### 2025-01-01 (sera - tardi) - 📋 **PHASE 4D PLANNING: Generic Gate Tracking Refactor**
-- **🎯 Obiettivo**: Documentare refactoring necessario per supporto multi-consist config-driven
-  - Gate tracking attualmente hardcoded per Consist 11 (8+ variabili `self.c11_*`)
-  - `gate_config.json` ha già struttura corretta (`tracking_assignments`)
-  - Codice daemon non usa questa struttura → refactor necessario
-- **📝 Plan file aggiornato**: Phase 4D sezione completa
-  - Architettura refactored: `self.consist_data` dict al posto di variabili hardcoded
-  - Metodo generico `_update_gate_timing(consist_id, lead_pos, rear_pos)` per ANY consist
-  - Loop dinamico su consist configurati (no più hardcode)
-  - 7 implementation steps documentati
-- **📋 CLAUDE.md aggiornato**: Roadmap chiarita
+### 2026-01-01 (evening - late) - 📋 **PHASE 4D PLANNING: Generic Gate Tracking Refactor**
+- **🎯 Goal**: Document the refactoring needed for config-driven multi-consist support
+  - Gate tracking currently hardcoded for Consist 11 (8+ `self.c11_*` variables)
+  - `gate_config.json` already has the correct structure (`tracking_assignments`)
+  - Daemon code does not use this structure → refactor needed
+- **📝 Plan file updated**: Phase 4D complete section
+  - Refactored architecture: `self.consist_data` dict instead of hardcoded variables
+  - Generic `_update_gate_timing(consist_id, lead_pos, rear_pos)` method for ANY consist
+  - Dynamic loop over configured consists (no more hardcoding)
+  - 7 implementation steps documented
+- **📋 CLAUDE.md updated**: Roadmap clarified
   - Task 4.1: Video Performance (frame queue) 🧪 IN TEST
   - Task 4.2: Generic Refactor 📋 BLOCKED BY 4.1
-  - Phase 4B/4C: BLOCKED fino a completamento Task 4.1 e 4.2
-- **⏭️ Next**: Test video lag fix (Task 4.1), poi procedere con refactor (Task 4.2)
-- **Stima**: ~2-3 ore implementazione Task 4.2 dopo test OK
+  - Phase 4B/4C: BLOCKED until Task 4.1 and 4.2 are completed
+- **⏭️ Next**: Test video lag fix (Task 4.1), then proceed with the refactor (Task 4.2)
+- **Estimate**: ~2-3 hours to implement Task 4.2 after tests pass
 
-### 2025-01-01 (sera) - 🎯 **VIDEO LAG FIX CRITICO**
-- **🐛 ROOT CAUSE IDENTIFICATA**: Dual VideoCapture RTSP contention
-  - **Problema**: 1s+ video freeze quando entrambe le loco attraversano gate (Δt calculation)
-  - **Causa**: `tracking_daemon.py` + `video_feed.py` entrambi con `cv2.VideoCapture(RTSP_URL)` sullo stesso stream
-  - **Contesa**: Camera Tapo serve 2 client concorrenti → buffering → lag inaccettabile
-- **✅ SOLUZIONE**: Frame Queue Sharing (asyncio.Queue)
-  - **Architettura PRIMA**: Daemon (subprocess) + Video Feed → 2 VideoCapture separati ❌
-  - **Architettura DOPO**: Daemon (asyncio.Task) → single VideoCapture → frame queue → Video Feed ✅
-  - **Refactor TrackingManager**: Da subprocess a in-process asyncio.Task per memoria condivisa
-  - **Daemon**: `asyncio.Queue(maxsize=2)` + `queue.put_nowait(frame.copy())` dopo YOLO
-  - **Video Feed**: Rimosso VideoCapture, convertito async generator, legge da queue con timeout 2s
-- **🚀 BENEFICI**:
+### 2026-01-01 (evening) - 🎯 **CRITICAL VIDEO LAG FIX**
+- **🐛 ROOT CAUSE IDENTIFIED**: Dual VideoCapture RTSP contention
+  - **Problem**: 1s+ video freeze when both locos cross a gate (Δt calculation)
+  - **Cause**: `tracking_daemon.py` + `video_feed.py` both with `cv2.VideoCapture(RTSP_URL)` on the same stream
+  - **Contention**: Tapo camera serves 2 concurrent clients → buffering → unacceptable lag
+- **✅ SOLUTION**: Frame Queue Sharing (asyncio.Queue)
+  - **Architecture BEFORE**: Daemon (subprocess) + Video Feed → 2 separate VideoCaptures ❌
+  - **Architecture AFTER**: Daemon (asyncio.Task) → single VideoCapture → frame queue → Video Feed ✅
+  - **TrackingManager Refactor**: From subprocess to in-process asyncio.Task for shared memory
+  - **Daemon**: `asyncio.Queue(maxsize=2)` + `queue.put_nowait(frame.copy())` after YOLO
+  - **Video Feed**: Removed VideoCapture, converted to async generator, reads from queue with 2s timeout
+- **🚀 BENEFITS**:
   - ✅ Zero RTSP contention (single VideoCapture)
-  - ✅ Frame letto una volta, usato due volte (efficiente)
-  - ✅ Video feed legge da memory queue (non RTSP) → no lag
-  - ✅ Backpressure: queue full → skip frame (no accumulo lag)
-  - ✅ Startup immediato (no fork processo, accesso diretto frame_queue)
+  - ✅ Frame read once, used twice (efficient)
+  - ✅ Video feed reads from memory queue (not RTSP) → no lag
+  - ✅ Backpressure: queue full → skip frame (no lag accumulation)
+  - ✅ Immediate startup (no process fork, direct frame_queue access)
 - **📊 SUBPROCESS vs ASYNCIO.TASK**:
-  - **Subprocess**: memoria separata, IPC overhead 5-10ms/frame, isolamento crash
-  - **Asyncio.Task**: memoria condivisa, zero overhead, GIL non problema (YOLO/OpenCV rilasciano GIL)
-  - **Scelta**: asyncio.Task perfetto per frame sharing (requirement chiave)
-- **📝 File modificati**:
-  - `backend/tracking_daemon.py` - Aggiunto `asyncio.Queue(maxsize=2)`, push frame dopo YOLO
-  - `backend/video_feed.py` - Rimosso VideoCapture, convertito async generator, legge da queue
-  - `backend/main.py` - Wire `daemon.frame_queue` a video_feed endpoint, imports cv2/numpy
-  - `backend/tracking_manager.py` - Da subprocess a asyncio.Task (in-process daemon)
-- **🧪 TESTING**: Video NON freeze durante Δt calculation, solo 1 connessione RTSP attiva
+  - **Subprocess**: separate memory, IPC overhead 5-10ms/frame, crash isolation
+  - **Asyncio.Task**: shared memory, zero overhead, GIL not a problem (YOLO/OpenCV release the GIL)
+  - **Choice**: asyncio.Task perfect for frame sharing (key requirement)
+- **📝 Files modified**:
+  - `backend/tracking_daemon.py` - Added `asyncio.Queue(maxsize=2)`, push frame after YOLO
+  - `backend/video_feed.py` - Removed VideoCapture, converted to async generator, reads from queue
+  - `backend/main.py` - Wire `daemon.frame_queue` to video_feed endpoint, imports cv2/numpy
+  - `backend/tracking_manager.py` - From subprocess to asyncio.Task (in-process daemon)
+- **🧪 TESTING**: Video does NOT freeze during Δt calculation, only 1 active RTSP connection
 
-### 2025-01-01 (pomeriggio) - 🔧 **STANDALONE SCRIPT ALIGNMENT**
-- **🎯 Allineamento yolo track con daemon**: Centralized Δt calculation
-  - **Problema**: Standalone aveva 4 calcoli inline Δt (race conditions, valori multipli per frame)
-  - **Soluzione**: Refactor per matching esatto architettura daemon
-  - **4 detection points**: salvano SOLO timestamp (no calcoli inline)
-  - **Funzione centralizzata**: `calculate_delta_t_centralized()` - 2 check cross-gate (non 4!)
-  - **Spam reduction**: throttling warnings (Δ>1s o 5s) con `last_ignored_delta_t1/2`
-  - **max_delta_t threshold**: 15s caricato da gate_config.json (consistente daemon)
-- **✅ BENEFICI**:
-  - Elimina race conditions (niente più timestamp misti da lap diversi)
-  - Un solo calcolo Δt per frame (non 4 conflittuali)
-  - Parità esatta comportamento daemon/standalone
-  - Filtraggio corretto valori impossibili (±19s ora ignorati)
-- **📝 File modificati**:
-  - `scripts/track_consist_yolo.py` - Centralized calculation + spam reduction (+86 righe, -64 inline)
+### 2026-01-01 (afternoon) - 🔧 **STANDALONE SCRIPT ALIGNMENT**
+- **🎯 Aligning yolo track with daemon**: Centralized Δt calculation
+  - **Problem**: Standalone had 4 inline Δt calculations (race conditions, multiple values per frame)
+  - **Solution**: Refactor to exactly match the daemon architecture
+  - **4 detection points**: save ONLY timestamps (no inline calculations)
+  - **Centralized function**: `calculate_delta_t_centralized()` - 2 cross-gate checks (not 4!)
+  - **Spam reduction**: throttling warnings (Δ>1s or 5s) with `last_ignored_delta_t1/2`
+  - **max_delta_t threshold**: 15s loaded from gate_config.json (consistent with daemon)
+- **✅ BENEFITS**:
+  - Eliminates race conditions (no more mixed timestamps from different laps)
+  - Only one Δt calculation per frame (not 4 conflicting ones)
+  - Exact behaviour parity between daemon/standalone
+  - Correct filtering of impossible values (±19s now ignored)
+- **📝 Files modified**:
+  - `scripts/track_consist_yolo.py` - Centralized calculation + spam reduction (+86 lines, -64 inline)
 
-### 2025-12-31 (tarda sera) - ⚙️ **THRESHOLD CENTRALIZATION**
-- **🎯 Problema identificato**: Timing thresholds hardcoded in 4 posti diversi
-  - `backend/tracking_daemon.py` - thresholds per calcolo status daemon
-  - `scripts/track_consist_yolo.py` - thresholds per standalone script
-  - `web/src/components/DeltaTStatsPanel.jsx` - thresholds per UI React
-  - `backend/main.py` - thresholds per video overlay callback ← **BUG scoperto ultimo!**
-- **✅ SOLUZIONE**: Single source of truth in `gate_config.json`
-  - Aggiunta sezione `timing_thresholds: {normal: 1.0, warning: 2.0}` al config
-  - Backend/daemon/script: caricano da file all'avvio
-  - Frontend: riceve thresholds via WebSocket dal daemon
-  - Video overlay: usa thresholds caricati nel backend startup
-- **🔧 Refactor costanti**: Centralizzate defaults in `backend/main.py`
-  - `DEFAULT_TIMING_THRESHOLDS` - fallback se gate_config.json mancante
-  - `DEFAULT_CONTROLLER` - template controller vuoto
-  - Pattern Path robusto: `Path(__file__).parent.parent / 'gate_config.json'`
-- **🎯 Scoperta Tracking**: Funziona SEMPRE (indipendente da DCC/Virtual Mode)
-  - DCC Mode (CV19 = 11): Δt monitoring attivo, speed compensation **disabilitato**
-  - Virtual Mode (CV19 = 0): Δt monitoring attivo, speed compensation **abilitato**
-  - CV19 toggle testato: valori tornano a 11 correttamente
+### 2025-12-31 (late evening) - ⚙️ **THRESHOLD CENTRALIZATION**
+- **🎯 Problem identified**: Timing thresholds hardcoded in 4 different places
+  - `backend/tracking_daemon.py` - thresholds for daemon status calculation
+  - `scripts/track_consist_yolo.py` - thresholds for standalone script
+  - `web/src/components/DeltaTStatsPanel.jsx` - thresholds for React UI
+  - `backend/main.py` - thresholds for video overlay callback ← **BUG discovered last!**
+- **✅ SOLUTION**: Single source of truth in `gate_config.json`
+  - Added `timing_thresholds: {normal: 1.0, warning: 2.0}` section to the config
+  - Backend/daemon/script: load from file at startup
+  - Frontend: receives thresholds via WebSocket from the daemon
+  - Video overlay: uses thresholds loaded at backend startup
+- **🔧 Constants refactor**: Defaults centralized in `backend/main.py`
+  - `DEFAULT_TIMING_THRESHOLDS` - fallback if gate_config.json is missing
+  - `DEFAULT_CONTROLLER` - empty controller template
+  - Robust Path pattern: `Path(__file__).parent.parent / 'gate_config.json'`
+- **🎯 Tracking Finding**: Works ALWAYS (independent of DCC/Virtual Mode)
+  - DCC Mode (CV19 = 11): Δt monitoring active, speed compensation **disabled**
+  - Virtual Mode (CV19 = 0): Δt monitoring active, speed compensation **enabled**
+  - CV19 toggle tested: values return to 11 correctly
 - **📝 UI Decision**: Label "Speed compensation enabled/disabled"
-  - Chiaro per utente: enabled = correzioni attive, disabled = solo monitoring
-  - Icona: **`fa-gauge-high`** (tachimetro - tema ferroviario perfetto)
-  - Da implementare in Phase 4B insieme a Virtual Mode auto-compensation
-- **📝 File modificati**:
-  - `backend/main.py` - Caricamento thresholds + constants refactor
-  - `gate_config.json` - Aggiunta sezione `timing_thresholds`
-  - Tutti i 4 componenti ora usano stesso config → zero duplicazione!
+  - Clear to the user: enabled = corrections active, disabled = monitoring only
+  - Icon: **`fa-gauge-high`** (speedometer - perfect railway theme)
+  - To be implemented in Phase 4B together with Virtual Mode auto-compensation
+- **📝 Files modified**:
+  - `backend/main.py` - Thresholds loading + constants refactor
+  - `gate_config.json` - Added `timing_thresholds` section
+  - All 4 components now use the same config → zero duplication!
 
-### 2025-12-30 (pomeriggio)
-- **🎯 Milestone distance-based tracking**: Preservato lavoro completo
+### 2025-12-30 (afternoon)
+- **🎯 Milestone distance-based tracking**: Complete work preserved
   - Commit: `810404b` - "milestone: distance-based tracking v1 (complete)"
   - C11: 217 samples (15.4% co-visibility)
-  - Conclusione: funziona per C11, NON per C10
-- **♻️ Refactor co-visibility tracking**: Pivot strategico da distance a timing
-  - Rimosso distance calculation (-170 righe)
-  - Aggiunto co-visibility counters (+54 righe)
-  - Netto: -116 righe, codice più leggero
-- **🎯 Strategia timing-based RIVISTA: Co-Presence Timing**
-  - **C11**: 2 gate rettangolari condivisi (entrambe loco attraversano entrambi)
+  - Conclusion: works for C11, NOT for C10
+- **♻️ Co-visibility tracking refactor**: Strategic pivot from distance to timing
+  - Removed distance calculation (-170 lines)
+  - Added co-visibility counters (+54 lines)
+  - Net: -116 lines, lighter code
+- **🎯 Timing-based Strategy REVISED: Co-Presence Timing**
+  - **C11**: 2 shared rectangular gates (both locos cross both)
   - Δt = timestamp_loco7 - timestamp_loco8
-  - Obiettivo: Δt ≈ 0 (passaggio quasi contemporaneo)
-- **⚙️ Reference Loco Strategy** (CRITICO per Auto CV Adjust)
-  - Reference: Loco 8 (ESU stabile) - MAI toccare
-  - Adjust: Loco 7 (Hornby instabile) - sempre aggiustare
+  - Goal: Δt ≈ 0 (nearly simultaneous passage)
+- **⚙️ Reference Loco Strategy** (CRITICAL for Auto CV Adjust)
+  - Reference: Loco 8 (stable ESU) - NEVER touch
+  - Adjust: Loco 7 (unstable Hornby) - always adjust
 
-### 2025-12-30 (sera)
-- **🎯 Phase 4: Gate Timing Detection COMPLETATA**: Cross-gate timing implementato per C11
-  - Gate 1 posizione aggiornata: Y 293→213 (spostato 80px più in alto)
-  - **Fix critico Δt**: "Fresh timestamps" logic - calcola solo con timestamp post-ultimo-Δt
-  - Session summary al quit: durata, frames, crossing count, ultimo Δt
-  - Log immediate commentati (solo periodic summary + 🚪 crossing logs attivi)
-- **🎨 Fix colori OpenCV**: Risolti problemi leggibilità
-  - **Regola**: cv2.putText() NON supporta Unicode/emoji - solo ASCII
-  - Loco 8 marker: blu→rosso brillante (0,0,255 BGR)
-  - Δt waiting text: grigio→bianco per leggibilità
-- **📦 Gate Config JSON Integration COMPLETATA**: Sistema data-driven completo
-  - Rimossi GATE_1/GATE_2 hardcoded, sostituiti con `self.gates[1]` e `self.gates[2]`
+### 2025-12-30 (evening)
+- **🎯 Phase 4: Gate Timing Detection COMPLETED**: Cross-gate timing implemented for C11
+  - Gate 1 position updated: Y 293→213 (moved 80px higher)
+  - **Critical Δt fix**: "Fresh timestamps" logic - calculates only with timestamps after the last Δt
+  - Session summary on quit: duration, frames, crossing count, last Δt
+  - Immediate logs commented out (only periodic summary + 🚪 crossing logs active)
+- **🎨 OpenCV color fixes**: Readability problems solved
+  - **Rule**: cv2.putText() does NOT support Unicode/emoji - ASCII only
+  - Loco 8 marker: blue→bright red (0,0,255 BGR)
+  - Δt waiting text: grey→white for readability
+- **📦 Gate Config JSON Integration COMPLETED**: Complete data-driven system
+  - Removed hardcoded GATE_1/GATE_2, replaced with `self.gates[1]` and `self.gates[2]`
   - Interactive editing: drag & drop, resize 10px, rotation, save with S
-  - Fix pause mode: UI sempre attiva (P, M, C funzionano)
-  - Fix gate selection: click→edit existing gates
-  - Save warnings: no auto-save al quit (solo log console)
-- **✅ Decisione Strategica: 2 gate obbligatori per OGNI consist**
-  - Approccio standardizzato (Opzione A): co-presence timing + cross-validation
-  - C11: già implementato con 2 gate (G1, G2)
-  - C10: userà stesso approccio (gate_ids: [3, 4] da configurare)
-  - Vantaggi: check frequente, robusto, codice uniforme
+  - Pause mode fix: UI always active (P, M, C work)
+  - Gate selection fix: click→edit existing gates
+  - Save warnings: no auto-save on quit (console log only)
+- **✅ Strategic Decision: 2 mandatory gates for EVERY consist**
+  - Standardized approach (Option A): co-presence timing + cross-validation
+  - C11: already implemented with 2 gates (G1, G2)
+  - C10: will use the same approach (gate_ids: [3, 4] to be configured)
+  - Advantages: frequent check, robust, uniform code
 
-### 2025-01-02
-- **🖥️ GPU Deployment Guide COMPLETATA**: Documentazione completa Windows deployment
-  - Setup SSH passwordless su PC Windows (OpenSSH Server)
-  - Configurazione per utenti amministratori (`C:\ProgramData\ssh\administrators_authorized_keys`)
-  - Network setup: IP locale + Tailscale Serve
+### 2026-01-02
+- **🖥️ GPU Deployment Guide COMPLETED**: Complete Windows deployment documentation
+  - Passwordless SSH setup on Windows PC (OpenSSH Server)
+  - Configuration for administrator users (`C:\ProgramData\ssh\administrators_authorized_keys`)
+  - Network setup: local IP + Tailscale Serve
   - Python + CUDA Toolkit installation guide
   - PowerShell functions: `z21-backend`, `z21-deploy`
   - Git branch strategy: develop (Mac) vs main (PC production)
-- **✅ Production Mode Backend**: Conditional frontend serving implementato
-  - `backend/main.py`: StaticFiles mount se `web/dist/` esiste
-  - Development mode (Mac): Vite HMR porta 5173, dist/ NON esiste
-  - Production mode (PC): `npm run build` genera dist/, FastAPI serve tutto porta 8000
-  - Detection automatico modalità con console output
-  - Route `/` riservata per frontend, API su `/api/status`
-- **🔑 SSH Setup PC Windows COMPLETATO** (session live):
-  - OpenSSH Server installato via Settings GUI
-  - Servizio configurato automatic startup
-  - SSH passwordless funzionante: Mac → PC senza password
-  - Fix permessi `administrators_authorized_keys` per utenti admin
-  - Test connessione: ✅ `ssh user@192.168.1.3` senza password
-- **📄 Guida accessibile via Tailscale**:
-  - File copiato in `web/public/GPU_DEPLOYMENT.md`
-  - HTML wrapper con markdown rendering: `GPU_DEPLOYMENT.html`
-  - Accesso: `https://hostname.tailXXXXXX.ts.net/GPU_DEPLOYMENT.html`
-- **🎯 Status GPU Deployment**: Step 1 (SSH) completato, resto pianificato
-  - ✅ Step 1: SSH passwordless - COMPLETATO
-  - ⏳ Step 2: Network/Tailscale (opzionale, IP locale già funziona)
+- **✅ Production Mode Backend**: Conditional frontend serving implemented
+  - `backend/main.py`: StaticFiles mount if `web/dist/` exists
+  - Development mode (Mac): Vite HMR port 5173, dist/ does NOT exist
+  - Production mode (PC): `npm run build` generates dist/, FastAPI serves everything on port 8000
+  - Automatic mode detection with console output
+  - Route `/` reserved for frontend, API on `/api/status`
+- **🔑 Windows PC SSH Setup COMPLETED** (live session):
+  - OpenSSH Server installed via Settings GUI
+  - Service configured for automatic startup
+  - Passwordless SSH working: Mac → PC without a password
+  - `administrators_authorized_keys` permissions fix for admin users
+  - Connection test: ✅ `ssh user@192.168.1.3` without a password
+- **📄 Guide accessible via Tailscale**:
+  - File copied to `web/public/GPU_DEPLOYMENT.md`
+  - HTML wrapper with markdown rendering: `GPU_DEPLOYMENT.html`
+  - Access: `https://hostname.tailXXXXXX.ts.net/GPU_DEPLOYMENT.html`
+- **🎯 Status GPU Deployment**: Step 1 (SSH) completed, the rest planned
+  - ✅ Step 1: SSH passwordless - COMPLETED
+  - ⏳ Step 2: Network/Tailscale (optional, local IP already works)
   - ⏳ Step 3: Python + CUDA installation
   - ⏳ Step 4: Clone repository + dependencies
-  - ⏳ Step 5: Production deployment con `z21-deploy`
+  - ⏳ Step 5: Production deployment with `z21-deploy`
 - **♻️ REFACTOR CONFIG NAMING**: `gate_config.json` → `config.json`
-  - Nome più generico (contiene gates, FPS, thresholds, debug, reference locos, etc.)
-  - **Sostituiti** in tutto il progetto:
+  - More generic name (it contains gates, FPS, thresholds, debug, reference locos, etc.)
+  - **Replaced** throughout the project:
     - `GATE_CONFIG_PATH` → `CONFIG_PATH`
     - `load_gate_config()` → `load_config()`
     - `save_gate_config()` → `save_config()`
-    - Variabile `gate_config` → `config`
-  - **Files modificati**: 5 Python (backend + scripts) + 1 rename (88% similarity)
+    - `gate_config` variable → `config`
+  - **Files modified**: 5 Python (backend + scripts) + 1 rename (88% similarity)
   - Commit: `28835b0` - "refactor: rename gate_config.json → config.json + debug mode"
-- **🔇 DEBUG Mode IMPLEMENTATO**: Console logging intelligente
+- **🔇 DEBUG Mode IMPLEMENTED**: Smart console logging
   - Flag `debug.enabled` in `config.json` (default: false)
-  - **SEMPRE visibili** (debug=false): startup, gate crossing (🚦🚪), warnings (⚠️), mode changes (🔄⏸️)
-  - **Soppressi** (debug=false): YOLO pause/resume verbose (🔇🔊)
-  - **Files modificati**: `backend/tracking_daemon.py` + `config.json`
-  - Goal: log puliti per production, verbose solo se necessario
+  - **ALWAYS visible** (debug=false): startup, gate crossing (🚦🚪), warnings (⚠️), mode changes (🔄⏸️)
+  - **Suppressed** (debug=false): YOLO pause/resume verbose (🔇🔊)
+  - **Files modified**: `backend/tracking_daemon.py` + `config.json`
+  - Goal: clean logs for production, verbose only when needed
 
-### 2025-01-03
-- **♻️ CONFIG.JSON REFACTOR COMPLETO**: Riorganizzazione struttura per maggiore chiarezza
-  - **Problema identificato**: Configurazione frammentata e disorganizzata
-    - Gates in cima (meno importante)
-    - `tracking_assignments` conteneva consists ma `reference_locos` separato
-    - Debug in fondo (dovrebbe essere prioritario)
-    - Mix di `_comment` e `notes` (inconsistente)
-  - **Nuova struttura gerarchica**:
+### 2026-01-03
+- **♻️ COMPLETE CONFIG.JSON REFACTOR**: Structure reorganized for greater clarity
+  - **Problem identified**: Fragmented and disorganized configuration
+    - Gates at the top (less important)
+    - `tracking_assignments` held consists but `reference_locos` was separate
+    - Debug at the bottom (it should be a priority)
+    - Mix of `_comment` and `notes` (inconsistent)
+  - **New hierarchical structure**:
     ```json
     {
       "debug": { ... },           // TOP: priorità massima
@@ -2244,112 +2244,112 @@ First attempt (`506c03c`) synced daemon when client connects:
       }
     }
     ```
-  - **Path changes** (tutti i file aggiornati):
+  - **Path changes** (all files updated):
     - `config['tracking_assignments']` → `config['consists']`
     - `config['reference_locos'][id]` → `config['consists'][id]['reference']`
     - `config['timing_thresholds']` → `config['tracking']['timing_thresholds']`
     - `config['tracking_fps']` → `config['tracking']['fps']`
-  - **Files modificati** (7 totali):
-    - `config.json` - struttura riorganizzata
-    - `backend/main.py` - tutti gli endpoint API aggiornati
+  - **Files modified** (7 total):
+    - `config.json` - structure reorganized
+    - `backend/main.py` - all API endpoints updated
     - `backend/roster_loader.py` - load_consists_from_config()
     - `backend/z21_manager.py` - _load_persisted_state() + _save_persisted_state()
     - `backend/tracking_daemon.py` - config loading + reference_locos extraction
     - `backend/video_feed.py` - FPS loading
     - `scripts/track_consist_yolo.py` - standalone script
-  - **Vantaggi**:
-    - ✅ Ordine logico: debug → consists → gates → tracking
-    - ✅ Consolidamento: reference dentro ogni consist (no più frammentazione)
-    - ✅ Semantic grouping: fps + timing_thresholds sotto "tracking"
-    - ✅ Naming consistente: solo "notes" (eliminato `_comment`)
+  - **Advantages**:
+    - ✅ Logical order: debug → consists → gates → tracking
+    - ✅ Consolidation: reference inside each consist (no more fragmentation)
+    - ✅ Semantic grouping: fps + timing_thresholds under "tracking"
+    - ✅ Consistent naming: only "notes" (`_comment` removed)
     - ✅ Zero backward compatibility code (config.json in git, synced to PC)
-  - **Decisione**: NO backward compatibility (config su git e sincronizzato su PC)
+  - **Decision**: NO backward compatibility (config in git and synced to PC)
 
-### 2025-12-30 (mattina)
-- **🚂 YOLO Training v3 completato**: Model custom per 4 locomotive
-  - Dataset: 137 immagini, training 4 minuti Colab GPU
+### 2025-12-30 (morning)
+- **🚂 YOLO Training v3 completed**: Custom model for 4 locomotives
+  - Dataset: 137 images, 4-minute training on Colab GPU
   - mAP50 = 80.7% accuracy ✅
   - Model deployed: `BiancAlice_v3.pt`
-  - Classi: 1_Gr675_017, 5_D645_014, 7_E656_239, 8_E444_056
-- **⚠️ CRITICAL**: DCC address (CV1) come prefisso classe
-  - MAI cambiare CV1 dopo training YOLO (rompe tutto)
-- **📹 YOLO Workflow completo**: Pipeline end-to-end implementata
-- **🎯 YOLO Tracking Test Completato**: Tutte e 4 locomotive detectate ✅
+  - Classes: 1_Gr675_017, 5_D645_014, 7_E656_239, 8_E444_056
+- **⚠️ CRITICAL**: DCC address (CV1) as class prefix
+  - NEVER change CV1 after YOLO training (it breaks everything)
+- **📹 Complete YOLO Workflow**: End-to-end pipeline implemented
+- **🎯 YOLO Tracking Test Completed**: All 4 locomotives detected ✅
   - Confidence scores: 0.60-0.92
   - Distance measurement: 909.7px average (30 samples)
-- **📐 Decisione Calibrazione**: Usare pixel direttamente (no cm conversion)
-  - Camera grandangolo con distorsione fish-eye
-  - Pixel/cm varia con distanza
-- **✅ SOLUZIONE: Homography Perspective Correction**
-  - Frame corretto: 600x1200px
-  - Scala costante: 6 px/cm ovunque
-  - Test completato: correzione verificata
+- **📐 Calibration Decision**: Use pixels directly (no cm conversion)
+  - Wide-angle camera with fish-eye distortion
+  - Pixel/cm varies with distance
+- **✅ SOLUTION: Homography Perspective Correction**
+  - Corrected frame: 600x1200px
+  - Constant scale: 6 px/cm everywhere
+  - Test completed: correction verified
 
-### 2025-12-29 (sera)
-- **✅ Phase 2: CV Operations Mode - COMPLETATA**
-  - CV WRITE implementato e testato ✅
-  - CV READ implementato (funziona solo ESU) ✅
-- **🚀 Decisione: Adottare YOLO Object Detection**
-  - Motion detection puro non sufficiente
-  - YOLO training processo completo pianificato
+### 2025-12-29 (evening)
+- **✅ Phase 2: CV Operations Mode - COMPLETED**
+  - CV WRITE implemented and tested ✅
+  - CV READ implemented (works with ESU only) ✅
+- **🚀 Decision: Adopt YOLO Object Detection**
+  - Pure motion detection not sufficient
+  - Complete YOLO training process planned
 
-### 2025-12-29 (mattina)
-- **🎛️ Scalable UI (Phase 1)**: Controller dinamici implementati
-  - Pulsante [+] aggiungi controller
-  - Controller rimovibili, supporto N pannelli
-- **🔄 Multi-Device Sync via WebSocket**: Sincronizzazione real-time
-- **🐛 Fix WebSocket race condition** (CRITICO)
-  - Soluzione: 50ms delay tra broadcast
-- **⚡ Performance optimizations**: Fix hover lag e scroll glitch
+### 2025-12-29 (morning)
+- **🎛️ Scalable UI (Phase 1)**: Dynamic controllers implemented
+  - [+] button to add a controller
+  - Removable controllers, support for N panels
+- **🔄 Multi-Device Sync via WebSocket**: Real-time synchronization
+- **🐛 Fix WebSocket race condition** (CRITICAL)
+  - Solution: 50ms delay between broadcasts
+- **⚡ Performance optimizations**: Fix hover lag and scroll glitch
 
 ### 2025-12-28
 - **🎨 Function button styling refinement**
-- **🔴 Indicatori dot color-coded**
-- **🐛 Safari Mac animation bug RISOLTO**
-  - Root cause: rimozione shadow/animation da elementi transition-all
+- **🔴 Color-coded dot indicators**
+- **🐛 Safari Mac animation bug FIXED**
+  - Root cause: shadow/animation removal from transition-all elements
 
 ---
 
 ## Recent Changelog (2025-12-25 → 2025-12-27)
 
 ### 2025-12-27
-- **🔧 Decoder sostituzione E444 056**: ESU LokPilot 5 DCC
-- **📝 Cambio indirizzo E656 182**: Address 3 → 2
+- **🔧 E444 056 Decoder Replacement**: ESU LokPilot 5 DCC
+- **📝 E656 182 Address Change**: Address 3 → 2
 
-### 2025-12-26 (Santo Stefano)
-- **🎯 Mobile overflow RISOLTO**: Dropdown fix definitivo
-- **✅ Tailscale Serve confermato permanente**
+### 2025-12-26 (Boxing Day)
+- **🎯 Mobile overflow FIXED**: Definitive dropdown fix
+- **✅ Tailscale Serve confirmed permanent**
 
-### 2025-12-25 (Natale) 🎄
-- **Z21 Health Monitoring implementato**
-- **Header UI migliorato**: Icone Font Awesome
-- **Tailscale HTTPS support**: Dashboard accessibile via Tailscale
-- **Favicon aggiornato**: Icona treno
+### 2025-12-25 (Christmas) 🎄
+- **Z21 Health Monitoring implemented**
+- **Header UI improved**: Font Awesome icons
+- **Tailscale HTTPS support**: Dashboard accessible via Tailscale
+- **Favicon updated**: Train icon
 
 ---
 
 ## Failed Experiments Archive
 
-### Esperimenti Phase 3 (2025-12-29 sera) - SOSPESA
+### Phase 3 Experiments (2025-12-29 evening) - SUSPENDED
 
-**Status**: ❌ **Phase 3 SOSPESA** - approccio motion detection puro non praticabile
+**Status**: ❌ **Phase 3 SUSPENDED** - pure motion detection approach not feasible
 
-#### Hardware Setup Testato
+#### Hardware Setup Tested
 - **Camera**: Tapo IP camera (192.168.1.4:554/stream2 - 720P)
-- **Connessione**: RTSP stream via OpenCV (cv2.VideoCapture)
-- **Snapshot test**: ✅ Funzionante, layout plastico visibile
+- **Connection**: RTSP stream via OpenCV (cv2.VideoCapture)
+- **Snapshot test**: ✅ Working, layout visible
 
-#### Camera Setup e Prospettiva
+#### Camera Setup and Perspective
 
-**Posizione camera**: Lato corto del plastico (inquadratura laterale, NON top-down)
+**Camera position**: Short side of the layout (side view, NOT top-down)
 
-**Orientamento frame**:
-- **BASSO del frame** (bottom, y alto) = VICINO alla camera (primo piano)
-- **ALTO del frame** (top, y basso) = LONTANO dalla camera (sfondo, ~2 metri)
+**Frame orientation**:
+- **BOTTOM of the frame** (bottom, high y) = CLOSE to the camera (foreground)
+- **TOP of the frame** (top, low y) = FAR from the camera (background, ~2 meters)
 
-**⚠️ PROBLEMA CRITICO: Distorsione Prospettiva**
+**⚠️ CRITICAL PROBLEM: Perspective Distortion**
 
-La distanza fisica costante sul plastico NON corrisponde a pixel costanti:
+A constant physical distance on the layout does NOT correspond to constant pixels:
 ```
 Frame Y=0 (top)    → Lontano dalla camera → 50cm físico = ~500px
           ↓
@@ -2358,14 +2358,14 @@ Frame Y=0 (top)    → Lontano dalla camera → 50cm físico = ~500px
 Frame Y=720 (bottom) → Vicino alla camera → 50cm físico = ~800px
 ```
 
-**Conseguenze**:
-- **Misure in pixel NON affidabili** per distanza fisica senza correzione prospettiva
-- Locomotive a diverse altezze del frame hanno scale px/cm diverse
-- 909px baseline primo test vs 1007px secondo test potrebbero dipendere da profondità nel frame, NON da posizioni iniziali
+**Consequences**:
+- **Pixel measurements NOT reliable** for physical distance without perspective correction
+- Locomotives at different frame heights have different px/cm scales
+- 909px baseline first test vs 1007px second test could depend on depth in the frame, NOT on starting positions
 
-**✅ SOLUZIONE IMPLEMENTATA: Homography Correction con OpenCV**
+**✅ SOLUTION IMPLEMENTED: Homography Correction with OpenCV**
 
-**Punti calibrazione misurati** (2025-12-30):
+**Calibration points measured** (2025-12-30):
 ```python
 # Source points (quadrilatero distorto nel frame originale 1280x720)
 SRC_POINTS = np.float32([
@@ -2376,208 +2376,208 @@ SRC_POINTS = np.float32([
 ])
 ```
 
-**Frame corretto** (perspective transform):
-- **Dimensioni**: 600x1200 px
-- **Scala**: **6 px/cm costante ovunque** nel frame
-- **Area visibile**: 1m x 2m (include plastico + binari sotto)
-- **Proporzioni**: **1:2** (perfette!)
+**Corrected frame** (perspective transform):
+- **Dimensions**: 600x1200 px
+- **Scale**: **6 px/cm constant everywhere** in the frame
+- **Visible area**: 1m x 2m (includes layout + tracks below)
+- **Proportions**: **1:2** (perfect!)
 
-**Estensione**: I punti P3-P4 vengono estesi del 30% verso Y=720 per includere binari sotto il bordo plastico
+**Extension**: Points P3-P4 are extended by 30% toward Y=720 to include tracks below the layout edge
 
-**Test effettuato**: ✅ Correzione prospettica verificata come corretta
-**Script**: `test_perspective_correction.py` - visualizza frame originale + frame corretto con griglia
+**Test performed**: ✅ Perspective correction verified as correct
+**Script**: `test_perspective_correction.py` - displays original frame + corrected frame with grid
 
-**Residual distortion**: Camera Tapo ha curvatura di campo (fish-eye) - homography NON corregge distorsione radiale lente (solo prospettiva). Errore residuo stimato: 5-10% (accettabile per drift monitoring).
+**Residual distortion**: Tapo camera has field curvature (fish-eye) - homography does NOT correct lens radial distortion (only perspective). Estimated residual error: 5-10% (acceptable for drift monitoring).
 
-**Status**: ✅ COMPLETATO - pronto per integrazione in track_consist_yolo.py
+**Status**: ✅ COMPLETE - ready for integration in track_consist_yolo.py
 
-#### Approcci Sperimentati
+#### Approaches Tried
 
-**1. Motion Detection con Pattern Analysis** (`track_consist.py`)
-- Background subtraction MOG2 + scoring multi-marker
-- Analisi tetti (luminosità), pantografi rossi, pattern carrozze
-- **Problema**: Troppo complesso, detection instabile
-- **Risultato**: Funziona solo angolo basso-dx, resto tracciato inaffidabile
+**1. Motion Detection with Pattern Analysis** (`track_consist.py`)
+- Background subtraction MOG2 + multi-marker scoring
+- Roof analysis (brightness), red pantographs, coach patterns
+- **Problem**: Too complex, unstable detection
+- **Result**: Works only in the bottom-right corner, the rest tracked unreliably
 
-**2. Calcolo Vettore Direzione** (per tracciato ovale)
-- Position tracking (5 frames) → calcolo delta_x, delta_y
-- Analisi estremità bounding box in base a direzione movimento
-- LEFT/RIGHT/UP/DOWN → locomotiva sul bordo corretto
-- **Problema**: Aggiunto complessità senza miglioramenti
-- **Risultato**: Detection peggiorata, troppa logica
+**2. Direction Vector Calculation** (for the oval track)
+- Position tracking (5 frames) → compute delta_x, delta_y
+- Bounding box end analysis based on movement direction
+- LEFT/RIGHT/UP/DOWN → locomotive on the correct edge
+- **Problem**: Added complexity without improvements
+- **Result**: Detection got worse, too much logic
 
-**3. Ottimizzazioni Background Subtractor**
-- Provato `varThreshold=60` (meno sensibile)
-- Provato `learningRate=0.001` (update lento)
-- Provato kernel morphology `(11,11)` (pulizia aggressiva)
-- **Problema**: Alcuni config causavano crash, nessun miglioramento significativo
+**3. Background Subtractor Optimizations**
+- Tried `varThreshold=60` (less sensitive)
+- Tried `learningRate=0.001` (slow update)
+- Tried morphology kernel `(11,11)` (aggressive cleanup)
+- **Problem**: Some configs caused crashes, no significant improvement
 
-**4. Versione Minimalista** (`track_consist_v2.py`)
-- Solo motion detection puro: MOG2 + area filtering
-- Prende 2 oggetti più grandi → pallini sui centri
-- `varThreshold=60` per ridurre rumore
-- **Risultato**: Stabile ma non migliore della v1, serve a poco
+**4. Minimalist Version** (`track_consist_v2.py`)
+- Pure motion detection only: MOG2 + area filtering
+- Takes the 2 largest objects → dots on the centers
+- `varThreshold=60` to reduce noise
+- **Result**: Stable but no better than v1, of little use
 
-#### Problemi Identificati
+#### Problems Identified
 
-1. **Motion detection troppo sensibile**
-   - Troppo "bianco" nella maschera debug (rumore di fondo)
-   - Flash periodici quando MOG2 aggiorna background model
-   - Rileva case, edifici, elementi statici del plastico
+1. **Motion detection too sensitive**
+   - Too much "white" in the debug mask (background noise)
+   - Periodic flashes when MOG2 updates the background model
+   - Detects houses, buildings, static layout elements
 
-2. **Pallino in coda invece che su locomotiva**
-   - Bounding box include loco + 3 carrozze
-   - Analizzando solo "primi 20%" funziona solo se treno va verso sinistra
-   - Su tracciato ovale: direzioni multiple (LEFT/RIGHT/UP/DOWN)
-   - Calcolo direzione non ha risolto il problema
+2. **Dot on the tail instead of on the locomotive**
+   - Bounding box includes loco + 3 coaches
+   - Analyzing only the "first 20%" works only if the train goes to the left
+   - On an oval track: multiple directions (LEFT/RIGHT/UP/DOWN)
+   - Direction calculation did not solve the problem
 
-3. **Tracking instabile**
-   - Funziona discretamente solo nell'angolo basso-dx (più vicino)
-   - Resto del tracciato: detection persa o errata
-   - Distance measurement inaffidabile (centro-a-centro vs loco-a-loco)
+3. **Unstable tracking**
+   - Works decently only in the bottom-right corner (closest)
+   - Rest of the track: detection lost or wrong
+   - Unreliable distance measurement (center-to-center vs loco-to-loco)
 
-#### Conclusioni
+#### Conclusions
 
-**Il solo motion detection NON è sufficiente** per tracking affidabile su tracciato ovale completo.
+**Motion detection alone is NOT enough** for reliable tracking on the full oval track.
 
-**Motivi**:
-- Background subtraction troppo sensibile a illuminazione, ombre, elementi statici
-- Impossible distinguere lead da rear senza features visive robuste
-- Locomotive + carrozze = bounding box lungo, centro ≠ posizione locomotiva
-- Tracciato ovale = direzioni multiple, pattern analysis complesso
+**Reasons**:
+- Background subtraction too sensitive to lighting, shadows, static elements
+- Impossible to distinguish lead from rear without robust visual features
+- Locomotive + coaches = long bounding box, center ≠ locomotive position
+- Oval track = multiple directions, complex pattern analysis
 
-**Alternative necessarie**:
-- ✅ **Object detection ML** (YOLO/MobileNet) - training custom su locomotive specifiche
-- ✅ **Migliore illuminazione** - LED strip dedicata sopra plastico
-- ✅ **Markers fisici** - QR codes o ArUco markers sulle locomotive
-- ❌ **Solo motion detection** - dimostrato insufficiente
+**Necessary alternatives**:
+- ✅ **ML object detection** (YOLO/MobileNet) - custom training on specific locomotives
+- ✅ **Better lighting** - dedicated LED strip above the layout
+- ✅ **Physical markers** - QR codes or ArUco markers on the locomotives
+- ❌ **Motion detection only** - proven insufficient
 
-**Raccomandazione**: Sospendere Phase 3 fino a disponibilità di:
-1. Webcam USB di qualità (Logitech C920/C922)
-2. Setup illuminazione dedicata
-3. Tempo per training model YOLO custom
+**Recommendation**: Suspend Phase 3 until the following are available:
+1. Quality USB webcam (Logitech C920/C922)
+2. Dedicated lighting setup
+3. Time to train a custom YOLO model
 
-**Files creati**:
-- `scripts/track_consist.py` - versione complessa (motion + scoring) - non funziona
-- `scripts/track_consist_v2.py` - versione minimalista (solo motion) - non migliora
-- `scripts/utils/view_camera.py` - viewer RTSP per test (funzionante)
-- `scripts/utils/calibrate_colors.py` - tool HSV trackbar (creato ma non utile)
-- `scripts/utils/pick_colors_from_image.py` - tool click-to-sample (creato ma non utile)
+**Files created**:
+- `scripts/track_consist.py` - complex version (motion + scoring) - does not work
+- `scripts/track_consist_v2.py` - minimalist version (motion only) - no improvement
+- `scripts/utils/view_camera.py` - RTSP viewer for testing (working)
+- `scripts/utils/calibrate_colors.py` - HSV trackbar tool (created but not useful)
+- `scripts/utils/pick_colors_from_image.py` - click-to-sample tool (created but not useful)
 
 ---
 
 ## Web Dashboard MVP Era (2025-12-24)
 
-### 2025-12-24 (Vigilia di Natale)
-- **🎄 Web Dashboard MVP completato**: Interfaccia web moderna per controllo locomotive
+### 2025-12-24 (Christmas Eve)
+- **🎄 Web Dashboard MVP completed**: Modern web interface for locomotive control
   - **Stack**: Vite 6.0 + React 18.3 + Tailwind CSS v3.4 + FastAPI + WebSocket
-  - **Timeline**: 1 giorno (pianificati 2-3) - più veloce del previsto
-  - **Estetica**: "Control Room Noir" - design industriale dark con accent amber
-- **Frontend implementato** (`/web/`):
-  - Vite build tool con Hot Module Replacement
-  - React componenti: `App.jsx`, `ConsistController.jsx`
-  - Custom hook `useWebSocket.js` per real-time communication
-  - Tailwind CSS v3.4 con tema custom (fonts: Outfit, Manrope, JetBrains Mono)
-  - Responsive design mobile-first (desktop/tablet/phone)
+  - **Timeline**: 1 day (planned 2-3) - faster than expected
+  - **Aesthetics**: "Control Room Noir" - dark industrial design with amber accent
+- **Frontend implemented** (`/web/`):
+  - Vite build tool with Hot Module Replacement
+  - React components: `App.jsx`, `ConsistController.jsx`
+  - Custom hook `useWebSocket.js` for real-time communication
+  - Tailwind CSS v3.4 with custom theme (fonts: Outfit, Manrope, JetBrains Mono)
+  - Responsive mobile-first design (desktop/tablet/phone)
   - Touch-optimized controls (slider 48px thumb)
-  - Grain texture overlay e signal glow effects
-- **Backend implementato** (`/backend/`):
-  - FastAPI server con WebSocket endpoint (`/ws`)
-  - `z21_manager.py`: wrapper Z21 con gestione stato consist
-  - `roster_loader.py`: parser JMRI XML per roster e consist
-  - Auto-reload backend con Uvicorn
-  - Initial state sync da Z21 (funzioni, velocità, direzione)
-  - Broadcast updates a tutti i client connessi
-- **Features funzionanti**:
-  - ✅ Controllo velocità slider 0-126
-  - ✅ Direzione toggle (forward/reverse)
-  - ✅ Funzioni F0-F28 con indicatori stato ON/OFF
-  - ✅ Emergency stop (power on/off con toggle)
-  - ✅ Dual consist layout (consist 10 e 11)
-  - ✅ Track visualization con posizione treno
+  - Grain texture overlay and signal glow effects
+- **Backend implemented** (`/backend/`):
+  - FastAPI server with WebSocket endpoint (`/ws`)
+  - `z21_manager.py`: Z21 wrapper with consist state management
+  - `roster_loader.py`: JMRI XML parser for roster and consists
+  - Backend auto-reload with Uvicorn
+  - Initial state sync from Z21 (functions, speed, direction)
+  - Broadcast updates to all connected clients
+- **Working features**:
+  - ✅ Speed control slider 0-126
+  - ✅ Direction toggle (forward/reverse)
+  - ✅ Functions F0-F28 with ON/OFF status indicators
+  - ✅ Emergency stop (power on/off with toggle)
+  - ✅ Dual consist layout (consist 10 and 11)
+  - ✅ Track visualization with train position
   - ✅ Connection status indicator
-  - ✅ Multi-device sync real-time via WebSocket
-- **Fix critici risolti**:
-  1. **Tailwind CSS v4 incompatibilità**: Downgrade a v3.4.0
-  2. **Function state sync**: Frontend ora usa `functionStates` da backend
-  3. **Function routing**: F0→lead+rear, F1-F28→lead (implementato in z21_manager)
-  4. **Initial state loading**: Parsing corretto stati Z21 reali
-- **Alias bash creati**: `z21-backend`, `z21-frontend`, `z21-dev`
-  - `z21-dev` lancia backend e frontend in terminali separati automaticamente
-- **Integrazione JMRI**: Lettura roster XML, indipendente (JMRI non richiesto running)
-- **URL**: http://localhost:5173 (locale), http://192.168.1.xxx:5173 (rete)
+  - ✅ Multi-device real-time sync via WebSocket
+- **Critical fixes resolved**:
+  1. **Tailwind CSS v4 incompatibility**: Downgrade to v3.4.0
+  2. **Function state sync**: Frontend now uses `functionStates` from backend
+  3. **Function routing**: F0→lead+rear, F1-F28→lead (implemented in z21_manager)
+  4. **Initial state loading**: Correct parsing of real Z21 states
+- **Bash aliases created**: `z21-backend`, `z21-frontend`, `z21-dev`
+  - `z21-dev` launches backend and frontend in separate terminals automatically
+- **JMRI integration**: Roster XML reading, independent (JMRI not required running)
+- **URL**: http://localhost:5173 (local), http://192.168.1.xxx:5173 (network)
 
-### 2025-12-19 (sera)
-- **Polling periodico implementato (TODO 3)**: Controller ora sincronizzato con Z21
-  - Polling ogni 500ms in background (non blocca input tastiera)
-  - **Track power**: sincronizzato sempre, rileva power on/off da Z21 fisico o JMRI
-  - **Funzioni F0-F28**: sincronizzate con cooldown 2s dopo ultimo comando
-  - **Velocità/direzione**: sincronizzazione disabilitata (conflitto con JMRI Throttle)
-  - Suoni feedback automatici: Frog.aiff per power OFF, Funk.aiff per power ON
-  - Sistema cooldown per evitare race condition tra comandi locali e polling
-- **Parser Z21 status corretto**: `get_status()` in z21.py
-- **Fix funzioni momentanee**: Ripristinata logica temporizzata
-- **Repository Git creato**: https://github.com/rizal72/z21-Terminal (privato)
-- **Piano Web Dashboard**: Decisione e pianificazione
+### 2025-12-19 (evening)
+- **Periodic polling implemented (TODO 3)**: Controller now synced with Z21
+  - Polling every 500ms in the background (does not block keyboard input)
+  - **Track power**: always synced, detects power on/off from physical Z21 or JMRI
+  - **Functions F0-F28**: synced with 2s cooldown after the last command
+  - **Speed/direction**: sync disabled (conflict with JMRI Throttle)
+  - Automatic sound feedback: Frog.aiff for power OFF, Funk.aiff for power ON
+  - Cooldown system to avoid race conditions between local commands and polling
+- **Z21 status parser fixed**: `get_status()` in z21.py
+- **Momentary function fix**: Restored timed logic
+- **Git repository created**: https://github.com/rizal72/z21-Terminal (private)
+- **Web Dashboard plan**: Decision and planning
 
-### 2025-12-19 (mattina)
-- **Vista unificata slider + funzioni**: Interfaccia completamente ridisegnata
-- **Controllo funzioni con Shift+lettere**: Implementato hotkey system (Shift+A-Z)
-- **Traduzione completa in inglese**: Coerenza con README
-- **Test lettura CV via Z21 (fallito)**: Z21 White non supporta POM Read
+### 2025-12-19 (morning)
+- **Unified slider + functions view**: Interface completely redesigned
+- **Function control with Shift+letters**: Hotkey system implemented (Shift+A-Z)
+- **Full translation to English**: Consistency with README
+- **CV read test via Z21 (failed)**: Z21 White does not support POM Read
 
-### 2025-12-18 (sera)
-- **Rinomina progetto**: **z21-Terminal**
-- **Refocus progetto**: Da tool speed matching a Z21 Controller
+### 2025-12-18 (evening)
+- **Project rename**: **z21-Terminal**
+- **Project refocus**: From speed matching tool to Z21 Controller
 
-### 2025-12-18 (mattina)
-- **Lettura stato funzioni**: Implementata sincronizzazione automatica
-- **Fix percentuali velocità**: Cambiato `int()` in `round()`
-- **Aggiornamenti hardware roster**: Loco 6 decoder sostituito
+### 2025-12-18 (morning)
+- **Function state reading**: Automatic synchronization implemented
+- **Speed percentage fix**: Changed `int()` to `round()`
+- **Roster hardware updates**: Loco 6 decoder replaced
 
-### 2025-12-17 (notte)
-- **Menu funzioni F0-F28**: Implementato completamente
-- **z21_test.py → z21.py**: Rinominato in libreria completa
-- **UI improvements**: Status bar fisso in alto con ANSI escape codes
+### 2025-12-17 (night)
+- **Functions menu F0-F28**: Fully implemented
+- **z21_test.py → z21.py**: Renamed to a complete library
+- **UI improvements**: Fixed status bar at the top with ANSI escape codes
 
-### 2025-12-17 (sera)
-- **Controller z21_controller.py**: Implementato controller interattivo completo
-- **Emergency stop**: Toggle con backslash
-- **Scoperta importante**: JMRI e Z21 direct possono coesistere
+### 2025-12-17 (evening)
+- **z21_controller.py controller**: Complete interactive controller implemented
+- **Emergency stop**: Toggle with backslash
+- **Important discovery**: JMRI and Z21 direct can coexist
 
-### 2025-12-17 (mattina)
-- **Protocollo Z21 LAN**: Implementato e testato con successo
-- **Script `z21_test.py`**: Libreria Z21 protocol completa
-- **API JMRI**: Testati endpoint REST
+### 2025-12-17 (morning)
+- **Z21 LAN protocol**: Implemented and successfully tested
+- **Script `z21_test.py`**: Complete Z21 protocol library
+- **JMRI API**: REST endpoints tested
 
 ### 2025-12-16
-- Setup iniziale progetto
-- Attivato JMRI Web Server
-- Testata connessione API JSON
-- Lette CV da file roster XML
-- Documentato setup completo plastico e roster
-- Creato script Python `read_cv_from_roster.py` e `read_consists.py`
+- Initial project setup
+- JMRI Web Server enabled
+- Tested JSON API connection
+- Read CVs from roster XML file
+- Documented complete layout and roster setup
+- Created Python scripts `read_cv_from_roster.py` and `read_consists.py`
 
 ---
 
-## Changelog 2025-01-14 (Analytics UX & Session Boundaries)
+## Changelog 2026-01-14 (Analytics UX & Session Boundaries)
 
-### 2025-01-14 - 🎉 **SESSION BOUNDARY LINE BREAKS - RISOLTO!**
+### 2026-01-14 - 🎉 **SESSION BOUNDARY LINE BREAKS - SOLVED!**
 
-**Status**: ✅ **FEATURE COMPLETATA** dopo 10+ tentativi falliti
+**Status**: ✅ **FEATURE COMPLETE** after 10+ failed attempts
 
-Soluzione finale: Segment-based rendering con dataKey separati (NON array separati!), singolo array condiviso con dataKey diversi per ogni segmento.
+Final solution: Segment-based rendering with separate dataKeys (NOT separate arrays!), single shared array with different dataKeys per segment.
 
-**Commits**: `250b863`, `863aa15`, `865387d`, `ed4cccb`, `35ea274` (soluzione finale)
+**Commits**: `250b863`, `863aa15`, `865387d`, `ed4cccb`, `35ea274` (final solution)
 
 ---
 
-### 2025-01-14 - 📊 **BOX-SELECT ZOOM & Y-AXIS IMPROVEMENTS**
+### 2026-01-14 - 📊 **BOX-SELECT ZOOM & Y-AXIS IMPROVEMENTS**
 
-**Status**: ✅ **FEATURE COMPLETATA** - Interactive zoom, rotated labels, sticky legend
+**Status**: ✅ **FEATURE COMPLETE** - Interactive zoom, rotated labels, sticky legend
 
 - Box-select zoom in Overview mode, double-click reset
-- Y-axis fixes (ReferenceLine visibility, decimali 2 cifre, padding 5%, rotation 180°)
+- Y-axis fixes (ReferenceLine visibility, 2-decimal numbers, 5% padding, 180° rotation)
 - Sticky legend in Current mode
 - Session breaks toggle checkbox
 
@@ -2585,11 +2585,11 @@ Soluzione finale: Segment-based rendering con dataKey separati (NON array separa
 
 ---
 
-## Changelog 2025-01-13 (Analytics Suite Implementation)
+## Changelog 2026-01-13 (Analytics Suite Implementation)
 
-### 2025-01-13 - 🏷️ **ANALYTICS WORKING TAG** (Rollback + Fix)
+### 2026-01-13 - 🏷️ **ANALYTICS WORKING TAG** (Rollback + Fix)
 
-Context: Analytics panel was already working at commit `acfed1b` (2025-01-12 22:57).
+Context: Analytics panel was already working at commit `acfed1b` (2026-01-12 22:57).
 
 **Issues Fixed**:
 - Chart disappeared after session filtering → reverted to `acfed1b`
@@ -2600,7 +2600,7 @@ Context: Analytics panel was already working at commit `acfed1b` (2025-01-12 22:
 
 ---
 
-### 2025-01-13 - 🎯 **DETERMINISTIC SESSION BOUNDARIES**
+### 2026-01-13 - 🎯 **DETERMINISTIC SESSION BOUNDARIES**
 
 Implemented `navigator.sendBeacon('/api/close-session')` on page unload.
 **Result**: Every page refresh = NEW session (100% deterministic, no timing dependencies).
@@ -2609,9 +2609,9 @@ Implemented `navigator.sendBeacon('/api/close-session')` on page unload.
 
 ---
 
-### 2025-01-13 - 📈 **ANALYTICS SUITE COMPLETATO - YOLO PERFORMANCE MONITORING**
+### 2026-01-13 - 📈 **ANALYTICS SUITE COMPLETE - YOLO PERFORMANCE MONITORING**
 
-**Status**: ✅ **MILESTONE COMPLETATO** (commit `5dd4ed3`) - 3/3 charts implementati
+**Status**: ✅ **MILESTONE COMPLETE** (commit `5dd4ed3`) - 3/3 charts implemented
 
 **Third Chart**: YOLO Performance Monitoring (FPS + Confidence)
 - DCC address tracking (1, 5, 7, 8) NOT YOLO class
@@ -2626,7 +2626,7 @@ Implemented `navigator.sendBeacon('/api/close-session')` on page unload.
 
 ---
 
-### 2025-01-13 - 📊 **TAIL VS SAMPLING STRATEGY + CONDITIONAL DEBUG LOGGING**
+### 2026-01-13 - 📊 **TAIL VS SAMPLING STRATEGY + CONDITIONAL DEBUG LOGGING**
 
 **Solution: Tail vs Sampling** (mutually exclusive):
 - **Current View** (`?tail=1000`): Last N events at full resolution (no sampling)
@@ -2638,7 +2638,7 @@ Implemented `navigator.sendBeacon('/api/close-session')` on page unload.
 
 ---
 
-### 2025-01-13 - 📊 **ANALYTICS SESSION-FILTERED CARDS COMPLETATO**
+### 2026-01-13 - 📊 **ANALYTICS SESSION-FILTERED CARDS COMPLETE**
 
 **Status**: ✅ **MILESTONE VERIFIED** (commit `33345ba`) - Tested with real locomotive movement
 
@@ -2650,7 +2650,7 @@ Implemented `navigator.sendBeacon('/api/close-session')` on page unload.
 
 ---
 
-### 2025-01-13 - 🚂 **LOCOMOTIVE OPERATING TIME TRACKING**
+### 2026-01-13 - 🚂 **LOCOMOTIVE OPERATING TIME TRACKING**
 
 **Status**: ✅ **IMPLEMENTED** - Hybrid approach (Events + Stats tables)
 
@@ -2663,7 +2663,7 @@ Implemented `navigator.sendBeacon('/api/close-session')` on page unload.
 
 ---
 
-### 2025-01-13 - 🗂️ **DATA DIRECTORY REFACTORING**
+### 2026-01-13 - 🗂️ **DATA DIRECTORY REFACTORING**
 
 **Change**: Moved `data/` → `backend/data/`
 - Before: `Path(__file__).parent.parent / "data" / "analytics.db"` (2 levels up)
@@ -2673,7 +2673,7 @@ Implemented `navigator.sendBeacon('/api/close-session')` on page unload.
 
 ---
 
-### 2025-01-13 - ♻️ **ANALYTICSPANEL REFACTORING**
+### 2026-01-13 - ♻️ **ANALYTICSPANEL REFACTORING**
 
 **Motivation**: Eliminate code duplication (~80 lines, 4+ duplications each)
 
@@ -2685,7 +2685,7 @@ Implemented `navigator.sendBeacon('/api/close-session')` on page unload.
 
 ---
 
-### 2025-01-13 - 🔧 **Z21 HEALTH CHECK GRACE PERIOD**
+### 2026-01-13 - 🔧 **Z21 HEALTH CHECK GRACE PERIOD**
 
 **Solution**: Require 2 consecutive failures before marking offline (eliminates false positives)
 
@@ -2695,7 +2695,7 @@ Implemented `navigator.sendBeacon('/api/close-session')` on page unload.
 
 ---
 
-### 2025-01-13 - ♻️ **ANALYTICS REFACTORING & CLEANUP**
+### 2026-01-13 - ♻️ **ANALYTICS REFACTORING & CLEANUP**
 
 **Revert All Idle/Break Line Experiments** (commit `a406909`):
 - Double-null strategy failed when consists move independently
@@ -2703,7 +2703,7 @@ Implemented `navigator.sendBeacon('/api/close-session')` on page unload.
 
 ---
 
-### 2025-01-13 - 🔧 **ANALYTICS UX IMPROVEMENTS**
+### 2026-01-13 - 🔧 **ANALYTICS UX IMPROVEMENTS**
 
 Multiple improvements (commits `1e44b33`, `a7d88c7`, `e3eaa18`, `d1642d4`, `945b9e8`, `16b1f1f`, `10fee70`):
 - Operating Time Chart Filtering (All/C10/C11 consistent)
@@ -2716,7 +2716,7 @@ Multiple improvements (commits `1e44b33`, `a7d88c7`, `e3eaa18`, `d1642d4`, `945b
 
 ---
 
-### 2025-01-13 - 🚀 **LTTB DOWNSAMPLING WITH CRITICAL EVENT PRESERVATION**
+### 2026-01-13 - 🚀 **LTTB DOWNSAMPLING WITH CRITICAL EVENT PRESERVATION**
 
 **Motivation**: Analytics reaching >500 events → uniform sampling loses important peaks/valleys
 
@@ -2730,7 +2730,7 @@ Multiple improvements (commits `1e44b33`, `a7d88c7`, `e3eaa18`, `d1642d4`, `945b
 
 ---
 
-### 2025-01-13 - 📚 **README UPDATE & ANALYTICS DOCUMENTATION**
+### 2026-01-13 - 📚 **README UPDATE & ANALYTICS DOCUMENTATION**
 
 **README.md updated** (commit `207d411`):
 - Added Analytics Dashboard section
@@ -2740,16 +2740,16 @@ Multiple improvements (commits `1e44b33`, `a7d88c7`, `e3eaa18`, `d1642d4`, `945b
 
 ---
 
-### 2025-01-13 - ♻️ **ANALYTICSPANEL REFACTORING PHASE 2**
+### 2026-01-13 - ♻️ **ANALYTICSPANEL REFACTORING PHASE 2**
 
-**Completato DRY cleanup** (commit `28882ef`):
+**DRY cleanup completed** (commit `28882ef`):
 - Card 2/3 color logic via helper
 - All chart axes use shared constant
 - Code eliminated: ~15 lines (Phase 1+2 total: ~65 lines)
 
 ---
 
-### 2025-01-13 - 🔄 **DYNAMIC CHART LINE BREAKS (CONFIG-DRIVEN)**
+### 2026-01-13 - 🔄 **DYNAMIC CHART LINE BREAKS (CONFIG-DRIVEN)**
 
 **Backend** (`/api/config/tracking`): Returns `idle_timeout_seconds` from `config.json`
 **Frontend**: `breakLineOnIdle()` helper inserts null points when gap > idle_timeout
@@ -2758,7 +2758,7 @@ Multiple improvements (commits `1e44b33`, `a7d88c7`, `e3eaa18`, `d1642d4`, `945b
 
 ---
 
-### 2025-01-13 - 🐛 **IDLE LINE BREAKS FIX (ALL FILTER)**
+### 2026-01-13 - 🐛 **IDLE LINE BREAKS FIX (ALL FILTER)**
 
 **Solution: Double-Null Strategy**:
 - Apply `breakLineOnIdle()` separately to C10 and C11, merge chronologically
@@ -2769,7 +2769,7 @@ Multiple improvements (commits `1e44b33`, `a7d88c7`, `e3eaa18`, `d1642d4`, `945b
 
 ---
 
-### 2025-01-13 - 🎛️ **CONFIG-DRIVEN REFACTORING (DYNAMIC CONSIST SUPPORT)**
+### 2026-01-13 - 🎛️ **CONFIG-DRIVEN REFACTORING (DYNAMIC CONSIST SUPPORT)**
 
 **Motivation**: Analytics hardcoded consist IDs 10/11 → adding/renaming required code changes
 
@@ -2784,7 +2784,7 @@ Multiple improvements (commits `1e44b33`, `a7d88c7`, `e3eaa18`, `d1642d4`, `945b
 
 ---
 
-### 2025-01-13 - 🚧 **IDLE VISUALIZATION IMPROVEMENT (IN PROGRESS)**
+### 2026-01-13 - 🚧 **IDLE VISUALIZATION IMPROVEMENT (IN PROGRESS)**
 
 **Planned Solution**: Dashed lines for idle periods (dual Line components per consist - active solid, idle dashed)
 
@@ -2793,69 +2793,69 @@ Multiple improvements (commits `1e44b33`, `a7d88c7`, `e3eaa18`, `d1642d4`, `945b
 
 ---
 
-## Changelog Archived: 2025-01-13 → 2025-01-15
+## Changelog Archived: 2026-01-13 → 2026-01-15
 
-**Note**: The entries below were moved from CLAUDE.md on 2025-01-15 to keep CLAUDE.md < 40KB
+**Note**: The entries below were moved from CLAUDE.md on 2026-01-15 to keep CLAUDE.md < 40KB
 
 ---
 
-### 2025-01-14 - 🔍 **ROOT CAUSE ANALYSIS: Loco 7 Erratic Behavior**
+### 2026-01-14 - 🔍 **ROOT CAUSE ANALYSIS: Loco 7 Erratic Behavior**
 
-**Investigation**: Analytics historical trend analysis su Consist 11 (30 sessioni, 2026-01-12 → 2026-01-14)
+**Investigation**: Analytics historical trend analysis on Consist 11 (30 sessions, 2026-01-12 → 2026-01-14)
 
 **Findings**:
-- Loco 7 (Hornby TXS) comportamento **cronicamente instabile** fin dalla prima sessione tracked
-- Average dT varia da -0.06s (BALANCED) a -1.23s (CRITICAL) senza pattern prevedibile
-- Worst session: 2026-01-14 avg -1.23s, solo 51.6% SYNCED, range -3.52s to +1.09s (6.6s variabilità!)
-- **NON esiste "cambio improvviso"**: problema esisteva già quando tracking iniziato
+- Loco 7 (Hornby TXS) **chronically unstable** behavior since the first tracked session
+- Average dT ranges from -0.06s (BALANCED) to -1.23s (CRITICAL) with no predictable pattern
+- Worst session: 2026-01-14 avg -1.23s, only 51.6% SYNCED, range -3.52s to +1.09s (6.6s variability!)
+- **There is NO "sudden change"**: the problem already existed when tracking started
 
-**Root Cause Identified**: 🎯 **Micro SMD capacitor (~0.5mm) staccato dalla PCB di loco 7**
-- **Location**: Lato periferico PCB (opposto decoder), vicino bordo corto (coda/testa loco)
-- **Function**: Smoothing/filtering capacitor per circuito alimentazione motore
-- **Impact**: Senza filtro → alimentazione instabile, rumore elettrico, spikes non smorzati
-- **Why not fixed**: Condensatore troppo piccolo per saldatura manuale, decoder sound troppo costoso per rischiare riparazione
+**Root Cause Identified**: 🎯 **Micro SMD capacitor (~0.5mm) detached from the loco 7 PCB**
+- **Location**: Peripheral side of the PCB (opposite the decoder), near the short edge (loco tail/head)
+- **Function**: Smoothing/filtering capacitor for the motor power circuit
+- **Impact**: Without the filter → unstable power, electrical noise, undamped spikes
+- **Why not fixed**: Capacitor too small for manual soldering, sound decoder too expensive to risk a repair
 
-**Workaround**: ✅ **Virtual Mode attivo e funzionante**
-- Sistema compensa automaticamente comportamento erratico in real-time
-- Analytics tracking valida efficacia compensazione
-- Performance accettabile per operazioni quotidiane
+**Workaround**: ✅ **Virtual Mode active and working**
+- The system automatically compensates erratic behavior in real time
+- Analytics tracking validates the effectiveness of the compensation
+- Acceptable performance for daily operations
 
-**Documentation**: Dettagli completi → `docs/CONSIST_ROSTER.md` (sezione loco 7 - Known Hardware Issue)
+**Documentation**: Full details → `docs/CONSIST_ROSTER.md` (loco 7 section - Known Hardware Issue)
 
 **Tools Created**:
-- `scripts/utils/analytics_report.py` - Session analysis con dT statistics
+- `scripts/utils/analytics_report.py` - Session analysis with dT statistics
 - `scripts/utils/c11_trend_analysis.py` - Historical trend C11 (30 sessions max)
 
-**Key Insight**: Questo problema hardware è stata la motivazione principale per sviluppare sistema YOLO tracking + Virtual Mode con compensazione automatica velocità.
+**Key Insight**: This hardware problem was the main motivation for developing the YOLO tracking system + Virtual Mode with automatic speed compensation.
 
 ---
 
-### 2025-01-14 - 📊 **REPORTS TAB MVP COMPLETATO**
+### 2026-01-14 - 📊 **REPORTS TAB MVP COMPLETE**
 
 **Status**: ✅ **v1.2 MILESTONE** - 3rd tab Analytics Dashboard implemented
 
-**Obiettivo**: Sostituire CLI scripts (`analytics_report.py`, `c11_trend_analysis.py`) con web UI accessibile da tablet/smartphone per analisi session-by-session.
+**Objective**: Replace CLI scripts (`analytics_report.py`, `c11_trend_analysis.py`) with a web UI accessible from tablet/smartphone for session-by-session analysis.
 
 **Features Implemented**:
 
 1. **Session History Table**:
-   - Ultime 30 sessioni validate con colonne dinamiche (C10/C11 Avg Δt, Synced%)
-   - Color-coded avg Δt: verde (<1.0s), ambra (1.0-1.5s), rosso (≥1.5s)
-   - Consist filter: "All" mostra tutte sessioni con N/A per consist non girato, "C10"/"C11" filtra solo sessioni rilevanti
+   - Last 30 validated sessions with dynamic columns (C10/C11 Avg Δt, Synced%)
+   - Color-coded avg Δt: green (<1.0s), amber (1.0-1.5s), red (≥1.5s)
+   - Consist filter: "All" shows all sessions with N/A for consists not run, "C10"/"C11" filters only relevant sessions
    - Clickable rows → Session Detail Modal
 
 2. **Historical Trend Chart**:
-   - LineChart con avg Δt over time (X-axis: date, Y-axis: seconds)
+   - LineChart with avg Δt over time (X-axis: date, Y-axis: seconds)
    - Reference lines: 0 (green), ±1.0 (amber), ±1.5 (red)
    - Dynamic lines per consist (color-coded)
    - Clickable points → Session Detail Modal
-   - Custom tooltip mostra tutti consist non-null per data
+   - Custom tooltip shows all non-null consists per date
 
 3. **Session Detail Modal**:
    - Session metadata: ID, Date, Duration, Total Events
    - Per-consist breakdown: Total crossings, Avg Δt, Range, Trend, Status distribution (SYNCED/WARNING/CRITICAL)
-   - Interpretation guide con bullet points
-   - z-index 60 (sopra main Analytics modal)
+   - Interpretation guide with bullet points
+   - z-index 60 (above the main Analytics modal)
 
 **Backend API**:
 - Endpoint: `GET /api/analytics/reports?limit=30&consist_filter=<id>`
@@ -2866,23 +2866,23 @@ Multiple improvements (commits `1e44b33`, `a7d88c7`, `e3eaa18`, `d1642d4`, `945b
 **Critical Fixes**:
 1. Fragment import (React.Fragment undefined)
 2. Rules of Hooks (useMemo inside IIFE)
-3. Exclude Overview charts da Reports tab
+3. Exclude Overview charts from Reports tab
 4. Helper functions null safety (`consistConfig || {}`)
-5. TrackingConfig load race condition (spinner durante load)
-6. Object.keys null safety (7 occorrenze con `|| {}`)
-7. **Consist ID type mismatch**: Backend strings vs frontend numbers → `String(cid)` conversion necessaria
+5. TrackingConfig load race condition (spinner during load)
+6. Object.keys null safety (7 occurrences with `|| {}`)
+7. **Consist ID type mismatch**: Backend strings vs frontend numbers → `String(cid)` conversion required
 8. Session filtering by consist (`filteredReportsSessions` useMemo)
-9. Custom tooltip per mostrare tutti consist per data
+9. Custom tooltip to show all consists per date
 
-**Known Limitation**: ✅ RISOLTO
-- ~~Multiple sessions same date: Custom tooltip mostra correttamente tutti i consist per data~~
+**Known Limitation**: ✅ RESOLVED
+- ~~Multiple sessions same date: Custom tooltip now correctly shows all consists per date~~
 
 **Documentation**:
-- `docs/REPORTS_TAB.md` - Documentazione completa implementazione (architecture, components, API, fixes, testing, future enhancements)
+- `docs/REPORTS_TAB.md` - Complete implementation documentation (architecture, components, API, fixes, testing, future enhancements)
 
-**Testing**: ✅ Manual testing completato su PC Windows + GPU (production environment)
+**Testing**: ✅ Manual testing completed on PC Windows + GPU (production environment)
 
-**Commits**: `0f8c6f8` → `f55bc8f` (13 commits totali, 6 fix critici per crash/rendering)
+**Commits**: `0f8c6f8` → `f55bc8f` (13 total commits, 6 critical fixes for crash/rendering)
 
 **Next Steps** (future releases):
 - v1.3: Speed setting tracking (HIGH PRIORITY)
@@ -2890,7 +2890,7 @@ Multiple improvements (commits `1e44b33`, `a7d88c7`, `e3eaa18`, `d1642d4`, `945b
 
 ---
 
-### 2025-01-15 - 🎉 **MILESTONE 1.2 COMPLETATA**
+### 2026-01-15 - 🎉 **MILESTONE 1.2 COMPLETE**
 
 **Status**: ✅ **v1.2 RELEASED** - Analytics UX improvements & data quality fixes
 
@@ -2942,30 +2942,30 @@ Multiple improvements (commits `1e44b33`, `a7d88c7`, `e3eaa18`, `d1642d4`, `945b
 - Refactor `main.py` and `AnalyticsPanel.jsx` (componentization)
 
 ---
-### 2026-01-15 - 🎉 **SPEED TABLE AUTO-TUNING: Phase 1 MVP COMPLETATA**
+### 2026-01-15 - 🎉 **SPEED TABLE AUTO-TUNING: Phase 1 MVP COMPLETE**
 
 **Status**: ✅ **PHASE 1 COMPLETE** - Speed correlation analytics live in production
 
 **Implementation Summary**:
-- **Time**: ~3 hours (stima: 8-12h) - ottimizzato grazie a modular architecture
+- **Time**: ~3 hours (estimate: 8-12h) - optimized thanks to modular architecture
 - **Commits**: 5 commits (ba8d9e4 → f8669c7)
 - **Deploy**: PC Windows production via `z21-deploy-dev`
-- **Testing**: ✅ Live con dati reali (C10: 52 eventi, C11: 300 eventi a speed 70)
+- **Testing**: ✅ Live with real data (C10: 52 events, C11: 300 events at speed 70)
 
 **Backend** (3 files modified):
-- ✅ `ws_control.py`: Speed event logging in `handle_set_speed()` (logga solo se speed cambia)
-- ✅ `analytics_db.py`: `get_speed_correlation()` con "Next N Events" strategy (default N=10)
+- ✅ `ws_control.py`: Speed event logging in `handle_set_speed()` (logs only if speed changes)
+- ✅ `analytics_db.py`: `get_speed_correlation()` with "Next N Events" strategy (default N=10)
 - ✅ `routers/analytics.py`: Endpoint `/api/analytics/speed-correlation?consist_id=X`
 
 **Frontend** (4 files: 3 modified, 1 new):
 - ✅ `analyticsConstants.js`: `SPEED_STATUS_COLORS` (no hardcoded thresholds!)
 - ✅ `analyticsHelpers.js`: 3 helper functions (reference lines, bucket color, recommendations)
-- ✅ `SpeedCorrelationChart.jsx`: NEW scatter chart component con error bars + reference lines
-- ✅ `AnalyticsPanel.jsx`: 4th tab "Speed Tuning" integrato (187 lines added)
+- ✅ `SpeedCorrelationChart.jsx`: NEW scatter chart component with error bars + reference lines
+- ✅ `AnalyticsPanel.jsx`: 4th tab "Speed Tuning" integrated (187 lines added)
 
 **Features Implemented**:
-- ✅ Speed vs Δt scatter chart con error bars (std dev)
-- ✅ Dynamic reference lines da config thresholds (SYNCED/WARNING/ACTION)
+- ✅ Speed vs Δt scatter chart with error bars (std dev)
+- ✅ Dynamic reference lines from config thresholds (SYNCED/WARNING/ACTION)
 - ✅ Color-coded points by dominant status (green/amber/red)
 - ✅ Summary cards (speed changes, samples, buckets)
 - ✅ CV tuning recommendations (text only - Phase 1, manual JMRI adjustment)
@@ -2973,17 +2973,17 @@ Multiple improvements (commits `1e44b33`, `a7d88c7`, `e3eaa18`, `d1642d4`, `945b
 - ✅ Auto-reload on consist filter change
 
 **Database Migrations** (2 scripts, one-time execution):
-1. **Migration 1** (`migrate_add_speed.py`): Aggiunto `speed: 70` a 352 eventi delta_t storici
+1. **Migration 1** (`migrate_add_speed.py`): Added `speed: 70` to 352 historical delta_t events
    - Backup: `analytics.db.backup_20260115_151846.backup`
-2. **Migration 2** (`add_historical_speed_events.py`): Creati 2 eventi `speed_setting` (0→70)
-   - C10: 52 eventi delta_t utilizzabili
-   - C11: 300 eventi delta_t utilizzabili
+2. **Migration 2** (`add_historical_speed_events.py`): Created 2 `speed_setting` events (0→70)
+   - C10: 52 usable delta_t events
+   - C11: 300 usable delta_t events
    - Backup: `analytics.db.backup_20260115_163137.backup`
 
 **Production Results** (2026-01-15 16:30):
 - **Consist 10**: Speed 70 → Mean Δt +1.07s (±0.60s) - 50% SYNCED, 30% CRITICAL
 - **Consist 11**: Speed 70 → Mean Δt -0.80s (±1.15s) - 60% SYNCED, 30% CRITICAL
-- **Status**: Entrambi sotto soglia action (1.5s) → "All speeds well synchronized!" ✅
+- **Status**: Both below the action threshold (1.5s) → "All speeds well synchronized!" ✅
 
 **Critical Fixes Applied**:
 - ✅ Exclude speed-tuning from Current/Overview charts rendering (efa54ba)
@@ -2991,9 +2991,9 @@ Multiple improvements (commits `1e44b33`, `a7d88c7`, `e3eaa18`, `d1642d4`, `945b
 - ✅ Fix recommendation logic: Δt > 0 = adjust slower (not faster)
 
 **Architecture Notes**:
-- **No hardcoded thresholds**: Tutti i threshold da `config.json` (dynamic)
-- **Modular design**: Chart component riutilizzabile, helpers DRY
-- **"Next N Events" strategy**: Adattivo a track length (C10: 55s vs C11: 15s lap)
+- **No hardcoded thresholds**: All thresholds from `config.json` (dynamic)
+- **Modular design**: Reusable chart component, DRY helpers
+- **"Next N Events" strategy**: Adaptive to track length (C10: 55s vs C11: 15s lap)
 - **Phase 1 scope**: TEXT recommendations only (manual CV adjustment via JMRI)
 
 **Next: Phase 2 Enhancement** (discussed, not implemented):
@@ -3027,7 +3027,7 @@ Multiple improvements (commits `1e44b33`, `a7d88c7`, `e3eaa18`, `d1642d4`, `945b
 2. **🔴 analytics_logger Not Accessible from ws_control.py**
    - **Error**: `AttributeError: 'TrackingManager' object has no attribute 'analytics_logger'`
    - **Cause**: analytics_logger lives in tracking_daemon, not tracking_manager
-   - **User symptom**: "le loco partono solo la prima volta e poi non è più possibile fermarle"
+   - **User symptom**: "the locos start only the first time and then it is no longer possible to stop them"
    - **Fix**: Added analytics_logger to dependencies.py global state pattern
      - tracking_daemon sets it on startup via `dependencies.set_analytics_logger()`
      - ws_control.py gets it via `dependencies.get_analytics_logger()`
@@ -3062,20 +3062,20 @@ Multiple improvements (commits `1e44b33`, `a7d88c7`, `e3eaa18`, `d1642d4`, `945b
    - **Commit**: `5e04b62`
 
 6. **🟡 Config Paths Not Centralized**
-   - **User feedback**: "ci sono altri mille posti in cui qualcosa salva il config, ti prego di controllare tutti"
+   - **User feedback**: "there are a thousand other places where something saves the config, please check all of them"
    - **Fix**: Systematic search and replace all config.json access with `get_config_path()`
    - **Files**: `backend/routers/config.py`, `backend/z21_manager.py`, `backend/video_feed.py`
    - **Commits**: `5e04b62`, `aaa8db5`
 
 7. **🟡 Error Messages Not Visible in Logs**
-   - **User feedback**: "ma perchè non ho visto l'errore nel log, perchè non era rosso?"
+   - **User feedback**: "but why didn't I see the error in the log, why wasn't it red?"
    - **Cause**: FastAPI/Starlette WebSocket handler uses print() instead of log()
    - **Fix**: Created `ColoredOutput` wrapper class to intercept sys.stdout.write() and add colored [ERROR]/[WARN] prefix
    - **File**: `backend/log_colors.py:69-112`
    - **Commit**: `0502e73`
 
 8. **🟢 Orange Color for [SPEED] Log Prefix**
-   - **User request**: "possiamo dare un colore anche agli eventi speed? Orange"
+   - **User request**: "can we give a color to speed events too? Orange"
    - **Fix**: Added `'\033[38;5;208m'` (orange) to [SPEED] prefix in log_colors.py
    - **File**: `backend/log_colors.py:26`
    - **Commit**: `0a4e3cd`
@@ -3084,7 +3084,7 @@ Multiple improvements (commits `1e44b33`, `a7d88c7`, `e3eaa18`, `d1642d4`, `945b
 
 1. **Speed 70 → 88 Correction** (`fix_speed_70_to_88.py`):
    - **Context**: User meant 70% of 126 = 88 DCC speed, not literal 70
-   - **User feedback**: "quando ti ho detto che i 333 eventi erano a speed 70, volevo dire 70% non 70, quindi speed 88!!!!!"
+   - **User feedback**: "when I told you the 333 events were at speed 70, I meant 70% not 70, so speed 88!!!!!"
    - **Results**:
      - 352 delta_t events updated: speed 70 → 88
      - 2 speed_setting events updated: speed_new 70 → 88
@@ -3114,7 +3114,7 @@ Multiple improvements (commits `1e44b33`, `a7d88c7`, `e3eaa18`, `d1642d4`, `945b
 
 ---
 
-### 2025-01-15 - 🎨 **FRONTEND REFACTORING COMPLETATO** (Analytics Dashboard)
+### 2026-01-15 - 🎨 **FRONTEND REFACTORING COMPLETE** (Analytics Dashboard)
 
 **Status**: ✅ **MILESTONE ACHIEVED** - Modular chart components, merged to develop
 
@@ -3167,7 +3167,7 @@ Multiple improvements (commits `1e44b33`, `a7d88c7`, `e3eaa18`, `d1642d4`, `945b
 - Tagged: `frontend-refactor-complete`
 - Branch deleted: Local and remote cleaned up
 
-**Production Deployment**: ✅ **VERIFIED** (2025-01-15)
+**Production Deployment**: ✅ **VERIFIED** (2026-01-15)
 - Deployed via `z21-deploy-dev` on PC Windows
 - All 5 chart components working perfectly
 - No regressions, all features functional
@@ -3175,7 +3175,7 @@ Multiple improvements (commits `1e44b33`, `a7d88c7`, `e3eaa18`, `d1642d4`, `945b
 
 ---
 
-### 2025-01-15 - 🎉 **BACKEND REFACTORING COMPLETATO** (Phase 4)
+### 2026-01-15 - 🎉 **BACKEND REFACTORING COMPLETE** (Phase 4)
 
 **Status**: ✅ **MILESTONE ACHIEVED** - Modular architecture complete, merged to develop
 
@@ -3253,7 +3253,7 @@ backend/
 
 ---
 
-### 2025-01-15 - ♻️ **BACKEND REFACTORING: Phase 2.2 Completato + Venv Documentation**
+### 2026-01-15 - ♻️ **BACKEND REFACTORING: Phase 2.2 Complete + Venv Documentation**
 
 **Status**: ✅ **Config Router Extracted** - 7 endpoints migrated to `backend/routers/config.py`
 
@@ -3303,7 +3303,7 @@ backend/
 ---
 ---
 
-## Archived Changelog Entries (Moved from CLAUDE.md 2025-01-17)
+## Archived Changelog Entries (Moved from CLAUDE.md 2026-01-17)
 
 These entries were moved to keep CLAUDE.md under 40KB.
 Only v1.0.0 JMRI Independence, Speed Table Phase 2, and Phase 1 remain in main file.
@@ -3312,133 +3312,133 @@ Only v1.0.0 JMRI Independence, Speed Table Phase 2, and Phase 1 remain in main f
 
 ## ⛔ KNOWN ISSUES / FAILED EXPERIMENTS
 
-**🚫 NON RIPROVARE QUESTI APPROCCI - GIÀ TESTATI E FALLITI**
+**🚫 DO NOT TRY THESE APPROACHES AGAIN - ALREADY TESTED AND FAILED**
 
-### 1. ⛔ Start-Process per Finestre Detached (Windows)
-**Tentato**: 2025-01-09 + 2025-01-11
-**Problema**: `Start-Process pwsh.exe -WindowStyle Hidden/Normal` NON crea processi veramente detached
-- Processo resta legato alla sessione SSH
-- Chiudi SSH → processo termina
-- Riapri SSH → backend morto
-- La finestra non appare o si chiude immediatamente
+### 1. ⛔ Start-Process for Detached Windows (Windows)
+**Attempted**: 2026-01-09 + 2026-01-11
+**Problem**: `Start-Process pwsh.exe -WindowStyle Hidden/Normal` does NOT create truly detached processes
+- Process stays tied to the SSH session
+- Close SSH → process terminates
+- Reopen SSH → backend dead
+- The window does not appear or closes immediately
 
-**Soluzione funzionante**: ✅ **Windows Task Scheduler**
+**Working solution**: ✅ **Windows Task Scheduler**
 - `Register-ScheduledTask` + `Start-ScheduledTask`
-- Processo veramente detached dal sistema operativo
-- Sopravvive a: SSH close, logout, reboot
-- Usato attualmente in `z21-start` function
+- Process truly detached from the operating system
+- Survives: SSH close, logout, reboot
+- Currently used in `z21-start` function
 
-**Riferimenti**: CHANGELOG_ARCHIVE.md riga 299-335
+**References**: CHANGELOG_ARCHIVE.md lines 299-335
 
 ---
 
-### 2. ⛔ Motion Detection Puro per Locomotive Tracking
-**Tentato**: 2025-12-29 (Phase 3 sospesa)
-**Problema**: Background subtraction MOG2 NON sufficiente per tracking affidabile
-- Troppo sensibile a: illuminazione, ombre, elementi statici del plastico
-- Impossibile distinguere lead da rear locomotive senza ML
-- Bounding box include loco + carrozze → centro ≠ posizione reale locomotiva
-- Tracciato ovale = direzioni multiple → pattern analysis troppo complesso
+### 2. ⛔ Pure Motion Detection for Locomotive Tracking
+**Attempted**: 2025-12-29 (Phase 3 suspended)
+**Problem**: MOG2 background subtraction NOT sufficient for reliable tracking
+- Too sensitive to: lighting, shadows, static layout elements
+- Impossible to distinguish lead from rear locomotive without ML
+- Bounding box includes loco + coaches → center ≠ real locomotive position
+- Oval track = multiple directions → pattern analysis too complex
 
-**Approcci falliti**:
-- Motion detection con pattern analysis (tetti, pantografi, scoring)
-- Calcolo vettore direzione per estremità bounding box
-- Ottimizzazioni background subtractor (varThreshold, learningRate, morphology)
-- Versione minimalista (solo area filtering)
+**Failed approaches**:
+- Motion detection with pattern analysis (roofs, pantographs, scoring)
+- Direction vector calculation from bounding box end
+- Background subtractor optimizations (varThreshold, learningRate, morphology)
+- Minimalist version (area filtering only)
 
-**Soluzione funzionante**: ✅ **YOLO Custom Training**
-- YOLOv8 nano trained su 4 locomotive specifiche
-- Dataset Roboflow con annotazioni manuali
+**Working solution**: ✅ **YOLO Custom Training**
+- YOLOv8 nano trained on 4 specific locomotives
+- Roboflow dataset with manual annotations
 - mAP50 = 93.1% (standard) / 91.7% (OBB)
-- Detection robusta a tutte le distanze e angoli
+- Robust detection at all distances and angles
 
-**Riferimenti**: CHANGELOG_ARCHIVE.md riga 1364-1497
+**References**: CHANGELOG_ARCHIVE.md lines 1364-1497
 
 ---
 
-### 3. ⛔ PowerShell 7 Task Scheduler con Colori ANSI
-**Tentato**: 2025-01-11
-**Problema**: PS7 encoding UTF-8 vs console Task Scheduler codepage 850/1252
-- **PlainText mode** (`$PSStyle.OutputRendering = 'PlainText'`): Funziona ma solo B/N, niente colori
-- **Ansi mode** (`$PSStyle.OutputRendering = 'Ansi'`): Mostra codici ANSI grezzi `[97m[INIT][0m` invece dei colori
-- La console Task Scheduler non interpreta ANSI codes correttamente
+### 3. ⛔ PowerShell 7 Task Scheduler with ANSI Colors
+**Attempted**: 2026-01-11
+**Problem**: PS7 UTF-8 encoding vs Task Scheduler console codepage 850/1252
+- **PlainText mode** (`$PSStyle.OutputRendering = 'PlainText'`): Works but B/W only, no colors
+- **Ansi mode** (`$PSStyle.OutputRendering = 'Ansi'`): Shows raw ANSI codes `[97m[INIT][0m` instead of colors
+- The Task Scheduler console does not interpret ANSI codes correctly
 
-**Soluzione funzionante**: ✅ **Hybrid Configuration**
-- **SSH**: PowerShell 7 (migliore sintassi, comandi riescono al primo tentativo)
-- **Task Scheduler**: PowerShell 5.1 (colori perfetti, encoding Windows-1252 nativo)
-- `start-backend.ps1` ha fix encoding PS7 (inattivo con PS5.1, pronto se serve)
+**Working solution**: ✅ **Hybrid Configuration**
+- **SSH**: PowerShell 7 (better syntax, commands succeed on the first try)
+- **Task Scheduler**: PowerShell 5.1 (perfect colors, native Windows-1252 encoding)
+- `start-backend.ps1` has PS7 encoding fix (inactive with PS5.1, ready if needed)
 
-**Riferimenti**: CLAUDE.md 2025-01-11 changelog
+**References**: CLAUDE.md 2026-01-11 changelog
 
 ---
 
 ### 4. ⛔ Idle Line Breaks Visualization in Δt Chart (Recharts Limitation)
-**Tentato**: 2025-01-13 (5 approcci diversi, tutti falliti)
-**Problema**: Recharts non supporta line breaks visuali basate su gap temporali in dataset con null naturali
-- Ogni evento ha UN solo consist (gate crossing = single consist per timestamp)
-- Dataset naturalmente ha: `{delta_t_c10: value, delta_t_c11: null}` OR viceversa
-- Recharts `connectNulls` prop gestisce SOLO null consecutivi, non gap temporali
+**Attempted**: 2026-01-13 (5 different approaches, all failed)
+**Problem**: Recharts does not support visual line breaks based on time gaps in datasets with natural nulls
+- Each event has ONE consist only (gate crossing = single consist per timestamp)
+- Dataset naturally has: `{delta_t_c10: value, delta_t_c11: null}` OR vice versa
+- Recharts `connectNulls` prop handles ONLY consecutive nulls, not time gaps
 
-**Approcci falliti** (tutti revertati via git reset --hard):
+**Failed approaches** (all reverted via git reset --hard):
 
 1. **Segment-based + separate data arrays** (commit `f3c40da`)
-   - Multiple Line components, ognuno con proprio data array
-   - Problema: Tutti i segmenti sovrapposti a sinistra del chart (no timeline corretta)
-   - Legend duplicata (7+ voci per consist invece di 2)
+   - Multiple Line components, each with its own data array
+   - Problem: All segments overlapping on the left of the chart (no correct timeline)
+   - Duplicated legend (7+ entries per consist instead of 2)
 
 2. **Unified dataset + null boundaries** (commit `615f68e`)
-   - Dataset unificato con null points inseriti ai gap boundaries
-   - connectNulls={false} per rompere linee
-   - Problema: Solo mini-segmenti 2-3 punti (rompe su OGNI null, inclusi naturali)
+   - Unified dataset with null points inserted at gap boundaries
+   - connectNulls={false} to break the lines
+   - Problem: Only 2-3 point mini-segments (breaks on EVERY null, natural ones included)
 
 3. **Selective null boundaries** (commit `63e508e`)
-   - Null SOLO per consist con gap, non tutti i consist
-   - Problema: Stesso del #2 (ogni null naturale rompe la linea)
+   - Nulls ONLY for consists with a gap, not all consists
+   - Problem: Same as #2 (every natural null breaks the line)
 
 4. **Double-null strategy + connectNulls=true** (commit `f470b53`)
-   - connectNulls={true} per connettere null singoli (naturali)
-   - Null doppi (tutti i consist) ai gap boundaries
-   - Problema: Recharts IGNORA completamente double-null points → nessun line break
+   - connectNulls={true} to connect single (natural) nulls
+   - Double nulls (all consists) at gap boundaries
+   - Problem: Recharts completely IGNORES double-null points → no line break
 
-5. **Segment-based + XAxis numerico** (commit `8037997`)
-   - XAxis type="number" con timestamp domain
-   - Multiple Line components con data separati
-   - Problema DISASTROSO:
-     - Punti allineati verticalmente (scale compressione)
-     - Legend con 1000+ voci ("delta" ripetuto)
-     - Overview chart illeggibile (legend riempie schermo)
-     - Nessuna linea (rarissimi casi)
+5. **Segment-based + numeric XAxis** (commit `8037997`)
+   - XAxis type="number" with timestamp domain
+   - Multiple Line components with separate data
+   - DISASTROUS problem:
+     - Points aligned vertically (scale compression)
+     - Legend with 1000+ entries ("delta" repeated)
+     - Overview chart unreadable (legend fills the screen)
+     - No line at all (very rare cases)
 
 **Root Cause** (Recharts design limitation):
-- Recharts non ha concetto di "gap temporale" tra punti
-- `connectNulls` gestisce solo presenza/assenza valori, non timing
-- XAxis numerico con data separati non condivide domain correttamente
-- Multiple Line con data props generano legend entries duplicate
+- Recharts has no concept of "time gap" between points
+- `connectNulls` only handles presence/absence of values, not timing
+- Numeric XAxis with separate data does not share the domain correctly
+- Multiple Line with data props generate duplicate legend entries
 
-**Decisione**: ✅ **FEATURE ABBANDONATA**
-- Hard reset a commit `19d227e` (ultima versione stabile)
-- 5 commit revertati completamente
-- Analytics Dashboard funziona perfettamente SENZA idle line breaks
-- Linee continue = accettabile (user può vedere gap negli stats cards)
+**Decision**: ✅ **FEATURE ABANDONED**
+- Hard reset to commit `19d227e` (last stable version)
+- 5 commits fully reverted
+- Analytics Dashboard works perfectly WITHOUT idle line breaks
+- Continuous lines = acceptable (user can see gaps in the stats cards)
 
-**Alternative considerate MA non perseguite**:
-- Custom SVG paths (troppo complesso, reinventare Recharts)
-- Switch a libreria diversa (Plotly, Victory) → breaking change enorme
-- Dashed lines durante idle → già provato in passato, stesso problema
+**Alternatives considered BUT not pursued**:
+- Custom SVG paths (too complex, reinventing Recharts)
+- Switch to a different library (Plotly, Victory) → huge breaking change
+- Dashed lines during idle → already tried in the past, same problem
 
-**Riferimenti**: Git commits f3c40da → 8037997 (tutti revertati)
-
----
-
-
-**💡 REGOLA GENERALE**: Se un approccio è nell'archive come "FALLITO" o "SOSPESO", NON riprovarlo senza una ragione tecnica specifica nuova (es. nuova versione software, hardware diverso).
+**References**: Git commits f3c40da → 8037997 (all reverted)
 
 ---
 
 
+**💡 GENERAL RULE**: If an approach is in the archive as "FAILED" or "SUSPENDED", do NOT try it again without a specific new technical reason (e.g. new software version, different hardware).
+
 ---
 
-### 2025-01-17 - 🎉 **v1.0.0 - Production Release**
+
+---
+
+### 2026-01-17 - 🎉 **v1.0.0 - Production Release**
 
 **Status**: ✅ **PRODUCTION READY** - Complete locomotive control system with AI-powered speed optimization
 
@@ -3478,7 +3478,7 @@ Only v1.0.0 JMRI Independence, Speed Table Phase 2, and Phase 1 remain in main f
 
 ---
 
-### 2025-01-17 - 🐛 **Fix: Running Sessions in Reports Tab**
+### 2026-01-17 - 🐛 **Fix: Running Sessions in Reports Tab**
 
 **Status**: ✅ **FIXED AND DEPLOYED**
 
@@ -3503,7 +3503,7 @@ Only v1.0.0 JMRI Independence, Speed Table Phase 2, and Phase 1 remain in main f
 
 ---
 
-### 2025-01-17 - ⚙️ **Speed Table Viewer: Phase 2 Interactive Editing** (Complete)
+### 2026-01-17 - ⚙️ **Speed Table Viewer: Phase 2 Interactive Editing** (Complete)
 
 **Status**: ✅ **DEPLOYED TO PRODUCTION** - JMRI-compatible checkpoint-based editing with float precision
 
@@ -3582,13 +3582,13 @@ Only v1.0.0 JMRI Independence, Speed Table Phase 2, and Phase 1 remain in main f
 
 ---
 
-### 2025-01-17 - 🧹 **CLAUDE.md Cleanup + Deployment Skill Creation**
+### 2026-01-17 - 🧹 **CLAUDE.md Cleanup + Deployment Skill Creation**
 
 **Status**: ✅ **COMPLETED** - Documentation consolidation and skill-based workflow enforcement
 
 **Objective**: Eliminate duplication between CLAUDE.md and new deployment skill, enforce correct workflow usage
 
-**Trigger**: I manually executed deployment commands instead of using PowerShell aliases. User corrected: "ma non hai eseguito l'alias!!! Hai fatto tutto a mano"
+**Trigger**: I manually executed deployment commands instead of using PowerShell aliases. User corrected: "but you didn't run the alias!!! You did everything by hand"
 
 **Implementation**:
 
@@ -3619,11 +3619,11 @@ Only v1.0.0 JMRI Independence, Speed Table Phase 2, and Phase 1 remain in main f
 - ✅ Zero duplication
 
 **User Feedback During Creation**:
-- "dove possibile userei comandi one line"
-- "SSH hostname da solo ti da errore, serve sempre l'username"
-- "ci sono altri aliases su PC che potrsti usare in altri scenari, uno su tutti z21-log"
-- "recentemente abbiamo deciso di mettere su git anche claude ed altri files md, per cui quella parte la devi togliere"
-- "hai fatto un check per vedere se alcune regole sono duplicate?"
+- "where possible I'd use one-line commands"
+- "a bare SSH hostname gives you an error, the username is always needed"
+- "there are other aliases on the PC you could use in other scenarios, z21-log above all"
+- "recently we decided to put claude and other md files in git too, so you have to remove that part"
+- "did you check whether some rules are duplicated?"
 
 **Files Created**:
 - `.claude/skills/z21-deployment/SKILL.md` - Complete deployment workflow
@@ -3633,7 +3633,7 @@ Only v1.0.0 JMRI Independence, Speed Table Phase 2, and Phase 1 remain in main f
 
 ---
 
-### 2025-01-17 - 🔄 **SPEED TABLE VIEWER: Cumulative Intelligent Recommendations** (v0.9.0)
+### 2026-01-17 - 🔄 **SPEED TABLE VIEWER: Cumulative Intelligent Recommendations** (v0.9.0)
 
 **Status**: ✅ **MILESTONE ACHIEVED** - Iterative testing workflow with intelligent "fixed" detection
 
@@ -3688,9 +3688,9 @@ Only v1.0.0 JMRI Independence, Speed Table Phase 2, and Phase 1 remain in main f
    - Commits: `3602259`, `37a8966`, `77c5822` (debug), `0190c1a` (fix), `5118e21` (cleanup)
 
 **Key User Insights Captured**:
-- "se adjust continua a sommarsi solo su un CV, resta problema smoothing" → Phase 2 requirement documented
-- "io manualmente vado sempre di + o - 2 al massimo" → informed ±1 conservative approach
-- "la visualizzazione tutta orizzontale di prima mi piaceva!" → UI preference preserved
+- "if the adjustment keeps piling up on a single CV only, the smoothing problem remains" → Phase 2 requirement documented
+- "manually I always go + or - 2 at most" → informed ±1 conservative approach
+- "I liked the all-horizontal view from before!" → UI preference preserved
 
 **Testing Results**:
 - ✅ Cumulative recommendations aggregate historical data correctly
@@ -3700,7 +3700,7 @@ Only v1.0.0 JMRI Independence, Speed Table Phase 2, and Phase 1 remain in main f
 - ✅ ±1 adjustment prevents massive CV changes
 
 **Documentation Updated**:
-- `docs/SPEED_TABLE_VIEWER.md` - Added "🆕 2025-01-17 Updates" section
+- `docs/SPEED_TABLE_VIEWER.md` - Added "🆕 2026-01-17 Updates" section
 - Workflow example showing 3-session iterative testing
 - Phase 2 smoothing requirement documented
 
@@ -3717,12 +3717,12 @@ Only v1.0.0 JMRI Independence, Speed Table Phase 2, and Phase 1 remain in main f
 
 **Versioning Decision**: Tagged as **v0.9.0** (not v1.4)
 - Current: Feature-complete Phase 1 (Speed Table Viewer read-only)
-- Future v1.0.0: Phase 2 Auto CV Adjust with smoothing (automation completa)
+- Future v1.0.0: Phase 2 Auto CV Adjust with smoothing (full automation)
 - Reasoning: 0.x = "stable but evolving", 1.0 = production-ready auto-tuning
 
 ---
 
-### 2025-01-17 - 📄 **CSV Export JMRI-Compatible + Phase 2 Design Documentation**
+### 2026-01-17 - 📄 **CSV Export JMRI-Compatible + Phase 2 Design Documentation**
 
 **Status**: ✅ **COMPLETED**
 
@@ -3824,20 +3824,20 @@ Only v1.0.0 JMRI Independence, Speed Table Phase 2, and Phase 1 remain in main f
 - `CLAUDE.md` - This changelog entry
 
 **Key Insight Captured** (from user):
-> "I checkpoint attivi di default devono sempre essere quelli corrispondenti alle speed percentuali 10 20 30 40 etc, perchè muovendo le loco sempre usando gli step percentuali, che è come facciamo sempre noi, andiamo ad interpolare solo i valori intermedi"
+> "The active checkpoints by default must always be the ones corresponding to the speed percentages 10 20 30 40 etc, because when moving the locos we always use the percentage steps, which is what we always do, so we only interpolate the intermediate values"
 
 **Result**: Phase 1 finalized (JMRI-ready export), Phase 2 fully designed and documented. Ready to implement when user validates Phase 1 in production.
 
 ---
 
-### 2025-01-17 - 🎯 **Phase 2 User Approval Workflow Design**
+### 2026-01-17 - 🎯 **Phase 2 User Approval Workflow Design**
 
 **Status**: ✅ **DOCUMENTED**
 
 **Objective**: Define semi-automatic CV adjustment workflow with user approval
 
 **User Request**:
-> "Io preferisco il 2 ma mi piacerebbe che la preview fosse cmq in realtime sulle barre e poi approve finale, la uno è troppo granulare, non è rocket science"
+> "I prefer option 2 but I'd like the preview to be real-time on the bars anyway and then a final approve, option one is too granular, it's not rocket science"
 
 **Approach Finalized**: Checkboxes + Real-Time Preview + Final Approval
 

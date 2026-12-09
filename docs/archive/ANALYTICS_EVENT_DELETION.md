@@ -3,7 +3,7 @@ Historical, kept as a record. Not current.
 # Event Deletion Feature (YOLO False Positive Cleanup)
 
 **Status**: ✅ **IMPLEMENTED** (2026-01-23)
-**Complexity**: ⭐⭐☆☆☆ (2/5 - BASSA-MEDIA)
+**Complexity**: ⭐⭐☆☆☆ (2/5 - LOW-MEDIUM)
 **Actual Time**: 5 hours (including 3 Recharts bugfixes)
 **Version**: v0.9.9 (develop branch)
 

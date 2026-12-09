@@ -4,24 +4,24 @@ Historical, kept as a record. Not current.
 
 **Version**: 1.0.0
 **Last Updated**: 2026-01-28
-**Purpose**: Deploy z21-Terminal come Docker container standalone su NVIDIA Jetson Orin Nano
+**Purpose**: Deploy z21-Terminal as a standalone Docker container on NVIDIA Jetson Orin Nano
 
 ---
 
 ## 🎯 Overview
 
-Questa guida spiega come distribuire z21-Terminal su **NVIDIA Jetson Orin Nano** tramite Docker container. L'obiettivo è creare un ambiente **standalone, ottimizzato e riproducibile** che possa girare ovunque.
+This guide explains how to deploy z21-Terminal on **NVIDIA Jetson Orin Nano** via a Docker container. The goal is to create a **standalone, optimized and reproducible** environment that can run anywhere.
 
-### Perché Docker?
+### Why Docker?
 
-| Vantaggio | Descrizione |
+| Advantage | Description |
 |-----------|-------------|
-| **Portabilità** | Run ovunque (Linux, Mac, Jetson) senza setup manuale |
-| **Ottimizzazione CUDA** | PyTorch + TensorRT già configurati nell'immagine L4T |
-| **Isolamento** | Zero conflitti con altre applicazioni |
-| **Aggiornamenti** | Rollback facile, deploy automatici |
+| **Portability** | Runs anywhere (Linux, Mac, Jetson) with no manual setup |
+| **CUDA Optimization** | PyTorch + TensorRT already configured in the L4T image |
+| **Isolation** | Zero conflicts with other applications |
+| **Updates** | Easy rollback, automatic deploys |
 
-### Stack Tecnologico
+### Technology Stack
 
 ```
 ┌─────────────────────────────────────────────────┐
@@ -43,29 +43,29 @@ Questa guida spiega come distribuire z21-Terminal su **NVIDIA Jetson Orin Nano**
 
 ---
 
-## 📋 Prerequisiti Hardware
+## 📋 Hardware Prerequisites
 
-### Jetson Orin Nano Raccomandato
+### Recommended Jetson Orin Nano
 
-| Modello | RAM | YOLO FPS | Verdetto |
+| Model | RAM | YOLO FPS | Verdict |
 |---------|-----|----------|----------|
-| **8GB** | 8 GB | 60-90 | ✅ **Raccomandato** |
-| **4GB** | 4 GB | 50-70 | ⚠️ Margini ridotti |
+| **8GB** | 8 GB | 60-90 | ✅ **Recommended** |
+| **4GB** | 4 GB | 50-70 | ⚠️ Tight margins |
 
-### Altri Componenti
+### Other Components
 
-- **Scheda microSD**: 32GB+ (Class 10) o NVMe SSD
-- **Alimentatore**: NVIDIA originale (necessario per MAX performance)
-- **Rete**: WiFi o Ethernet (per Z21 communication)
-- **Camera**: IP camera RTSP (es. Tapo C100)
+- **microSD card**: 32GB+ (Class 10) or NVMe SSD
+- **Power supply**: original NVIDIA (required for MAX performance)
+- **Network**: WiFi or Ethernet (for Z21 communication)
+- **Camera**: RTSP IP camera (e.g. Tapo C100)
 
 ---
 
 ## 🚀 Quick Start (3 Step)
 
-### Step 1: Valutazione Risorse 📊
+### Step 1: Resource Assessment 📊
 
-Prima di deployare, valuta se il Jetson ha risorse sufficienti.
+Before deploying, check whether the Jetson has enough resources.
 
 ```bash
 # SUL MAC
@@ -81,12 +81,12 @@ ssh user@hostname "cd C:/z21-Terminal/test/memory && ./run_full_memory_test.sh -
 ssh user@hostname "cat C:/z21-Terminal/test/memory/results/summary_report_*.md"
 ```
 
-**Risultato atteso** (per Jetson 8GB):
+**Expected result** (for Jetson 8GB):
 - Backend RAM: ~1.5 GB
 - VRAM TensorRT: ~1 GB
-- **Totale**: < 3 GB (✅ Sufficente)
+- **Total**: < 3 GB (✅ Sufficient)
 
-> **Documentazione completa**: [test/memory/README_MEMORY.md](../../test/memory/README_MEMORY.md)
+> **Full documentation**: [test/memory/README_MEMORY.md](../../test/memory/README_MEMORY.md)
 
 ---
 
@@ -114,9 +114,9 @@ nano config.local.json  # Inserisci credenziali camera RTSP
 docker build -f test/docker/Dockerfile.jetson -t z21-terminal:jetson .
 ```
 
-**Tempo di build**: ~10-15 minuti
+**Build time**: ~10-15 minutes
 
-> **Documentazione Docker dettagliata**: [test/docker/README_JETSON_DOCKER.md](../../test/docker/README_JETSON_DOCKER.md)
+> **Detailed Docker documentation**: [test/docker/README_JETSON_DOCKER.md](../../test/docker/README_JETSON_DOCKER.md)
 
 ---
 
@@ -138,62 +138,62 @@ curl http://localhost:8000/api/status
 # Da altro device: http://<JETSON_IP>:8000
 ```
 
-✅ **Fatto!** z21-Terminal è ora in esecuzione sul Jetson.
+✅ **Done!** z21-Terminal is now running on the Jetson.
 
 ---
 
-## 📊 Architettura Docker
+## 📊 Docker Architecture
 
-### Immagine Base: NVIDIA L4T-PyTorch
+### Base Image: NVIDIA L4T-PyTorch
 
 ```dockerfile
 FROM nvcr.io/nvidia/l4t-pytorch:r36.2.0-pth2.1-py3
 ```
 
-**Include già**:
+**Already includes**:
 - ✅ Python 3.10
 - ✅ PyTorch 2.1 (ARM64 + GPU)
 - ✅ CUDA 11.4
 - ✅ cuDNN 8.6
 - ✅ TensorRT 8.5
 
-**NON安装** (perché già presente):
-- ❌ PyTorch (già nell'immagine L4T)
-- ❌ CUDA toolkit (già configurato)
-- ❌ TensorRT (già incluso)
+**NOT installed** (because already present):
+- ❌ PyTorch (already in the L4T image)
+- ❌ CUDA toolkit (already configured)
+- ❌ TensorRT (already included)
 
-### Cosa Fa il Dockerfile
+### What the Dockerfile Does
 
-Il Dockerfile **NON ricrea da zero** z21-Terminal. Si limita a:
+The Dockerfile **does NOT rebuild** z21-Terminal from scratch. It only:
 
-1. Installare **Node.js** (per frontend build)
-2. Installare **Python deps** dai requirements.txt esistenti:
+1. Install **Node.js** (for the frontend build)
+2. Install **Python deps** from the existing requirements.txt:
    - `backend/requirements.txt` (FastAPI, uvicorn, websockets)
    - `scripts/requirements.txt` (ultralytics, opencv)
-3. **Copiare codice esistente** (backend, scripts, web, config)
-4. **Build frontend** (React + Vite + Tailwind CSS)
-5. **Copiare YOLO models** (.engine, .onnx, .pt)
+3. **Copy existing code** (backend, scripts, web, config)
+4. **Build the frontend** (React + Vite + Tailwind CSS)
+5. **Copy YOLO models** (.engine, .onnx, .pt)
 
-### Priorità Modelli YOLO
+### YOLO Model Priority
 
-z21-Terminal usa i modelli in questo ordine:
+z21-Terminal uses the models in this order:
 
-1. **best_obb.engine** (TensorRT) - PRIMARIO, compilato per GPU specifica
-2. **best_obb.onnx** (ONNX) - Fallback se .engine non disponibile
-3. **best_obb.pt** (PyTorch) - Fallback finale per export
+1. **best_obb.engine** (TensorRT) - PRIMARY, compiled for the specific GPU
+2. **best_obb.onnx** (ONNX) - Fallback if .engine is not available
+3. **best_obb.pt** (PyTorch) - Final fallback for export
 
-Se `.engine` NON è presente per la GPU del Jetson:
-- yolo_tracker.py lo compilerà automaticamente al primo avvio
-- Tempo di compilazione: ~5-10 minuti (solo prima volta)
-- Il file persiste in `scripts/models/`
+If `.engine` is NOT present for the Jetson GPU:
+- yolo_tracker.py will compile it automatically on first start
+- Compilation time: ~5-10 minutes (first time only)
+- The file persists in `scripts/models/`
 
 ---
 
-## ⚙️ Ottimizzazioni Jetson
+## ⚙️ Jetson Optimizations
 
 ### 1. Power Mode (NVP Model)
 
-Il container imposta automaticamente la modalità **MAX performance**:
+The container automatically sets **MAX performance** mode:
 
 ```bash
 # In docker-entrypoint.sh
@@ -203,7 +203,7 @@ sudo jetson_clocks  # Massimizza CPU/GPU/EMC clocks
 
 ### 2. Swap File
 
-Raccomandato aggiungere swap per evitare OOM:
+Adding swap is recommended to avoid OOM:
 
 ```bash
 # Crea 4GB swap file
@@ -218,7 +218,7 @@ echo '/mnt/4GB.swap none swap sw 0 0' | sudo tee -a /etc/fstab
 
 ### 3. Network Mode
 
-Usa `network_mode: host` per Z21 UDP communication:
+Use `network_mode: host` for Z21 UDP communication:
 
 ```yaml
 # In docker-compose.jetson.yml
@@ -227,19 +227,19 @@ network_mode: host  # Necessario per Z21 UDP broadcast
 
 ---
 
-## 📈 Performance Attese
+## 📈 Expected Performance
 
-| Configurazione | YOLO FPS | RAM Usage | VRAM Usage | Note |
+| Configuration | YOLO FPS | RAM Usage | VRAM Usage | Notes |
 |----------------|----------|-----------|------------|------|
-| Jetson Orin Nano 8GB (MAX performance) | 60-90 | ~1.5 GB | ~1 GB | ✅ Raccomandato |
-| Jetson Orin Nano 4GB (MAX performance) | 50-70 | ~2.5 GB | ~1 GB | ⚠️ Margini ridotti |
-| Jetson Orin Nano 8GB (15W mode) | 40-60 | ~1.2 GB | ~800 MB | ✅ Buon compromise |
+| Jetson Orin Nano 8GB (MAX performance) | 60-90 | ~1.5 GB | ~1 GB | ✅ Recommended |
+| Jetson Orin Nano 4GB (MAX performance) | 50-70 | ~2.5 GB | ~1 GB | ⚠️ Tight margins |
+| Jetson Orin Nano 8GB (15W mode) | 40-60 | ~1.2 GB | ~800 MB | ✅ Good trade-off |
 
-### Requisiti Minimi
+### Minimum Requirements
 
-Basato su test memoria effettuati su PC Windows:
+Based on memory tests run on a Windows PC:
 
-| Componente | Min RAM | Max RAM | Note |
+| Component | Min RAM | Max RAM | Notes |
 |------------|---------|---------|------|
 | Ubuntu 20.04 (base) | 500 MB | 800 MB | |
 | Python runtime | 50 MB | 100 MB | |
@@ -251,13 +251,13 @@ Basato su test memoria effettuati su PC Windows:
 | **TOTAL (Min)** | **1.6 GB** | **2.8 GB** | |
 | **TOTAL (Recommended)** | **2.5 GB** | **4 GB** | |
 
-**Verdetto Jetson Orin Nano 8GB**: ✅ **Più che adeguato** (5.2 GB margin)
+**Verdict Jetson Orin Nano 8GB**: ✅ **More than adequate** (5.2 GB margin)
 
 ---
 
 ## 🔧 Troubleshooting
 
-### Container non parte
+### Container does not start
 
 ```bash
 # Controlla log
@@ -279,7 +279,7 @@ swapon --show
 # Aumenta swap (vedi sezione 2 sopra)
 ```
 
-### YOLO lento sulla CPU
+### YOLO slow on CPU
 
 ```bash
 # Verifica che TensorRT stia usando GPU
@@ -292,7 +292,7 @@ docker logs z21-terminal-jetson | grep -i tensorrt
 docker exec z21-terminal-jetson ls -lah /app/scripts/models/
 ```
 
-### Frontend non si carica
+### Frontend does not load
 
 ```bash
 # Verifica che il build sia andato a buon fine
@@ -302,7 +302,7 @@ docker exec z21-terminal-jetson ls -lah /app/web/dist/
 docker-compose -f test/docker/docker-compose.jetson.yml build --no-cache
 ```
 
-### Z21 Non Raggiungibile
+### Z21 Not Reachable
 
 ```bash
 # Verifica network mode (deve essere "host")
@@ -317,7 +317,7 @@ nc -u -z 192.168.1.111 21105
 
 ---
 
-## 🔄 Aggiornamento Container
+## 🔄 Updating the Container
 
 ```bash
 # SUL MAC (sviluppo)
@@ -338,9 +338,9 @@ ssh jetson@jetson-orin-nano "cd /home/jetson/z21-terminal && docker-compose -f t
 
 ---
 
-## 🔒 Sicurezza
+## 🔒 Security
 
-### Non montare config.local.json in scrittura
+### Do not mount config.local.json as writable
 
 ```yaml
 # In docker-compose.jetson.yml
@@ -348,7 +348,7 @@ volumes:
   - ./config.local.json:/app/config.local.json:ro  # Read-only!
 ```
 
-### Limita risorse se necessario (4GB model)
+### Limit resources if needed (4GB model)
 
 ```yaml
 deploy:
@@ -357,7 +357,7 @@ deploy:
       memory: 3.5G
 ```
 
-### Volume persistente per database
+### Persistent volume for the database
 
 ```yaml
 volumes:
@@ -366,24 +366,24 @@ volumes:
 
 ---
 
-## 📚 Documentazione Correlata
+## 📚 Related Documentation
 
 ### Deployment
-- **[Docker Jetson Dettagliato](../../test/docker/README_JETSON_DOCKER.md)** - Dockerfile, docker-compose, troubleshooting
-- **[Test Suite](../../test/README.md)** - Testing memoria e performance
+- **[Docker Jetson in Detail](../../test/docker/README_JETSON_DOCKER.md)** - Dockerfile, docker-compose, troubleshooting
+- **[Test Suite](../../test/README.md)** - Memory and performance testing
 
 ### Computer Vision
 - **[TensorRT Optimization](./TENSORRT_OPTIMIZATION.md)** - TensorRT export workflow
-- **[Computer Vision](./COMPUTER_VISION.md)** - YOLO training e tuning
+- **[Computer Vision](./COMPUTER_VISION.md)** - YOLO training and tuning
 - **[YOLO Model Priority](../../test/docker/README_JETSON_DOCKER.md#2-tensorrt-engine)** - .engine → .onnx → .pt
 
-### Altro
-- **[Chrome DevTools Optimization](./CHROME_DEVTOOLS_OPTIMIZATION.md)** - MCP server per testing frontend
+### Other
+- **[Chrome DevTools Optimization](./CHROME_DEVTOOLS_OPTIMIZATION.md)** - MCP server for frontend testing
 - **[Backend Architecture](archive/REFACTOR_PLAN.md)** - Modular architecture design
 
 ---
 
-## 🔗 Risorse Esterne
+## 🔗 External Resources
 
 - [NVIDIA NGC L4T PyTorch](https://catalog.ngc.nvidia.com/orgs/nvidia/containers/l4t-pytorch)
 - [Jetson Orin Nano Technical Overview](https://developer.nvidia.com/embedded/jetson-orin-nano)
@@ -392,11 +392,11 @@ volumes:
 
 ---
 
-## ⚠️ Note Importanti
+## ⚠️ Important Notes
 
-1. **PyTorch è già incluso** nell'immagine L4T - NON reinstallarlo
-2. **Il TensorRT .engine** è specifico per ogni GPU - viene generato sul Jetson
-3. **Usa `git add .`** sempre - non specificare percorsi singoli
-4. **Network mode host** è necessario per Z21 UDP broadcast
-5. **Power mode MAX** è raccomandato per performance YOLO ottimali
-6. **Memory testing** è uno strumento di valutazione, non l'obiettivo finale
+1. **PyTorch is already included** in the L4T image - do NOT reinstall it
+2. **The TensorRT .engine** is specific to each GPU - it is generated on the Jetson
+3. **Always use `git add .`** - do not specify single paths
+4. **Network mode host** is required for Z21 UDP broadcast
+5. **MAX power mode** is recommended for optimal YOLO performance
+6. **Memory testing** is an assessment tool, not the final goal

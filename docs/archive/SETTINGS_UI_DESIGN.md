@@ -3,7 +3,7 @@ Historical, kept as a record. Not current.
 # Settings UI - Unified Configuration Design
 
 **Status**: ✅ **IMPLEMENTED** (Settings UI with 8 tabs + Auto-Reload)
-**Date**: 2025-01-18 (Updated: 2025-01-19)
+**Date**: 2026-01-18 (Updated: 2026-01-19)
 **Objective**: Unify ALL configuration settings into single `config.json` + comprehensive Settings UI
 **Version**: 1.0.0
 
@@ -932,7 +932,7 @@ Options:
 
 ## 🔄 Automatic Page Reload Feature
 
-**Status**: ✅ **IMPLEMENTED** (2025-01-19)
+**Status**: ✅ **IMPLEMENTED** (2026-01-19)
 
 ### Overview
 
@@ -1235,7 +1235,7 @@ return {"status": "success", "restart_needed": restart_needed}
 
 ## 📚 Related Documentation
 
-- `docs/CONFIG_REFACTOR.md` - Previous config.json refactoring (2025-01-03)
+- `docs/CONFIG_REFACTOR.md` - Previous config.json refactoring (2026-01-03)
 - `docs/DB_REFACTORING.md` - Database schema design (Phase 0-2 complete)
 - `docs/WEB_DASHBOARD.md` - Frontend stack + development workflow
 - `docs/COMPUTER_VISION.md` - YOLO tracking + gate timing detection
@@ -1247,7 +1247,7 @@ return {"status": "success", "restart_needed": restart_needed}
 
 **Implementation Summary**:
 - ✅ **Settings UI**: 8 tabs fully implemented (General, Z21 Network, Camera, Video Feed, YOLO Model, Tracking, Analytics, Locomotives)
-- ✅ **Auto-Reload**: Automatic page reload when settings requiring restart are saved (2025-01-19)
+- ✅ **Auto-Reload**: Automatic page reload when settings requiring restart are saved (2026-01-19)
 - ✅ **Function Labels**: Editable F0-F28 labels with lockable toggle per locomotive
 - ✅ **Hot Reload**: Video FPS, Analytics settings require no restart
 - ✅ **Smart Restart Detection**: Backend returns restart_needed array, frontend handles automatically
@@ -1262,7 +1262,7 @@ return {"status": "success", "restart_needed": restart_needed}
 - ✅ Config.json remains source of truth (DB for operational state only)
 - ✅ **Auto-reload replaces manual restart** (window.location.reload after save if restart_needed)
 
-**Recent Additions** (2025-01-19):
+**Recent Additions** (2026-01-19):
 - ✅ Analytics tab with max_chart_events configuration
 - ✅ Automatic page reload for settings requiring service restart
 - ✅ Safety guarantees: database-persisted sessions, no data loss

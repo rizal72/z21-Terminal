@@ -4,30 +4,30 @@ Historical, kept as a record. Not current.
 
 **Version**: 1.0.0
 **Last Updated**: 2026-01-28
-**Purpose:** Dockerizzare z21-Terminal per PC Windows/Linux con supporto GPU opzionale e Tailscale HTTPS
+**Purpose:** Dockerize z21-Terminal for Windows/Linux PCs with optional GPU support and Tailscale HTTPS
 
 ---
 
 ## 🎯 Overview
 
-Dockerizzare z21-Terminal per creare un container **standalone e portatile** che possa girare su qualsiasi PC, con o senza GPU, mantenendo l'accesso Tailscale HTTPS configurato.
+Dockerize z21-Terminal to create a **standalone and portable** container that can run on any PC, with or without a GPU, while keeping the configured Tailscale HTTPS access.
 
-### Obiettivi
+### Goals
 
-- ✅ **Portatile**: Run su qualsiasi PC Windows/Linux senza setup manuale
-- ✅ **Isolamento**: Non sporca il filesystem, facile cleanup
-- ✅ **GPU Opzionale**: Con CUDA veloce, senza funziona comunque (YOLO fallbacks)
-- ✅ **Tailscale HTTPS**: Accessibile via `https://hostname.tailXXXXXX.ts.net` senza specificare porta
-- ✅ **Liberà il PC**: Container può runnare in background, PC libero per altri task
-- ✅ **Distribuzione Pubblica**: Container standalone condivisibile via Docker Hub
+- ✅ **Portable**: Runs on any Windows/Linux PC without manual setup
+- ✅ **Isolation**: Does not dirty the filesystem, easy cleanup
+- ✅ **Optional GPU**: Fast with CUDA, works without it anyway (YOLO fallbacks)
+- ✅ **Tailscale HTTPS**: Reachable via `https://hostname.tailXXXXXX.ts.net` without specifying a port
+- ✅ **Frees the PC**: The container can run in the background, PC free for other tasks
+- ✅ **Public Distribution**: Standalone container shareable via Docker Hub
 
 ---
 
 ## 🌐 Docker Distribution Strategy
 
-### Visione: Container Standalone per Distribuzione
+### Vision: Standalone Container for Distribution
 
-**Obiettivo a lungo termine**: Creare un container Docker completamente autonomo che contenga TUTTO z21-Terminal, distribuibile a chiunque abbia solo Docker installato.
+**Long-term goal**: Create a fully self-contained Docker container holding ALL of z21-Terminal, distributable to anyone with just Docker installed.
 
 ```
 ┌─────────────────────────────────────────────────┐
@@ -64,21 +64,21 @@ Dockerizzare z21-Terminal per creare un container **standalone e portatile** che
 
 ### Repository Strategy
 
-| Componente | Visibility | Location | Access |
+| Component | Visibility | Location | Access |
 |------------|------------|----------|--------|
-| **Codice sorgente** | 🔒 Privato | GitHub - rizal72/z21-Terminal | Solo sviluppatori |
-| **Container Docker** | 🌍 Pubblico | Docker Hub - rizal72/z21-terminal | Chiunque |
+| **Source code** | 🔒 Private | GitHub - rizal72/z21-Terminal | Developers only |
+| **Docker Container** | 🌍 Public | Docker Hub - rizal72/z21-terminal | Anyone |
 
-**Perché questa strategia?**
+**Why this strategy?**
 
-✅ **Codice privato**: Proteggi IP, configurazioni personali, documentazione interna
-✅ **Container pubblico**: Chiunque può usare z21-Terminal senza vedere il codice
-✅ **Facile aggiornamento**: `docker pull rizal72/z21-terminal:latest`
-✅ **Versioning semantico**: Tag specifici per stabilità (v1.0.0, v1.1.0, ecc.)
+✅ **Private code**: Protects IP, personal configurations, internal documentation
+✅ **Public container**: Anyone can use z21-Terminal without seeing the code
+✅ **Easy update**: `docker pull rizal72/z21-terminal:latest`
+✅ **Semantic versioning**: Specific tags for stability (v1.0.0, v1.1.0, etc.)
 
-### Cosa include il Container Standalone
+### What the Standalone Container Includes
 
-Il container Docker include **TUTTO** necessario per funzionare:
+The Docker container includes **EVERYTHING** needed to run:
 
 ```
 z21-terminal-container (~1.5-2GB)
@@ -91,19 +91,19 @@ z21-terminal-container (~1.5-2GB)
 └── Database SQLite (creato vuoto al primo run)
 ```
 
-**Cosa NON serve sull'host**:
+**What is NOT needed on the host**:
 - ❌ Python
 - ❌ Node.js
 - ❌ venv
 - ❌ npm/node_modules
 - ❌ YOLO models
-- ❌ Codice sorgente
+- ❌ Source code
 
-**Solo Docker Desktop** = Tutto il resto è nel container!
+**Only Docker Desktop** = Everything else is in the container!
 
-### Workflow di Distribuzione
+### Distribution Workflow
 
-#### 1. **Sviluppo** (Mac/PC locale)
+#### 1. **Development** (local Mac/PC)
 ```bash
 # Sviluppo normale
 git checkout develop
@@ -123,7 +123,7 @@ docker run --rm -p 8000:8000 rizal72/z21-terminal:v1.0.0
 curl http://localhost:8000/api/status
 ```
 
-#### 3. **Push su Docker Hub** (Mac)
+#### 3. **Push to Docker Hub** (Mac)
 ```bash
 # Login (prima volta)
 docker login
@@ -136,7 +136,7 @@ docker tag rizal72/z21-terminal:v1.0.0 rizal72/z21-terminal:latest
 docker push rizal72/z21-terminal:latest
 ```
 
-#### 4. **Deploy Utente** (Qualsiasi PC)
+#### 4. **User Deploy** (Any PC)
 ```bash
 # Utente installa Docker Desktop (una tantum)
 
@@ -162,12 +162,12 @@ v1.1.0          # Release minor (nuove features backward compat)
 develop         # Build da branch develop (testing)
 ```
 
-**Quando taggare**:
-- `vX.Y.Z` → Quando mergi `develop` → `main` (release stabile)
-- `latest` → Aggiornato solo con tag stabili (NON develop)
-- `develop` → Build automatica da CI/CD per testing
+**When to tag**:
+- `vX.Y.Z` → When you merge `develop` → `main` (stable release)
+- `latest` → Updated only with stable tags (NOT develop)
+- `develop` → Automatic build from CI/CD for testing
 
-### Aggiornamento per l'Utente Finale
+### Update for the End User
 
 ```bash
 # Utente controlla aggiornamenti
@@ -188,42 +188,42 @@ docker-compose pull
 docker-compose up -d
 ```
 
-### Differenza: Development vs Production
+### Difference: Development vs Production
 
-| Aspect | Development (con volumi) | Production (standalone) |
+| Aspect | Development (with volumes) | Production (standalone) |
 |--------|-------------------------|-------------------------|
-| **Codice dove sta** | Host (mount volume) | Dentro container |
-| **Modifiche** | Live reload (no rebuild) | Serve rebuild |
-| **Config** | Dal host | Dentro container |
-| **Target** | Sviluppo/test | Distribuzione |
-| **Git workflow** | `git pull` diretto | `docker pull` |
-| **Aggiornamenti** | Facili e veloci | Più lenti ma robusti |
+| **Where the code lives** | Host (volume mount) | Inside the container |
+| **Changes** | Live reload (no rebuild) | Requires a rebuild |
+| **Config** | From the host | Inside the container |
+| **Target** | Development/testing | Distribution |
+| **Git workflow** | direct `git pull` | `docker pull` |
+| **Updates** | Easy and fast | Slower but more robust |
 
-Per z21-Terminal:
-- **Development**: Usa volumi per debug facile
-- **Production/Distribuzione**: Container standalone con TUTTO dentro
+For z21-Terminal:
+- **Development**: Use volumes for easy debugging
+- **Production/Distribution**: Standalone container with EVERYTHING inside
 
-### Vantaggi della Distribuzione Container
+### Benefits of Container Distribution
 
-| Vantaggio | Descrizione |
+| Benefit | Description |
 |-----------|-------------|
-| **Zero install** | Solo Docker, niente Python/node/venv |
-| **Zero config** | Config preimpostato, funziona subito |
-| **Portabilità** | Windows, Mac, Linux - stessa immagine |
-| **Isolamento** | Non inquina il sistema host |
-| **Aggiornamenti** | `docker pull` one-command |
-| **Rollback** | `docker pull v1.0.0` se problemi |
-| **Distribuzione** | Docker Hub pubblico o privato |
-| **Documentazione** | README Docker Hub con istruzioni |
+| **Zero install** | Only Docker, no Python/node/venv |
+| **Zero config** | Preset config, works right away |
+| **Portability** | Windows, Mac, Linux - same image |
+| **Isolation** | Does not pollute the host system |
+| **Updates** | `docker pull` one-command |
+| **Rollback** | `docker pull v1.0.0` if problems |
+| **Distribution** | Public or private Docker Hub |
+| **Documentation** | Docker Hub README with instructions |
 
 ---
 
 ## 🐳 Docker All-in-One Solution (Reference Architecture)
 
-**Target Audience**: Hobbisti DCC tecnici con competenze informatiche
-**Purpose**: Container standalone completamente autonomo con opzioni di customizzazione
+**Target Audience**: Technical DCC hobbyists with IT skills
+**Purpose**: Fully self-contained standalone container with customization options
 
-### Architettura Completa
+### Complete Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -308,23 +308,23 @@ Per z21-Terminal:
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-### Componenti Container
+### Container Components
 
-| Componente | Path nel Container | Source | Persistence |
+| Component | Path in Container | Source | Persistence |
 |------------|-------------------|--------|-------------|
-| **Frontend** | `/app/web/dist/` | Buildato nell'immagine | ❌ No |
-| **Backend** | `/app/backend/` | Nell'immagine | ❌ No |
-| **YOLO Models (default)** | `/app/scripts/models/` | Nell'immagine | ❌ No |
-| **YOLO Models (custom)** | `/app/scripts/models/` | Volume host (opzionale) | ✅ Sì |
-| **Config (default)** | `/app/config.json` | Nell'immagine | ❌ No |
-| **Config (local)** | `/app/config.local.json` | Volume host | ✅ Sì |
-| **Database** | `/app/backend/data/data.db` | Volume Docker | ✅ Sì |
+| **Frontend** | `/app/web/dist/` | Built into the image | ❌ No |
+| **Backend** | `/app/backend/` | In the image | ❌ No |
+| **YOLO Models (default)** | `/app/scripts/models/` | In the image | ❌ No |
+| **YOLO Models (custom)** | `/app/scripts/models/` | Host volume (optional) | ✅ Yes |
+| **Config (default)** | `/app/config.json` | In the image | ❌ No |
+| **Config (local)** | `/app/config.local.json` | Host volume | ✅ Yes |
+| **Database** | `/app/backend/data/data.db` | Docker volume | ✅ Yes |
 
-### Scenari di Deploy
+### Deploy Scenarios
 
-#### Scenario 1: Utente Base (Modelli Default)
+#### Scenario 1: Basic User (Default Models)
 
-**Utente**: Vuole provare z21-Terminal senza modifiche
+**User**: Wants to try z21-Terminal without any changes
 
 ```bash
 # Pull immagine
@@ -342,14 +342,14 @@ docker run -d \
 # http://localhost:8000
 ```
 
-**Cosa include**:
-- ✅ Frontend React pre-buildato
+**What it includes**:
+- ✅ Frontend React pre-built
 - ✅ Backend FastAPI
-- ✅ YOLO models pre-addestrati (7 locomotive)
-- ✅ Configurazioni default
+- ✅ Pre-trained YOLO models (7 locomotives)
+- ✅ Default configurations
 - ❌ NO credentials (config.local.json)
 
-**Configurazione first-run**:
+**First-run configuration**:
 ```bash
 # Copia template config
 docker exec z21-terminal cat /app/config.local.json.example > /tmp/config.local.json
@@ -366,9 +366,9 @@ docker restart z21-terminal
 
 ---
 
-#### Scenario 2: Utente Avanzato (YOLO Custom)
+#### Scenario 2: Advanced User (Custom YOLO)
 
-**Utente**: Ha addestrato YOLO sulle proprie locomotive
+**User**: Has trained YOLO on their own locomotives
 
 ```bash
 # 1. Prepara modelli custom sul host
@@ -386,16 +386,16 @@ docker run -d \
   rizal72/z21-terminal:latest
 ```
 
-**Cosa succede**:
-- I modelli in `~/z21-custom/models` SOVRASCRIVONO quelli default
-- `:ro` = read-only per sicurezza
-- Modelli aggiornabili dall'host senza rebuild
+**What happens**:
+- The models in `~/z21-custom/models` OVERWRITE the default ones
+- `:ro` = read-only for safety
+- Models can be updated from the host without a rebuild
 
 ---
 
-#### Scenario 3: Sviluppatore (Training YOLO + Deploy)
+#### Scenario 3: Developer (YOLO Training + Deploy)
 
-**Utente**: Vuole addestrare YOLO e deployare
+**User**: Wants to train YOLO and deploy
 
 ```bash
 # STEP 1: Clone codice sorgente (per training)
@@ -426,9 +426,9 @@ docker run -d \
 
 ---
 
-### Workflow Training YOLO
+### YOLO Training Workflow
 
-#### Approccio A: Training nel Container (Avanzato)
+#### Approach A: Training in the Container (Advanced)
 
 ```bash
 # 1. Entra nel container
@@ -452,12 +452,12 @@ yolo export model=runs/detect/train/weights/best.pt format=onnx
 # ma vanno persi se rimuovi il container!
 ```
 
-**Pro**: Tutto nel container, isolato
-**Contro**: Modelli persi se rimuovi container
+**Pro**: Everything in the container, isolated
+**Con**: Models lost if you remove the container
 
 ---
 
-#### Approccio B: Training sull'Host + Volume Mount (Consigliato)
+#### Approach B: Training on the Host + Volume Mount (Recommended)
 
 ```bash
 # SULL'HOST (non Docker)
@@ -489,12 +489,12 @@ docker run -d \
   rizal72/z21-terminal:latest
 ```
 
-**Pro**: Modelli persistenti sul host, facilmente aggiornabili
-**Contro**: Richiede Python locale
+**Pro**: Models persist on the host, easily updated
+**Con**: Requires local Python
 
 ---
 
-### Gestione Database
+### Database Management
 
 #### Backup Database
 
@@ -522,7 +522,7 @@ docker cp ~/backups/z21-terminal-20260128.db \
 docker start z21-terminal
 ```
 
-#### Migrazione da Installazione Tradizionale
+#### Migration from a Traditional Installation
 
 ```bash
 # 1. Backup database attuale
@@ -551,9 +551,9 @@ docker run -d \
 
 ---
 
-### Aggiornamento Container
+### Container Update
 
-#### Aggiornamento Standard
+#### Standard Update
 
 ```bash
 # 1. Pull nuova immagine
@@ -572,9 +572,9 @@ docker run -d \
   rizal72/z21-terminal:latest
 ```
 
-**Nota**: Il volume `z21-data` sopravvive alla rimozione del container!
+**Note**: The `z21-data` volume survives container removal!
 
-#### Rollback a Versione Precedente
+#### Rollback to a Previous Version
 
 ```bash
 # Problemi con la nuova versione? Rollback!
@@ -590,7 +590,7 @@ docker run -d \
 
 ---
 
-### Docker Compose (Semplificato)
+### Docker Compose (Simplified)
 
 ```yaml
 # docker-compose.yml
@@ -642,9 +642,9 @@ docker-compose down
 
 ---
 
-### Troubleshooting Specifico
+### Specific Troubleshooting
 
-#### Container non parte
+#### Container does not start
 
 ```bash
 # Controlla log
@@ -660,7 +660,7 @@ docker run -d --name z21-terminal -p 8000:8000 \
   rizal72/z21-terminal:latest
 ```
 
-#### Database non persiste
+#### Database does not persist
 
 ```bash
 # Verifica volume montato
@@ -673,7 +673,7 @@ docker exec z21-terminal ls -lah /app/backend/data/
 docker cp z21-terminal:/app/backend/data/data.db ~/emergency-backup.db
 ```
 
-#### YOLO models non caricati
+#### YOLO models not loaded
 
 ```bash
 # Verifica modelli presenti
@@ -687,7 +687,7 @@ docker exec z21-terminal python -c \
   "from ultralytics import YOLO; YOLO('/app/scripts/models/best_obb.pt')"
 ```
 
-#### Configurazione non applicata
+#### Configuration not applied
 
 ```bash
 # Verifica config.local.json montato
@@ -704,7 +704,7 @@ docker run -d \
 
 ---
 
-### Stack Tecnologico
+### Technology Stack
 
 ```
 ┌─────────────────────────────────────────────────┐
@@ -731,35 +731,35 @@ docker run -d \
 
 ---
 
-## 📋 Requisiti
+## 📋 Requirements
 
 ### Hardware
 
-| Componente | Minimo | Raccomandato | Note |
+| Component | Minimum | Recommended | Notes |
 |------------|--------|--------------|------|
-| **RAM** | 8 GB | 16 GB | Per YOLO tracking |
-| **GPU** | CPU only | NVIDIA CUDA 11.8+ | Opzionale, fallback automatico |
-| **Storage** | 10 GB free | 20 GB SSD | Per Docker images |
-| **Network** | WiFi/Ethernet | Ethernet | Per Tailscale + Z21 UDP |
+| **RAM** | 8 GB | 16 GB | For YOLO tracking |
+| **GPU** | CPU only | NVIDIA CUDA 11.8+ | Optional, automatic fallback |
+| **Storage** | 10 GB free | 20 GB SSD | For Docker images |
+| **Network** | WiFi/Ethernet | Ethernet | For Tailscale + Z21 UDP |
 
 ### Software
 
-#### Richiesti
+#### Required
 - **Docker Engine**: 20.10+ ([Install Windows](https://docs.docker.com/desktop/install/windows-install/))
-- **Git**: Per clonare il repository
-- **Tailscale**: Installato e configurato sul PC host
+- **Git**: To clone the repository
+- **Tailscale**: Installed and configured on the host PC
 
-#### Opzionali ma Raccomandati
-- **NVIDIA Docker Runtime**: Per GPU support ([nvidia-docker](https://github.com/NVIDIA/nvidia-docker))
-- **Docker Compose**: Per deploy semplificato
+#### Optional but Recommended
+- **NVIDIA Docker Runtime**: For GPU support ([nvidia-docker](https://github.com/NVIDIA/nvidia-docker))
+- **Docker Compose**: For simplified deployment
 
 ### Tailscale Configuration
 
-Il container **NON include Tailscale**. Usa l'host:
+The container does **NOT include Tailscale**. It uses the host:
 
-1. **Tailscale installato sul PC host**
-2. **Tailscale Funnel configurato** per mappare HTTPS (443) → localhost:8000
-3. **Container ascolta su 0.0.0.0:8000** (non localhost!)
+1. **Tailscale installed on the host PC**
+2. **Tailscale Funnel configured** to map HTTPS (443) → localhost:8000
+3. **Container listens on 0.0.0.0:8000** (not localhost!)
 
 ```bash
 # Verifica configurazione Tailscale
@@ -767,7 +767,7 @@ tailscale status
 tailscale funnel status
 ```
 
-**Accesso**:
+**Access**:
 ```
 https://hostname.tailXXXXXX.ts.net/     # Automatico, senza porta
 ```
@@ -778,34 +778,34 @@ https://hostname.tailXXXXXX.ts.net/     # Automatico, senza porta
 
 ### Base Image: `python:3.10-slim`
 
-**Perché questa scelta?**
+**Why this choice?**
 
-| Fattore | `python:3.10-slim` | Alternative |
+| Factor | `python:3.10-slim` | Alternatives |
 |---------|-------------------|-------------|
 | **Size** | ✅ 125 MB | `python:3.10` = 1GB, `alpine` = 50MB |
-| **Compatibility** | ✅ Debian (apt packages) | Alpine = musl (problemi OpenCV) |
-| **Python 3.10** | ✅ Match ambiente dev | |
-| **GPU Support** | ✅ Installa CUDA dopo | `nvidia/cuda` = 4GB+ |
-| **YOLO Fallbacks** | ✅ .onnx/.pt funzionano | |
+| **Compatibility** | ✅ Debian (apt packages) | Alpine = musl (OpenCV problems) |
+| **Python 3.10** | ✅ Matches the dev environment | |
+| **GPU Support** | ✅ Installs CUDA afterwards | `nvidia/cuda` = 4GB+ |
+| **YOLO Fallbacks** | ✅ .onnx/.pt work | |
 
-### Alternative Analizzate
+### Alternatives Analyzed
 
 ❌ **`python:3.10-alpine`** (~50 MB)
-- Problemi: musl libc incompatibile con Python wheels (OpenCV, YOLO)
-- Compilazione manuale richiesta
+- Problems: musl libc incompatible with Python wheels (OpenCV, YOLO)
+- Manual compilation required
 
 ❌ **`python:3.10`** (Debian full, ~1 GB)
-- Problemi: 800MB in più per nulla
+- Problems: 800MB more for nothing
 
 ❌ **`nvidia/cuda:12.0-runtime-ubuntu22.04`** (~4 GB)
-- Problemi: Solo GPU, no fallback CPU, troppo specifico
+- Problems: GPU only, no CPU fallback, too specific
 
 ✅ **`python:3.10-slim`** (125 MB)
-- **Sweet spot**: Leggero + Compatible + Flessibile
+- **Sweet spot**: Lightweight + Compatible + Flexible
 
-### Supporto GPU Opzionale
+### Optional GPU Support
 
-**Stessa immagine, due modalità:**
+**Same image, two modes:**
 
 ```bash
 # Senza GPU (CPU-only)
@@ -815,10 +815,10 @@ docker run -p 8000:8000 z21-terminal:pc
 docker run --gpus all -p 8000:8000 z21-terminal:pc
 ```
 
-**YOLO Model Priority** (automatica):
-1. **best_obb.engine** (TensorRT) → Se GPU NVIDIA presente
+**YOLO Model Priority** (automatic):
+1. **best_obb.engine** (TensorRT) → If an NVIDIA GPU is present
 2. **best_obb.onnx** (ONNX) → CPU-only (fallback)
-3. **best_obb.pt** (PyTorch) → CPU-only (fallback finale)
+3. **best_obb.pt** (PyTorch) → CPU-only (final fallback)
 
 ### Network Configuration
 
@@ -827,9 +827,9 @@ docker run --gpus all -p 8000:8000 z21-terminal:pc
 CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
 ```
 
-**Perché `0.0.0.0`?**
-- `localhost` = solo loopback, Tailscale non lo vede
-- `0.0.0.0` = tutte le interfacce, Tailscale lo vede
+**Why `0.0.0.0`?**
+- `localhost` = loopback only, Tailscale does not see it
+- `0.0.0.0` = all interfaces, Tailscale sees it
 
 **Port mapping**:
 ```bash
@@ -858,7 +858,7 @@ cd C:/z21-Terminal
 docker build -f test/docker/Dockerfile.pc -t z21-terminal:pc .
 ```
 
-**Tempo di build**: ~5-10 minuti
+**Build time**: ~5-10 minutes
 
 ### Step 2: Run Container
 
@@ -880,7 +880,7 @@ docker run -d \
   z21-terminal:pc
 ```
 
-### Step 3: Verifica Funzionamento
+### Step 3: Verify It Works
 
 ```bash
 # Controlla log
@@ -893,11 +893,11 @@ curl http://localhost:8000/api/status
 # https://hostname.tailXXXXXX.ts.net/
 ```
 
-✅ **Fatto!** z21-Terminal è ora in esecuzione in Docker.
+✅ **Done!** z21-Terminal is now running in Docker.
 
 ---
 
-## 📊 Architettura Container
+## 📊 Container Architecture
 
 ### Dockerfile Structure
 
@@ -937,26 +937,26 @@ EXPOSE 8000
 CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
 ```
 
-### Cosa Fa il Dockerfile
+### What the Dockerfile Does
 
-**NON ricrea da zero** z21-Terminal. Si limita a:
+**Does NOT recreate** z21-Terminal from scratch. It only:
 
-1. ✅ Installare Node.js (per frontend build)
-2. ✅ Installare Python deps dai requirements.txt esistenti
-3. ✅ Copiare codice esistente (backend, scripts, web, config)
-4. ✅ Build frontend (React + Vite + Tailwind CSS)
-5. ✅ Copiare YOLO models (.engine, .onnx, .pt)
+1. ✅ Installs Node.js (for the frontend build)
+2. ✅ Installs Python deps from the existing requirements.txt
+3. ✅ Copies the existing code (backend, scripts, web, config)
+4. ✅ Builds the frontend (React + Vite + Tailwind CSS)
+5. ✅ Copies the YOLO models (.engine, .onnx, .pt)
 
-**NON fa**:
-- ❌ Installare PyTorch CUDA (se presente nel PC, nvidia-docker lo gestisce)
-- ❌ Configurare Tailscale (gestito dall'host)
-- ❌ Addestrare YOLO model (già pronto)
+**Does NOT**:
+- ❌ Install PyTorch CUDA (if present on the PC, nvidia-docker handles it)
+- ❌ Configure Tailscale (handled by the host)
+- ❌ Train the YOLO model (already ready)
 
 ---
 
-## ⚙️ Configurazione Tailscale
+## ⚙️ Tailscale Configuration
 
-### Funzionalamento
+### How It Works
 
 ```
 Internet (HTTPS)
@@ -974,11 +974,11 @@ z21-Terminal
 
 ### Setup Requirements
 
-1. **Tailscale installato sul PC host**
-2. **Tailscale Funnel abilitato** per la porta 8000
-3. **Container configurato per ascoltare su 0.0.0.0:8000**
+1. **Tailscale installed on the host PC**
+2. **Tailscale Funnel enabled** for port 8000
+3. **Container configured to listen on 0.0.0.0:8000**
 
-### Verifica Configurazione
+### Verifying the Configuration
 
 ```bash
 # Verifica Tailscale status
@@ -994,7 +994,7 @@ curl http://localhost:8000/api/status
 curl https://hostname.tailXXXXXX.ts.net/api/status
 ```
 
-### Accesso Publico
+### Public Access
 
 ```bash
 # Funzionamento attuale (senza Docker)
@@ -1008,9 +1008,9 @@ https://hostname.tailXXXXXX.ts.net/
 
 ---
 
-## 🔧 Gestione Container
+## 🔧 Container Management
 
-### Comandi Utili
+### Useful Commands
 
 ```bash
 # Avvia container
@@ -1035,7 +1035,7 @@ docker rm -f z21-terminal
 docker rmi z21-terminal:pc
 ```
 
-### Aggiornamento Container
+### Container Update
 
 ```bash
 # 1. Stop e rimuovi container vecchio
@@ -1057,7 +1057,7 @@ docker run --gpus all -d \
   z21-terminal:pc
 ```
 
-### Persistenza Dati
+### Data Persistence
 
 ```bash
 # Volumes per persistenza dati
@@ -1070,21 +1070,21 @@ docker rm z21-terminal  # Dati VOLUMI rimangono
 
 ---
 
-## 📈 Performance e Ottimizzazioni
+## 📈 Performance and Optimizations
 
 ### GPU vs CPU
 
-| Configurazione | YOLO FPS | RAM Usage | Setup |
+| Configuration | YOLO FPS | RAM Usage | Setup |
 |----------------|----------|-----------|-------|
-| **GPU NVIDIA** (TensorRT) | 80-120 | ~1.5 GB | Richiede nvidia-docker |
-| **CPU only** (ONNX) | 10-15 | ~2.0 GB | Funziona subito |
-| **CPU only** (PyTorch) | 5-10 | ~2.5 GB | Fallback finale |
+| **GPU NVIDIA** (TensorRT) | 80-120 | ~1.5 GB | Requires nvidia-docker |
+| **CPU only** (ONNX) | 10-15 | ~2.0 GB | Works right away |
+| **CPU only** (PyTorch) | 5-10 | ~2.5 GB | Final fallback |
 
-### Requisiti RAM
+### RAM Requirements
 
-Basato su test memoria:
+Based on memory tests:
 
-| Componente | Min RAM | Max RAM |
+| Component | Min RAM | Max RAM |
 |------------|---------|---------|
 | Python runtime | 50 MB | 100 MB |
 | FastAPI + WebSocket | 100 MB | 200 MB |
@@ -1095,13 +1095,13 @@ Basato su test memoria:
 | **TOTAL (CPU)** | **~1.5 GB** | **~2.5 GB** |
 | **TOTAL (GPU)** | **~1.0 GB** | **~1.8 GB** |
 
-**Verdetto PC Windows**: ✅ **Più che adeguato** (probabilmente 16-32 GB RAM)
+**Windows PC verdict**: ✅ **More than adequate** (probably 16-32 GB RAM)
 
 ---
 
 ## 🐛 Troubleshooting
 
-### Container non parte
+### Container does not start
 
 ```bash
 # Controlla log
@@ -1112,7 +1112,7 @@ docker ps
 docker ps -a  # Vedi anche container stoppati
 ```
 
-### Porta 8000 già in uso
+### Port 8000 already in use
 
 ```bash
 # Verifica cosa usa la porta 8000
@@ -1123,7 +1123,7 @@ netstat -tulpn | grep 8000    # Linux
 docker run -p 8001:8000 z21-terminal:pc
 ```
 
-### Tailscale non raggiunge il container
+### Tailscale does not reach the container
 
 ```bash
 # Verifica container ascolta su 0.0.0.0 (non localhost)
@@ -1136,7 +1136,7 @@ docker port z21-terminal
 tailscale funnel status
 ```
 
-### GPU non rilevata nel container
+### GPU not detected in the container
 
 ```bash
 # Verifica nvidia-docker installato
@@ -1149,7 +1149,7 @@ docker exec z21-terminal nvidia-smi
 docker exec z21-terminal python -c "import torch; print(torch.cuda.is_available())"
 ```
 
-### YOLO lento (CPU mode)
+### YOLO slow (CPU mode)
 
 ```bash
 # Controlla quale modello sta usando
@@ -1159,7 +1159,7 @@ docker exec z21-terminal ls -lah /app/scripts/models/
 # Se GPU mancante, YOLO userà .onnx o .pt (più lento)
 ```
 
-### Frontend non si carica
+### Frontend does not load
 
 ```bash
 # Verifica build frontend completato
@@ -1169,7 +1169,7 @@ docker exec z21-terminal ls -lah /app/web/dist/
 docker build -f test/docker/Dockerfile.pc --no-cache -t z21-terminal:pc .
 ```
 
-### Database non persiste
+### Database does not persist
 
 ```bash
 # Verifica volumes montati
@@ -1181,7 +1181,7 @@ docker cp z21-terminal:/app/backend/data/data.db ./data.db.backup
 
 ---
 
-## 🔒 Sicurezza
+## 🔒 Security
 
 ### Read-Only Config
 
@@ -1190,7 +1190,7 @@ docker cp z21-terminal:/app/backend/data/data.db ./data.db.backup
 -v C:/z21-Terminal/config.local.json:/app/config.local.json:ro
 ```
 
-### Non esporre porte non necessarie
+### Do not expose unnecessary ports
 
 ```bash
 # Esponi SOLO la porta 8000
@@ -1200,7 +1200,7 @@ docker cp z21-terminal:/app/backend/data/data.db ./data.db.backup
 # NON usare --network host (evita conflitti con host)
 ```
 
-### Volume persistente isolato
+### Isolated persistent volume
 
 ```bash
 # Crea volume dedicato per database
@@ -1220,28 +1220,28 @@ docker volume create z21-data
 
 ---
 
-## 📚 Documentazione Correlata
+## 📚 Related Documentation
 
 ### Deployment
-- **[test/docker/README_PC_DOCKER.md](../test/docker/README_PC_DOCKER.md)** - Dockerfile dettagliato, docker-compose, troubleshooting
+- **[test/docker/README_PC_DOCKER.md](../test/docker/README_PC_DOCKER.md)** - Detailed Dockerfile, docker-compose, troubleshooting
 
 ### Testing
-- **[test/README.md](../test/README.md)** - Test suite completa
-- **[test/memory/README_MEMORY.md](../test/memory/README_MEMORY.md)** - Memory testing per requisiti hardware
+- **[test/README.md](../test/README.md)** - Complete test suite
+- **[test/memory/README_MEMORY.md](../test/memory/README_MEMORY.md)** - Memory testing for hardware requirements
 
 ### Computer Vision
 - **[TENSORRT_OPTIMIZATION.md](./TENSORRT_OPTIMIZATION.md)** - TensorRT export workflow
-- **[COMPUTER_VISION.md](./COMPUTER_VISION.md)** - YOLO training e tuning
+- **[COMPUTER_VISION.md](./COMPUTER_VISION.md)** - YOLO training and tuning
 
-### Altro
-- **[JETSON_DEPLOYMENT.md](./JETSON_DEPLOYMENT.md)** - Deployment su NVIDIA Jetson Orin Nano
-- **[CHROME_DEVTOOLS_OPTIMIZATION.md](./CHROME_DEVTOOLS_OPTIMIZATION.md)** - Chrome DevTools MCP per testing
+### Other
+- **[JETSON_DEPLOYMENT.md](./JETSON_DEPLOYMENT.md)** - Deployment on NVIDIA Jetson Orin Nano
+- **[CHROME_DEVTOOLS_OPTIMIZATION.md](./CHROME_DEVTOOLS_OPTIMIZATION.md)** - Chrome DevTools MCP for testing
 
 ---
 
-## 🔄 Migrazione da Installazione Tradizionale
+## 🔄 Migration from a Traditional Installation
 
-### Prima (Senza Docker)
+### Before (Without Docker)
 ```
 C:/z21-Terminal/
 ├── backend/           # Codice backend
@@ -1252,7 +1252,7 @@ C:/z21-Terminal/
 └── backend/data/      # Database
 ```
 
-### Dopo (Con Docker)
+### After (With Docker)
 ```
 C:/z21-Terminal/       # Solo codice sorgente
 Docker volumes:
@@ -1261,16 +1261,16 @@ Docker images:
 └── z21-terminal:pc    # Tutto il resto (backend + frontend + deps)
 ```
 
-### Vantaggi Migrazione
+### Migration Benefits
 
-| Aspect | Senza Docker | Con Docker |
+| Aspect | Without Docker | With Docker |
 |--------|--------------|------------|
-| **Setup** | Installa Python, Node, deps | `docker run` |
-| **Isolamento** | Conflitti possibili | Zero conflitti |
-| **Cleanup** | Manuale | `docker rm` |
-| **Portabilità** | Hard-coded su PC | Run ovunque |
-| **Aggiornamenti** | Manuale | Rebuild image |
-| **Liberà PC** | App occupa risorse | Container background |
+| **Setup** | Install Python, Node, deps | `docker run` |
+| **Isolation** | Possible conflicts | Zero conflicts |
+| **Cleanup** | Manual | `docker rm` |
+| **Portability** | Hard-coded on the PC | Runs anywhere |
+| **Updates** | Manual | Image rebuild |
+| **Frees the PC** | App uses resources | Background container |
 
 ### Migration Steps
 
@@ -1301,22 +1301,22 @@ curl http://localhost:8000/api/status
 
 ---
 
-## ⚠️ Note Importanti
+## ⚠️ Important Notes
 
-1. **PyTorch CUDA**: Se usi GPU, installa nvidia-docker sul host, NON nel container
-2. **Tailscale**: Gestito dall'host, NON nel container
-3. **YOLO Models**: .engine/.onnx/.pt copiati da host, fallback automatico
-4. **Network**: Container usa `0.0.0.0:8000` per Tailscale Funnel
-5. **Persistenza**: Database in volume Docker, non perso se rimuovi container
-6. **GPU Opzionale**: Stessa immagine funziona con o senza GPU
-7. **Usa `git add .`**: Sempre, non specificare percorsi singoli
+1. **PyTorch CUDA**: If you use a GPU, install nvidia-docker on the host, NOT in the container
+2. **Tailscale**: Handled by the host, NOT in the container
+3. **YOLO Models**: .engine/.onnx/.pt copied from the host, automatic fallback
+4. **Network**: Container uses `0.0.0.0:8000` for Tailscale Funnel
+5. **Persistence**: Database in a Docker volume, not lost if you remove the container
+6. **Optional GPU**: Same image works with or without a GPU
+7. **Use `git add .`**: Always, do not specify single paths
 
 ---
 
 ## 🚀 Next Steps
 
-1. **Crea Dockerfile.pc**: `test/docker/Dockerfile.pc`
-2. **Crea docker-compose.pc.yml**: Per deploy semplificato
-3. **Testa su PC**: Build e run localmente
-4. **Verifica Tailscale**: Accesso HTTPS funziona
-5. **Deploy Produzione**: Sostituisci installazione tradizionale
+1. **Create Dockerfile.pc**: `test/docker/Dockerfile.pc`
+2. **Create docker-compose.pc.yml**: For simplified deployment
+3. **Test on the PC**: Build and run locally
+4. **Verify Tailscale**: HTTPS access works
+5. **Production Deploy**: Replace the traditional installation

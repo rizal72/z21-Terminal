@@ -5,6 +5,14 @@ Format: `## [YYYY-MM-DD] type | title`, where type is one of feature, fix, decis
 The period up to January 2026, in raw detail, lives in
 [docs/archive/CHANGELOG_ARCHIVE.md](docs/archive/CHANGELOG_ARCHIVE.md).
 
+## [2026-12-09] decision | The documentation is in English, the archive included
+
+Pages, READMEs, test and script docs were partly Italian, which would mix two languages in a search
+index built over them; they are English now, and the talks stay Italian. The archive was translated in
+place, content unchanged, and its January dates written as 2025 became 2026 (the repository starts in
+December 2025); git history keeps the originals. Leaving it Italian or out of the index was rejected.
+Emoji went from the live docs and stay in the archive, a record of how it was written.
+
 ## [2026-12-09] decision | Vendor manuals are listed on a page
 
 With the PDFs out of git, a page says what each one covers, what it does not, and the vendor download

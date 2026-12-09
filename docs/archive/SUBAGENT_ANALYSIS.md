@@ -10,53 +10,53 @@ Historical, kept as a record. Not current.
 
 ## 📋 Executive Summary
 
-5 subagent specialisti hanno analizzato parallelamente z21-Terminal (modular v1.0.0) e identificato **24+ raccomandazioni** di miglioramento architetturale, best practices, code organization, UX, e configuration.
+5 specialist subagents analyzed z21-Terminal (modular v1.0.0) in parallel and identified **24+ recommendations** for architectural improvement, best practices, code organization, UX, and configuration.
 
-| Specialista | Area Focus | Priority Issues | Time Investment |
+| Specialist | Focus Area | Priority Issues | Time Investment |
 |------------|-------------|-----------------|------------------|
-| **@oracle** | Architettura backend | 1 CRITICAL, 3 ALTO, 2 MEDIA, 1 BASSO | Completo |
-| **@librarian** | Best practices FastAPI 2026 | 4 ALTA | Completo |
-| **@explorer** | Codebase mapping | 1 CRITICAL, 1 MEDIA, 6 BASSO | Completo |
-| **@designer** | UI/UX Analysis | 1 ALTA, 8 MEDIA, 4 BASSO | Completo |
-| **@fixer** | Bug hunting in .bash_aliases | 0 (nessun bug) | Completo |
+| **@oracle** | Backend architecture | 1 CRITICAL, 3 HIGH, 2 MEDIUM, 1 LOW | Complete |
+| **@librarian** | FastAPI 2026 best practices | 4 HIGH | Complete |
+| **@explorer** | Codebase mapping | 1 CRITICAL, 1 MEDIUM, 6 LOW | Complete |
+| **@designer** | UI/UX Analysis | 1 HIGH, 8 MEDIUM, 4 LOW | Complete |
+| **@fixer** | Bug hunting in .bash_aliases | 0 (no bugs) | Complete |
 
 ---
 
-## 🏗️ @oracle: Architettura Backend
+## 🏗️ @oracle: Backend Architecture
 
-### 🔴 **CRITICAL Issues (Priorità Assoluta)**
+### 🔴 **CRITICAL Issues (Absolute Priority)**
 
-#### 1. **main.py è un "God Object" (760 line)**
-**Problema**: Violazione grave del Single Responsibility Principle
-- Gestisce: lifespan, global state, background tasks, direct endpoints, WebSocket delegation, frontend serving
-- **Dovrebbe essere**: Solo FastAPI app creation + router registration (~100 line)
+#### 1. **main.py is a "God Object" (760 lines)**
+**Problem**: Serious violation of the Single Responsibility Principle
+- Handles: lifespan, global state, background tasks, direct endpoints, WebSocket delegation, frontend serving
+- **Should be**: Only FastAPI app creation + router registration (~100 lines)
 
-#### 2. **data_db.py è un monolite di 1,084 righe**
-**Problema**: Manutenzione impossibile, violation SRP
-- Probabilmente contiene: schema queries, reporting, analytics, migrations
-- **Dovrebbe essere**: Decomposto in moduli separati (repository pattern)
-- Pattern consigliato: repository pattern con `SessionRepository`, `EventRepository`, `LocomotiveRepository`, `AnalyticsRepository`
+#### 2. **data_db.py is a 1,084-line monolith**
+**Problem**: Unmaintainable, SRP violation
+- Probably contains: schema queries, reporting, analytics, migrations
+- **Should be**: Decomposed into separate modules (repository pattern)
+- Recommended pattern: repository pattern with `SessionRepository`, `EventRepository`, `LocomotiveRepository`, `AnalyticsRepository`
 
-#### 3. **Service Layer Incompleta**
-**Problema**: Mancano servizi dedicati
-- `z21_service.py` → Manca (Z21 logic scattered)
-- `roster_service.py` → Manca (roster logic in routers)
-- `settings_service.py` → Manca (settings in config router)
-- `validation_service.py` → Manca (validation in config router)
-- `testing_service.py` → Manca (Z21/camera testing)
+#### 3. **Service Layer Incomplete**
+**Problem**: Dedicated services are missing
+- `z21_service.py` → Missing (Z21 logic scattered)
+- `roster_service.py` → Missing (roster logic in routers)
+- `settings_service.py` → Missing (settings in config router)
+- `validation_service.py` → Missing (validation in config router)
+- `testing_service.py` → Missing (Z21/camera testing)
 
-#### 4. **config.py è massiccio (919 line)**
-**Problema**: Fa troppo (CRUD + settings + validation + Z21/camera testing)
-- **Dovrebbe essere**: SPLIT in:
+#### 4. **config.py is massive (919 lines)**
+**Problem**: Does too much (CRUD + settings + validation + Z21/camera testing)
+- **Should be**: SPLIT into:
   - `consists.py` - CRUD operations
   - `settings.py` - Settings management
   - `validation.py` - Validation logic
   - `testing.py` - External service testing
 
-### 🟠 **ALTO Issues**
+### 🟠 **HIGH Issues**
 
-#### 5. **Dependency Injection Manuale & Fragile**
-**Problema**: `dependencies.py` usa global mutable state
+#### 5. **Manual & Fragile Dependency Injection**
+**Problem**: `dependencies.py` uses global mutable state
 ```python
 # Attuale (FRAGILE)
 _z21_manager: Optional["Z21Manager"] = None
@@ -64,17 +64,17 @@ _z21_manager: Optional["Z21Manager"] = None
 def get_z21_manager() -> Optional["Z21Manager"]:
     return _z21_manager
 ```
-**Problemi**:
+**Problems**:
 - Global mutable state = race conditions
 - Manual singleton pattern = fragile
 - No compile-time type safety
-- Difficile testare (mocking richiede monkeypatch)
+- Hard to test (mocking requires monkeypatch)
 - Circular import risks
 
-**Soluzione**: Implementare DI container (`dependency-injector`) con type-safe injection
+**Solution**: Implement a DI container (`dependency-injector`) with type-safe injection
 
 #### 6. **Direct Endpoints in main.py**
-**Problema**: Questi endpoint dovrebbero essere in router dedicati
+**Problem**: These endpoints should be in dedicated routers
 - `/api/restart-daemon`
 - `/api/toggle-panel`
 - `/api/debug-status`
@@ -83,58 +83,58 @@ def get_z21_manager() -> Optional["Z21Manager"]:
 - `/api/test-mode`
 - `/api/video_feed`
 
-### 🟡 **MEDIA Issues**
+### 🟡 **MEDIUM Issues**
 
-#### 7. **Router config.py non usa service layer**
-**Problema**: Chiamata diretta a `DataDB`, `Broadcast`, `ConfigManager`
-- Non incapsula logica in servizi dedicati
+#### 7. **config.py router does not use the service layer**
+**Problem**: Direct call to `DataDB`, `Broadcast`, `ConfigManager`
+- Does not encapsulate logic in dedicated services
 
-### 🟢 **BASSA Issues**
+### 🟢 **LOW Issues**
 
-#### 8. **WebSocket Handler Separation - OTTIMO**
-**Punto di forza**:
-- ✅ Separazione endpoint/handler
+#### 8. **WebSocket Handler Separation - EXCELLENT**
+**Strength**:
+- ✅ Endpoint/handler separation
 - ✅ Message handler functions separate
-- ✅ Lifecycle management chiaro
-- **Migliamento**: Handler functions ricevono troppi parametri (10+ argomenti), potrebbero usare DI context object
+- ✅ Clear lifecycle management
+- **Improvement**: Handler functions receive too many parameters (10+ arguments), they could use a DI context object
 
 ---
 
-## 📚 @librarian: Best Practices FastAPI 2026
+## 📚 @librarian: FastAPI 2026 Best Practices
 
-### ✅ **Raccolta Completa di 4 Temi Critici**
+### ✅ **Complete Collection of 4 Critical Topics**
 
 #### 1. **WebSocket Async Implementation**
-**Pattern Standard**: Connection Manager con `connect()`, `disconnect()`, `broadcast()`
+**Standard Pattern**: Connection Manager with `connect()`, `disconnect()`, `broadcast()`
 **Best Practices**:
-- Usa `Depends()` per autenticazione/token validation
-- Usa `WebSocketDisconnect` per rilevare disconnessioni
-- Gestisci `WebSocketException` per errori di auth
-- Aggiorna stato del client in `except` block
+- Use `Depends()` for authentication/token validation
+- Use `WebSocketDisconnect` to detect disconnections
+- Handle `WebSocketException` for auth errors
+- Update client state in the `except` block
 
 #### 2. **SQLite Async Operations**
 **Pattern**:
-- Usa `yield` per cleanup automatico (finally block)
-- Dependency eseguita in thread pool per funzioni sincrone
-- `create_engine` con async wrapper o `asyncpg`/`aiohttp` wrappers
+- Use `yield` for automatic cleanup (finally block)
+- Dependency executed in a thread pool for synchronous functions
+- `create_engine` with an async wrapper or `asyncpg`/`aiohttp` wrappers
 
-**Tools Raccomandati**: Alembic per schema migrations
+**Recommended Tools**: Alembic for schema migrations
 
 #### 3. **Pydantic v2 Features**
 **Best Practices**:
-- `extra: "forbid"` - Previene extra fields non dichiarati
-- `jsonable_encoder` per gestire datetime e non-serializable types
-- `response_model` in FastAPI clona il modello (security improvement v0.30)
-- Configurabile `pydantic_mode: Literal[1, 2]` per migrazione V1→V2
+- `extra: "forbid"` - Prevents undeclared extra fields
+- `jsonable_encoder` to handle datetime and non-serializable types
+- `response_model` in FastAPI clones the model (security improvement v0.30)
+- Configurable `pydantic_mode: Literal[1, 2]` for V1→V2 migration
 
 #### 4. **Background Tasks**
 **Pattern**:
-- `BackgroundTasks` merge automaticamente task multipli
-- Creare risorse dentro background task (non riutilizzare DB session da dependency yield)
-- Usare `ThreadPoolExecutor` per I/O-bound tasks
+- `BackgroundTasks` automatically merges multiple tasks
+- Create resources inside the background task (do not reuse the DB session from the dependency yield)
+- Use `ThreadPoolExecutor` for I/O-bound tasks
 
 #### 5. **Database Connection Pooling**
-**Pattern Lifespan (Recommended)**:
+**Lifespan Pattern (Recommended)**:
 ```python
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -146,34 +146,34 @@ async def lifespan(app: FastAPI):
     engine.dispose()
 ```
 **Best Practices**:
-- `lifespan` (`lifespan=asynccontextmanager`) è il pattern consigliato v0.93+
-- Non mixare `@app.on_event` e `@app.on_event`
-- Usa `yield` per separare setup/teardown
+- `lifespan` (`lifespan=asynccontextmanager`) is the recommended pattern in v0.93+
+- Do not mix `@app.on_event` and `@app.on_event`
+- Use `yield` to separate setup/teardown
 - Pool configuration: PostgreSQL (QueuePool), SQLite (NullPool)
 
 ---
 
-## 🗂️ @explorer: Mappatura Codebase Backend
+## 🗂️ @explorer: Backend Codebase Mapping
 
-### ✅ **Architettura Modulare Confermata (Laminare)**
-- Totale file Python: 44 file
-- Totale righe di codice: ~10,600 righe
-- Separazione layers: Routers, Services, WebSocket Handlers, Tracking
+### ✅ **Modular Architecture Confirmed (Clean)**
+- Total Python files: 44 files
+- Total lines of code: ~10,600 lines
+- Layer separation: Routers, Services, WebSocket Handlers, Tracking
 
-### 📊 **Metriche Backend**
-| Categoria | File | Linee | Funzioni/Classi | Endpoints |
+### 📊 **Backend Metrics**
+| Category | Files | Lines | Functions/Classes | Endpoints |
 |-----------|------|--------|----------------|-----------|
-| **Routers** | 5 | 1,491 | 31 endpoint | 31 |
-| **Services** | 8 | 2,857 | 55+ funzioni | N/A |
-| **WebSocket** | 2 | 672 | 13 handler | N/A |
-| **Tracking** | 3 | 900 | 2+ tracker classi | N/A |
-| **Root** | 13 | 6,588 | 20+ classi | N/A |
-| **Totale** | **31** | **10,608** | **~120** | **31** |
+| **Routers** | 5 | 1,491 | 31 endpoints | 31 |
+| **Services** | 8 | 2,857 | 55+ functions | N/A |
+| **WebSocket** | 2 | 672 | 13 handlers | N/A |
+| **Tracking** | 3 | 900 | 2+ tracker classes | N/A |
+| **Root** | 13 | 6,588 | 20+ classes | N/A |
+| **Total** | **31** | **10,608** | **~120** | **31** |
 
-### 🔴 **CRITICAL Issue Identificato**
+### 🔴 **CRITICAL Issue Identified**
 
-#### 1. **Config Loading Pattern - 7x Duplicazione**
-**Problema**: `config_loader.py` importato 7x across backend
+#### 1. **Config Loading Pattern - 7x Duplication**
+**Problem**: `config_loader.py` imported 7x across the backend
 - `main.py` (2x)
 - `roster_loader.py` (2x)
 - `tracking_daemon.py` (2x)
@@ -184,144 +184,144 @@ async def lifespan(app: FastAPI):
 - `config_helpers.py` (7x inside itself!)
 - `decoder_helpers.py` (1x)
 
-**Impact**: Tenta di caricare config più volte (potenziale race condition)
-**Soluzione**: Usa `ConfigManager` (in `config_manager.py`) per centralizzare accesso
+**Impact**: Tries to load config multiple times (potential race condition)
+**Solution**: Use `ConfigManager` (in `config_manager.py`) to centralize access
 
-### 🟠 **ALTO Issues**
+### 🟠 **HIGH Issues**
 
 #### 2. **Database Access Pattern Mix**
-**Problema**: Mix di approcci
-- `analytics.py`: Usa `DataDB` class (controllo totale)
-- `speed_table.py`: Usa `DataDB` class (controllo totale)
-- `main.py`: Usa `DataDB.get_test_mode()` (approccio mix)
+**Problem**: Mix of approaches
+- `analytics.py`: Uses the `DataDB` class (full control)
+- `speed_table.py`: Uses the `DataDB` class (full control)
+- `main.py`: Uses `DataDB.get_test_mode()` (mixed approach)
 
-**Soluzione**: Standardizza su `DataDB` per tutto (più sicuro, type-safe)
+**Solution**: Standardize on `DataDB` everywhere (safer, type-safe)
 
-#### 3. **Z21 Connection Handling Duplicato**
-**Problema**: Logica di controllo connessione duplicata
-- `main.py`: `health_check_z21()` (linee 108-169)
-- `z21_manager.py`: connessione base (metodi `connect()`, `disconnect()`)
+#### 3. **Duplicated Z21 Connection Handling**
+**Problem**: Duplicated connection control logic
+- `main.py`: `health_check_z21()` (lines 108-169)
+- `z21_manager.py`: base connection (`connect()`, `disconnect()` methods)
 
-**Soluzione**: Considerare spostare health check in `Z21Manager` o mantenerlo in `main.py` (approccio OK)
+**Solution**: Consider moving the health check into `Z21Manager` or keeping it in `main.py` (OK approach)
 
-### 🟢 **BASSA Issues**
+### 🟢 **LOW Issues**
 
 #### 4. **Broadcast Logic Split (OK)**
-Broadcast logic divisa tra `main.py` e `broadcast.py` ma pattern OK (seguì sempre `services.broadcast` funzioni)
+Broadcast logic split between `main.py` and `broadcast.py` but the pattern is OK (always follow the `services.broadcast` functions)
 
 #### 5. **Config Getter Pattern (OK)**
-11 getter duplicati in `config_manager.py` vs chiamate dirette a `load_config()` ma fornisce type safety
+11 duplicated getters in `config_manager.py` vs direct calls to `load_config()` but it provides type safety
 
 #### 6. **Speed Table Helper Functions (OK)**
-Pattern di aggregazione OK, è un wrapper con responsabilità singola
+Aggregation pattern OK, it is a wrapper with a single responsibility
 
 ### ✅ **Architecture Strengths**
 
 1. **Layer-Based Design** - Clear separation Router → Service → DataDB
 2. **Centralized Configuration** - Single `config.json` source of truth
 3. **Good Naming Conventions** - `*_helpers.py`, `*_manager.py`, `ws_*.py`
-4. **Dependency Injection** - `dependencies.py` centralizza accessi globali
+4. **Dependency Injection** - `dependencies.py` centralizes global access
 5. **Database Abstraction** - `DataDB` class for all SQLite operations
 
 ---
 
 ## 🎨 @designer: UI/UX Analysis
 
-### ✅ **Punti di Forza "Control Room Noir"**
-- **Color palette**: 8 colori definiti (control-black → signal-green) - Coerente
-- **Typography**: 3 font families (Outfit, Manrope, JetBrains Mono) - Gerarchia chiara
-- **Grain texture**: SVG noise overlay con opacity 0.03 - Atmosfera industriale
-- **Custom scrollbar**: 8px width, hover amber - Dettaglio raffinato
-- **Glow effects**: `signal-glow` class, box-shadow dinamici - Tematico
-- **Gradients**: Linear gradient su control-panel - Profondità visiva
+### ✅ **"Control Room Noir" Strengths**
+- **Color palette**: 8 defined colors (control-black → signal-green) - Consistent
+- **Typography**: 3 font families (Outfit, Manrope, JetBrains Mono) - Clear hierarchy
+- **Grain texture**: SVG noise overlay with opacity 0.03 - Industrial atmosphere
+- **Custom scrollbar**: 8px width, hover amber - Refined detail
+- **Glow effects**: `signal-glow` class, dynamic box-shadows - Thematic
+- **Gradients**: Linear gradient on control-panel - Visual depth
 
-### 🟠 **ALTO Issues - Accessibilità Mobile**
+### 🟠 **HIGH Issues - Mobile Accessibility**
 
-#### 1. **Header Buttons Sotto WCAG 44px**
-**Problema**: I pulsanti nell'header usano `px-2 py-2` (~28px effettivi) che è SOTTO il requisito WCAG
-**Raccomandazione**:
-- Aumentare padding su mobile: `px-3 py-3` (minimo 36px)
-- Aggiungere `min-h-[44px] min-w-[44px]` espliciti per garantire touch area
+#### 1. **Header Buttons Below WCAG 44px**
+**Problem**: The buttons in the header use `px-2 py-2` (~28px effective) which is BELOW the WCAG requirement
+**Recommendation**:
+- Increase padding on mobile: `px-3 py-3` (minimum 36px)
+- Add explicit `min-h-[44px] min-w-[44px]` to guarantee the touch area
 
-#### 2. **Tab Navigation Settings Marginal**
-**Problema**: I tabs sono scrollabili orizzontalmente ma potrebbero avere touch area ridotta
-**Raccomandazione**: Aumentare a `py-4` (16px) per garantire ≥44px verticali
+#### 2. **Settings Tab Navigation Marginal**
+**Problem**: The tabs are horizontally scrollable but might have a reduced touch area
+**Recommendation**: Increase to `py-4` (16px) to guarantee ≥44px vertical
 
-#### 3. **Dropdown Roster Selection**
-**Problema**: Il dropdown in ConsistController usa `py-2` (8px) + font-sm → troppo piccolo per touch
-**Raccomandazione**: `py-3` o `min-h-[44px]` per touch target ottimale
+#### 3. **Roster Selection Dropdown**
+**Problem**: The dropdown in ConsistController uses `py-2` (8px) + font-sm → too small for touch
+**Recommendation**: `py-3` or `min-h-[44px]` for an optimal touch target
 
-### 🟠 **ALTO Issues - Feedback Visivo**
+### 🟠 **HIGH Issues - Visual Feedback**
 
-#### 4. **Consistenza Feedback Toggle Incompleto**
-**Problema**: Le azioni (power toggle) hanno feedback sonoro + visivo + notifica. Altre (function toggle) hanno solo cambio colore
-**Raccomandazione**:
-- Aggiungere micro-animation (scale 95% → 100%) su function button toggle
-- Considerare haptic feedback (vibrate API) su mobile per azioni critiche
+#### 4. **Incomplete Toggle Feedback Consistency**
+**Problem**: Actions (power toggle) have sound + visual feedback + notification. Others (function toggle) only have a color change
+**Recommendation**:
+- Add a micro-animation (scale 95% → 100%) on the function toggle button
+- Consider haptic feedback (vibrate API) on mobile for critical actions
 
-#### 5. **Caricamento Asincrono**
-**Problema**: Le azioni che richiedono backend response (Settings save) hanno feedback di caricamento, ma altre operazioni (Z21 test connection) potrebbero beneficiare di feedback più visibile
-**Raccomandazione**:
-- Aumentare dimensione spinner (text-2xl)
-- Aggiungere overlay parziale o state indicator più visibile
+#### 5. **Asynchronous Loading**
+**Problem**: Actions that require a backend response (Settings save) have loading feedback, but other operations (Z21 test connection) could benefit from more visible feedback
+**Recommendation**:
+- Increase spinner size (text-2xl)
+- Add a partial overlay or a more visible state indicator
 
-#### 6. **Modal System Non-Consistente**
-**Problema**: `window.alert()` e `window.confirm()` usati rompono l'esperienza immersiva
-**Raccomandazione**: Creare componente `ConfirmDialog` con stile Control Room Noir
+#### 6. **Inconsistent Modal System**
+**Problem**: `window.alert()` and `window.confirm()` used break the immersive experience
+**Recommendation**: Create a `ConfirmDialog` component styled in Control Room Noir
 
-### 🟡 **MEDIA Issues - Navigazione Settings (8 Tabs)**
+### 🟡 **MEDIUM Issues - Settings Navigation (8 Tabs)**
 
-#### 7. **Informazione Overload**
-**Problema**: 8 tabs con 7+ sezioni ciascuno = 56+ impostazioni da navigare
-**Raccomandazioni**:
-- Search/Filter globale in Settings ("Search settings...")
-- Categorie in sidebar: "Hardware", "AI/Tracking", "Operations", "Analytics"
-- Riduce da 8 tabs a 4 categorie principali
+#### 7. **Information Overload**
+**Problem**: 8 tabs with 7+ sections each = 56+ settings to navigate
+**Recommendations**:
+- Global search/filter in Settings ("Search settings...")
+- Categories in the sidebar: "Hardware", "AI/Tracking", "Operations", "Analytics"
+- Reduces from 8 tabs to 4 main categories
 
 #### 8. **Iconic Ambiguity**
-**Problema**: Alcune icone potrebbero essere poco intuitive per utenti non-tecnici
-- `fa-brain` (YOLO Model) → "Cos'è YOLO?"
-- `fa-crosshairs` (Tracking) → "Tracking di cosa?"
-- `fa-network-wired` (Z21 Network) → "Cos'è Z21?"
+**Problem**: Some icons might be unintuitive for non-technical users
+- `fa-brain` (YOLO Model) → "What is YOLO?"
+- `fa-crosshairs` (Tracking) → "Tracking of what?"
+- `fa-network-wired` (Z21 Network) → "What is Z21?"
 
-**Raccomandazione**: Aggiungere sottotitoli descrittivi
+**Recommendation**: Add descriptive subtitles
 
-#### 9. **Scrollable Tabs Mobile**
-**Problema**: Su schermi piccoli, i 8 tabs richiedono scroll orizzontale
-**Raccomandazione**:
-- Mostrare indicatore di scroll ("<" ">" arrows)
-- Aggiungere "More..." dropdown con tabs non visibili
-- Considerare bottom navigation per mobile Settings
+#### 9. **Scrollable Tabs on Mobile**
+**Problem**: On small screens, the 8 tabs require horizontal scrolling
+**Recommendation**:
+- Show a scroll indicator ("<" ">" arrows)
+- Add a "More..." dropdown with the tabs not visible
+- Consider bottom navigation for mobile Settings
 
-#### 10. **Unsaved Changes Tracking Assente**
-**Problema**: Il sistema traccia i cambiamenti non salvati ma non mostra quali tab hanno modifiche
-**Raccomandazione**: Aggiungere indicatori visivi sui tabs (●●●○○○)
+#### 10. **Missing Unsaved Changes Tracking**
+**Problem**: The system tracks unsaved changes but does not show which tabs have modifications
+**Recommendation**: Add visual indicators on the tabs (●●●○○○)
 
-### 🟢 **BASSA Issues - Dashboard Analytics**
+### 🟢 **LOW Issues - Analytics Dashboard**
 
 #### 11. **Analytics Dashboard Desktop-Only**
-**Problema**: AnalyticsPanel è deliberatamente desktop-only (1024px+)
+**Problem**: AnalyticsPanel is deliberately desktop-only (1024px+)
 ```javascript
 if (isOpen && window.innerWidth < 1024) {
   alert('Analytics dashboard is optimized for desktop (1024px+). Some features may not work properly on smaller screens.');
 }
 ```
-**Raccomandazione**:
-- Livello 1: Tablet support (768-1023px) - ridurre padding charts, dimensionire font sizes, schedulare charts in singola colonna
-- Livello 2: Mobile Lite (<768px) - mostrare SOLO summary cards + "View Full Report" button
+**Recommendation**:
+- Level 1: Tablet support (768-1023px) - reduce chart padding, size font sizes, schedule charts in a single column
+- Level 2: Mobile Lite (<768px) - show ONLY summary cards + "View Full Report" button
 
 ---
 
-## 🔧 @fixer: Verifica Aliases .bash_aliases
+## 🔧 @fixer: .bash_aliases Aliases Verification
 
-### ✅ **Risultato: NESSUN BUG TROVATO**
+### ✅ **Result: NO BUGS FOUND**
 
-L'analisi degli alias **oh-my-opencode** (righe 118-120) e **z21** (righe 122-154) ha confermato:
-- Tutti gli alias sono definiti correttamente con sintassi valida
-- I path sono corretti
-- Nessun errore evidente
+The analysis of the **oh-my-opencode** aliases (lines 118-120) and **z21** (lines 122-154) confirmed:
+- All aliases are correctly defined with valid syntax
+- The paths are correct
+- No obvious errors
 
-**Alias Verificati**:
+**Verified Aliases**:
 ```bash
 # oh-my-opencode toggle
 alias oh-disable='~/.config/opencode/oh-my-opencode-toggle.py disable'
@@ -335,90 +335,90 @@ alias z21-frontend='...'  # Solo frontend (porta 5173)
 alias z21-tracking='...'    # Solo tracking daemon
 ```
 
-**Osservazione Minore**: Nella funzione `z21()` alla riga 140, il `cd ~/Documents/projects/z21-Terminal` potrebbe non servire molto poiché lo script AppleScript usa path assoluti, ma non è un errore - funziona correttamente.
+**Minor Observation**: In the `z21()` function at line 140, the `cd ~/Documents/projects/z21-Terminal` might not be very necessary since the AppleScript script uses absolute paths, but it is not an error - it works correctly.
 
 ---
 
-## 🎯 Roadmap Unificata (All Subagent Analysis)
+## 🎯 Unified Roadmap (All Subagent Analysis)
 
-### 🔴 **Phase 1: Quick Wins (1 settimana) - PRIORITÀ ASSOLUTA**
+### 🔴 **Phase 1: Quick Wins (1 week) - ABSOLUTE PRIORITY**
 
-1. ✅ **Refactor main.py** - Estrai lifespan logic → `services/startup_service.py`, estrai background tasks → `services/background_service.py`, sposta direct endpoints in router dedicati
-2. ✅ **Create `services/roster_service.py`** - Encapsula roster loading
-3. ✅ **Create `services/z21_service.py`** - Wrapper per Z21Manager
-4. ✅ **Create `services/settings_service.py`** - Sposta settings logic da config router
-5. ✅ **Create `services/validation_service.py`** - Sposta validation logic
+1. ✅ **Refactor main.py** - Extract lifespan logic → `services/startup_service.py`, extract background tasks → `services/background_service.py`, move direct endpoints into dedicated routers
+2. ✅ **Create `services/roster_service.py`** - Encapsulate roster loading
+3. ✅ **Create `services/z21_service.py`** - Wrapper for Z21Manager
+4. ✅ **Create `services/settings_service.py`** - Move settings logic from the config router
+5. ✅ **Create `services/validation_service.py`** - Move validation logic
 
-**Benefici**: main.py ridotto da 760 a ~100 lines, service layer completa
+**Benefits**: main.py reduced from 760 to ~100 lines, complete service layer
 
-### 🟠 **Phase 2: Service Layer + DI (2 settimane)**
+### 🟠 **Phase 2: Service Layer + DI (2 weeks)**
 
-1. ✅ **Refactor data_db.py** → `services/database/repositories/` (5-6 moduli: SessionRepository, EventRepository, LocomotiveRepository, AnalyticsRepository)
-2. ✅ **Create `services/testing_service.py`** - Sposta Z21/camera testing da config router
-3. ✅ **Refactor config.py** → Ridurre da 919 a ~300 lines (spostare logica in services)
-4. ✅ **Implement `dependency-injector` container** - Type-safe DI per sostituire dependencies.py
+1. ✅ **Refactor data_db.py** → `services/database/repositories/` (5-6 modules: SessionRepository, EventRepository, LocomotiveRepository, AnalyticsRepository)
+2. ✅ **Create `services/testing_service.py`** - Move Z21/camera testing from the config router
+3. ✅ **Refactor config.py** → Reduce from 919 to ~300 lines (move logic into services)
+4. ✅ **Implement the `dependency-injector` container** - Type-safe DI to replace dependencies.py
 
-**Benefici**: data_db.py decomposto, type-safe DI, config router ridotto
+**Benefits**: data_db.py decomposed, type-safe DI, reduced config router
 
-### 🟡 **Phase 3: UI Improvements (1 settimana)**
+### 🟡 **Phase 3: UI Improvements (1 week)**
 
-1. 📱 **Fix header button touch targets** - Aumentare padding a `px-3 py-3` per garantire ≥44px WCAG
-2. 🎨 **Replace Slate colors with Control Room palette** - SettingsModal: `slate-800` → `control-dark`, uniformare a `track-steel`/`control-dark`
-3. 🖼️ **Replace browser alerts with custom ConfirmDialog** - Componente riutilizzabile con stile Control Room Noir
+1. 📱 **Fix header button touch targets** - Increase padding to `px-3 py-3` to guarantee ≥44px WCAG
+2. 🎨 **Replace Slate colors with the Control Room palette** - SettingsModal: `slate-800` → `control-dark`, align to `track-steel`/`control-dark`
+3. 🖼️ **Replace browser alerts with a custom ConfirmDialog** - Reusable component styled in Control Room Noir
 4. 📊 **Analytics tablet support** - Media queries 768-1023px, responsive grid adaptation, touch-optimized interactions
 
-**Benefici**: Accessibilità WCAG migliorata, consistenza tematica, tablet support
+**Benefits**: Improved WCAG accessibility, thematic consistency, tablet support
 
-### 🟢 **Phase 4: Polish & Cleanup (1 settimana)**
+### 🟢 **Phase 4: Polish & Cleanup (1 week)**
 
-1. 📱 **Mobile Lite Analytics** - Summary cards only + "View Full Report" modal per <768px
-2. 🔧 **Consistent form elements** - Creare utility class `.form-control` applicata uniformemente
-3. 🔔 **Add contextual help** - Icon "?" cliccabile con popover + spiegazioni
-4. 🧭 **Settings category sidebar** - Raggruppare 8 tabs in 4 categorie principali per ridurre overload
+1. 📱 **Mobile Lite Analytics** - Summary cards only + "View Full Report" modal for <768px
+2. 🔧 **Consistent form elements** - Create a `.form-control` utility class applied uniformly
+3. 🔔 **Add contextual help** - Clickable "?" icon with popover + explanations
+4. 🧭 **Settings category sidebar** - Group the 8 tabs into 4 main categories to reduce overload
 
-**Benefici**: UX mobile migliorata, navigazione chiara, help contextuale
+**Benefits**: Improved mobile UX, clear navigation, contextual help
 
-### 🔵 **Phase 5: Long-Term (futuro)**
+### 🔵 **Phase 5: Long-Term (future)**
 
-1. 🧪 **Implementare WebSocket context pattern** - Ridurre parametri nei handler
-2. 📈 **Unit testing** - Scrivere pytest + pytest-asyncio per services
-3. 📚 **Documentation** - Aggiornare docs per nuove architetture
+1. 🧪 **Implement the WebSocket context pattern** - Reduce parameters in the handlers
+2. 📈 **Unit testing** - Write pytest + pytest-asyncio for services
+3. 📚 **Documentation** - Update docs for the new architectures
 
 ---
 
-## 📊 Matrice di Priorità Consolidata
+## 📊 Consolidated Priority Matrix
 
-| Issue | Categoria | Priorità | Sforzo | Impact | Quando fare |
+| Issue | Category | Priority | Effort | Impact | When to do |
 |-------|-----------|-----------|--------|--------|-------------|
-| main.py god object | Architettura | CRITICAL | 2-3 giorni | MOLTO ALTO | Subito (Phase 1) |
-| data_db.py monolite | Architettura | CRITICAL | 1 settimana | MOLTO ALTO | Phase 2 |
-| Config loading 7x duplicazione | Architettura | ALTA | 1-2 giorni | ALTO | Phase 2 |
-| Service layer incompleta | Architettura | ALTA | 2-3 giorni | ALTO | Phase 1 |
-| DI manuale fragile | Architettura | ALTA | 2 giorni | ALTO | Phase 2 |
-| Config router 919 lines | Architettura | MEDIA | 2-3 giorni | ALTO | Phase 2 |
-| Header buttons < 44px | Accessibilità | ALTA | 5 minuti | ALTO | Subito (Phase 3) |
-| Slate colors inconsistency | Consistenza | ALTA | 30 minuti | ALTO | Subito (Phase 3) |
-| Browser alerts non-consistenti | UX | MEDIA | 2 ore | ALTO | Phase 3 |
-| Analytics desktop-only | Accessibilità | MEDIA | 4-6 ore | ALTO | Phase 3 |
-| Settings information overload (8 tabs) | UX | MEDIA | 3-4 ore | MEDIO | Phase 4 |
-| Iconic ambiguity | UX | BASSA | 1 ora | MEDIO | Phase 4 |
-| Form elements non uniformi | UX | BASSA | 2-3 ore | MEDIO | Phase 4 |
-| Scrollable tabs mobile | UX | BASSA | 2-3 ore | MEDIO | Phase 4 |
+| main.py god object | Architecture | CRITICAL | 2-3 days | VERY HIGH | Now (Phase 1) |
+| data_db.py monolith | Architecture | CRITICAL | 1 week | VERY HIGH | Phase 2 |
+| Config loading 7x duplication | Architecture | HIGH | 1-2 days | HIGH | Phase 2 |
+| Service layer incomplete | Architecture | HIGH | 2-3 days | HIGH | Phase 1 |
+| Fragile manual DI | Architecture | HIGH | 2 days | HIGH | Phase 2 |
+| Config router 919 lines | Architecture | MEDIUM | 2-3 days | HIGH | Phase 2 |
+| Header buttons < 44px | Accessibility | HIGH | 5 minutes | HIGH | Now (Phase 3) |
+| Slate colors inconsistency | Consistency | HIGH | 30 minutes | HIGH | Now (Phase 3) |
+| Inconsistent browser alerts | UX | MEDIUM | 2 hours | HIGH | Phase 3 |
+| Analytics desktop-only | Accessibility | MEDIUM | 4-6 hours | HIGH | Phase 3 |
+| Settings information overload (8 tabs) | UX | MEDIUM | 3-4 hours | MEDIUM | Phase 4 |
+| Iconic ambiguity | UX | LOW | 1 hour | MEDIUM | Phase 4 |
+| Non-uniform form elements | UX | LOW | 2-3 hours | MEDIUM | Phase 4 |
+| Scrollable tabs on mobile | UX | LOW | 2-3 hours | MEDIUM | Phase 4 |
 
-**Totale**: 17 raccomandazioni prioritarie + 7 polishing improvements = **24 miglioramenti identificati**
+**Total**: 17 priority recommendations + 7 polishing improvements = **24 identified improvements**
 
 ---
 
 ## 🎯 Decisions Checklist
 
-Prima di procedere con il refactoring, decidere:
+Before proceeding with the refactoring, decide:
 
-- [ ] **Confermare priorità data_db.py**: @oracle ha detto 1,084 righe ma @fixer ha confermato che NON è un monolite. Verificare righe reali.
-- [ ] **Approccio refactoring**: Incrementale (Phase 1→2→3→4→5) o Big Bang (tutto insieme)?
-- [ ] **Ordine esecuzione**: Partire da main.py o da data_db.py?
-- [ ] **Testing strategy**: Scrivere unit tests PRIMA di refactor?
-- [ ] **Feature freeze**: Nuove feature durante refactoring o NO?
-- [ ] **Timebox**: Quanto tempo allocare per ogni Phase?
+- [ ] **Confirm the data_db.py priority**: @oracle said 1,084 lines but @fixer confirmed that it is NOT a monolith. Check the real lines.
+- [ ] **Refactoring approach**: Incremental (Phase 1→2→3→4→5) or Big Bang (all at once)?
+- [ ] **Execution order**: Start from main.py or from data_db.py?
+- [ ] **Testing strategy**: Write unit tests BEFORE the refactor?
+- [ ] **Feature freeze**: New features during refactoring or NO?
+- [ ] **Timebox**: How much time to allocate for each Phase?
 
 ---
 
@@ -445,6 +445,6 @@ Prima di procedere con il refactoring, decidere:
 
 ---
 
-**Documento Generato da Orchestrator Mode (5 subagent paralleli)**
-**Versione**: v1.0.0
+**Document Generated by Orchestrator Mode (5 parallel subagents)**
+**Version**: v1.0.0
 **Status**: Ready for Review & Decision

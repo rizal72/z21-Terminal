@@ -2,81 +2,81 @@ Historical, kept as a record. Not current.
 
 # Code Audit - 2026-09-11 (pi-lens full scan)
 
-**Versione auditata**: v1.0.0
-**Strumenti**: pi-lens (review graph + LSP) con runner Pyright, typescript-language-server, ast-grep, Semgrep
-**Scope**: `backend/` (32 file) + `web/src` (27 file), scansione full in sola lettura
-**Status codice**: nessuna modifica apportata (sessione di audit)
+**Audited version**: v1.0.0
+**Tools**: pi-lens (review graph + LSP) with Pyright runner, typescript-language-server, ast-grep, Semgrep
+**Scope**: `backend/` (32 files) + `web/src` (27 files), full read-only scan
+**Code status**: no changes made (audit session)
 
 ---
 
 ## Executive Summary
 
-Prima sessione con pi-lens installato. Risultato chiave: **i problemi di typing backend noti sono confermati e invariati** rispetto al baseline Pyright di gennaio 2026 (26 errori deferiti, audit v0.9.11). Il vecchio documento `docs/PYRIGHT_ANALYSIS.md` e` stato assorbito e consolidato in questo file (sezione A) e rimosso per evitare duplicazioni. Il valore nuovo di questo audit sta in tre aree mai coperte prima:
+First session with pi-lens installed. Key result: **the known backend typing problems are confirmed and unchanged** compared to the January 2026 Pyright baseline (26 deferred errors, audit v0.9.11). The old document `docs/PYRIGHT_ANALYSIS.md` has been absorbed and consolidated into this file (section A) and removed to avoid duplication. The new value of this audit lies in three areas never covered before:
 
-1. **Sicurezza backend** (4 findings Semgrep, mai auditati)
-2. **Qualita frontend** (109 warning su 27 file, mai auditati)
-3. **Vista strutturale** (review graph: hub, cicli, complessita)
+1. **Backend security** (4 Semgrep findings, never audited)
+2. **Frontend quality** (109 warnings on 27 files, never audited)
+3. **Structural view** (review graph: hubs, cycles, complexity)
 
-**Numeri grezzi**:
+**Raw numbers**:
 
-| Area | Errori bloccanti | Warning/qualita | Note |
+| Area | Blocking errors | Warnings/quality | Notes |
 | --- | --- | --- | --- |
-| backend | 22 veri (~49 segnalati) | 13 | ~27 segnalazioni = falso rumore venv |
-| web/src | 0 | 109 | tutti warning qualita/leggibilita |
+| backend | 22 real (~49 reported) | 13 | ~27 reports = false venv noise |
+| web/src | 0 | 109 | all quality/readability warnings |
 
 ---
 
-## Nota critica: rumore dell'ambiente di scan (RISOLTA 2026-09-11)
+## Critical note: scan environment noise (RESOLVED 2026-09-11)
 
-Il rumore era Pyright fuori dal venv (~27 falsi `reportMissingImports`: `fastapi`, `cv2`, `numpy`, `ultralytics`, `websockets`, `z21`, `uvicorn`). Risolto con due config:
+The noise was Pyright outside the venv (~27 false `reportMissingImports`: `fastapi`, `cv2`, `numpy`, `ultralytics`, `websockets`, `z21`, `uvicorn`). Solved with two configs:
 
-- `pyrightconfig.json` (root): aggiunti `venvPath: "."` + `venv: "venv"`
-- `backend/pyrightconfig.json` (NUOVO): pi-lens tratta `backend/` come project root per i file lì sotto (log tool-cwd: `dispatch-root`), quindi serve una config in backend con `venvPath: ".."` che allinea CLI e LSP indipendentemente dal cwd
+- `pyrightconfig.json` (root): added `venvPath: "."` + `venv: "venv"`
+- `backend/pyrightconfig.json` (NEW): pi-lens treats `backend/` as project root for the files below it (tool-cwd log: `dispatch-root`), so a config in backend with `venvPath: ".."` is needed to align CLI and LSP regardless of the cwd
 
-Baseline reale post-config: **15 errori**, poi **12** dopo il `cast(Any, ...)` su `results` (63aa397, chiude i 3 errori `result.obb/.boxes` di typing ultralytics). Residuo: video_feed 6 + downsampling 6 (MODERATE deferiti). Nota: i 2 `possibly unbound` in speed_table.py presenti nel vecchio audit NON compaiono più col Pyright del venv (probabile drift/inferenza migliorata); l'errore è sparito anche dalla scansione attuale.
+Real post-config baseline: **15 errors**, then **12** after the `cast(Any, ...)` on `results` (63aa397, closes the 3 `result.obb/.boxes` ultralytics typing errors). Remaining: video_feed 6 + downsampling 6 (MODERATE deferred). Note: the 2 `possibly unbound` in speed_table.py present in the old audit NO LONGER appear with the venv Pyright (likely drift/improved inference); the error has also disappeared from the current scan.
 
-Nota tecnica: la sessione pi-lens corrente mostra ancora gli import errors perche il server Pyright e`stato spawnato all'avvio SENZA la nuova config; un riavvio di sessione li elimina. Il gate CLI (authoritativo) e` gia` pulito.
+Technical note: the current pi-lens session still shows the import errors because the Pyright server was spawned at startup WITHOUT the new config; a session restart removes them. The CLI gate (authoritative) is already clean.
 
 ---
 
-## Backend - problemi reali
+## Backend - real problems
 
-### A. Baseline Pyright noto (audit v0.9.11, gennaio 2026 - assorbito)
+### A. Known Pyright baseline (audit v0.9.11, January 2026 - absorbed)
 
-Questi NON sono scoperte nuove: sono il debito accettato a gennaio 2026 nel vecchio PYRIGHT_ANALYSIS.md (59 -> 26 errori, -56%, zero breaking changes), qui consolidato. La riduzione da 59 a 26 fu ottenuta in 4 fasi con zero breaking changes: fix import (pyrightconfig.json extraPaths), guard su Z21Manager (enable/disable_virtual_mode, toggle_test_mode), validazione WebSocket handlers, fix single-file (broadcast.py, speed_table.py, tracking_daemon.py).
+These are NOT new findings: they are the debt accepted in January 2026 in the old PYRIGHT_ANALYSIS.md (59 -> 26 errors, -56%, zero breaking changes), consolidated here. The reduction from 59 to 26 was achieved in 4 phases with zero breaking changes: import fix (pyrightconfig.json extraPaths), guards on Z21Manager (enable/disable_virtual_mode, toggle_test_mode), WebSocket handlers validation, single-file fixes (broadcast.py, speed_table.py, tracking_daemon.py).
 
-| File | Errori | Categoria | Rischio | Status |
+| File | Errors | Category | Risk | Status |
 | --- | --- | --- | --- | --- |
-| services/data_db.py | 9 | defaultdict + lambda: inferenza tipi (`get_analytics_summary`) | ALTO | deferito (serve TypedDict + test) |
-| video_feed.py | 6 | return None su firma `-> str` + chiavi dict non validate (`draw_detections`) | MEDIO | deferito |
-| services/downsampling.py | 6 | LTTB: indice `int | None` (edge case bucket vuoto) | MEDIO | deferito |
-| routers/speed_table.py:693-694 | 2 | `vstart_int`/`vhigh_int` possibly unbound | BASSO | RISOLTO in venv-scan: non piu` presenti col Pyright del venv |
-| tracking/yolo_tracker.py:245,168 | 2 | `yolo_obb` unbound; None su str | BASSO | RISOLTO 2026-09-11 (commit fix LOW risk) |
-| tracking_manager.py:97 | 1 | attributo `DataDB.update_consist_auto_compensation` non risolto | BASSO | RISOLTO 2026-09-11: era un BUG vero, il metodo non esiste; sostituito con `DataDB.set_auto_compensation` (data_db.py:998). Il percorso di fallback "modello YOLO mancante" sarebbe crashato con AttributeError |
-| services/speed_table_helpers.py:111 | 1 | None su Dict | BASSO | RISOLTO 2026-09-11 (`Optional[Dict[int, Dict]] = None`) |
-| tracking/yolo_tracker.py:407,441 | 3 | `result.obb`/`result.boxes` su tipo dedotto Tensor | LIBRERIA | deferito: typing di ultralytics, non fixabile con guard (baseline noto dal changelog 2026-09-10) |
+| services/data_db.py | 9 | defaultdict + lambda: type inference (`get_analytics_summary`) | HIGH | deferred (needs TypedDict + tests) |
+| video_feed.py | 6 | return None on `-> str` signature + unvalidated dict keys (`draw_detections`) | MEDIUM | deferred |
+| services/downsampling.py | 6 | LTTB: `int | None` index (empty bucket edge case) | MEDIUM | deferred |
+| routers/speed_table.py:693-694 | 2 | `vstart_int`/`vhigh_int` possibly unbound | LOW | RESOLVED in venv-scan: no longer present with the venv Pyright |
+| tracking/yolo_tracker.py:245,168 | 2 | `yolo_obb` unbound; None on str | LOW | RESOLVED 2026-09-11 (LOW risk fix commit) |
+| tracking_manager.py:97 | 1 | `DataDB.update_consist_auto_compensation` attribute unresolved | LOW | RESOLVED 2026-09-11: it was a real BUG, the method does not exist; replaced with `DataDB.set_auto_compensation` (data_db.py:998). The "YOLO model missing" fallback path would have crashed with AttributeError |
+| services/speed_table_helpers.py:111 | 1 | None on Dict | LOW | RESOLVED 2026-09-11 (`Optional[Dict[int, Dict]] = None`) |
+| tracking/yolo_tracker.py:407,441 | 3 | `result.obb`/`result.boxes` on inferred Tensor type | LIBRARY | deferred: ultralytics typing, not fixable with a guard (baseline known from the 2026-09-10 changelog) |
 
-#### A.0 Stato di esecuzione del backlog storico (verificato su git + codice attuale)
+#### A.0 Execution status of the historical backlog (verified against git + current code)
 
-Cosa fu davvero eseguito del vecchio audit e cosa resta aperto:
+What was really executed from the old audit and what remains open:
 
-| Parte del vecchio audit | Stato | Evidenza |
+| Part of the old audit | Status | Evidence |
 | --- | --- | --- |
-| Riduzione 59 -> 26 (fasi 1-4: import, guard Z21Manager, WS handlers, fix single-file) | ESEGUITA | commit af02676 (2026-01-23) "fix type hints Phase 2"; la scansione attuale non segnala piu` quei problemi |
-| Backlog differito: LOW risk (A.4) | APERTO | verificato sul codice: vstart_int/vhigh_int ancora unbound, mai toccati da git |
-| Backlog differito: MODERATE video_feed.py | APERTO | riga 74 ancora `-> str` (Optional mai applicato) |
-| Backlog differito: MODERATE downsampling.py | APERTO | guard max_area_point assente dal codice |
-| Backlog differito: HIGH data_db.py TypedDict | APERTO | 9 errori ancora presenti in scansione |
+| Reduction 59 -> 26 (phases 1-4: imports, Z21Manager guards, WS handlers, single-file fixes) | DONE | commit af02676 (2026-01-23) "fix type hints Phase 2"; the current scan no longer reports those problems |
+| Deferred backlog: LOW risk (A.4) | OPEN | verified in the code: vstart_int/vhigh_int still unbound, never touched by git |
+| Deferred backlog: MODERATE video_feed.py | OPEN | line 74 still `-> str` (Optional never applied) |
+| Deferred backlog: MODERATE downsampling.py | OPEN | max_area_point guard absent from the code |
+| Deferred backlog: HIGH data_db.py TypedDict | OPEN | 9 errors still present in the scan |
 
-Storie parallele (non provenienti da questo audit): modularizzazione main.py 2340 -> 753 righe (REFACTOR_PLAN.md, eseguita gennaio 2026, PRIMA dell'audit v0.9.11); FRONTEND_REFACTOR_PLAN solo in minima parte eseguito (AnalyticsPanel resta monolitico); sicurezza (sezione B) mai auditata prima di oggi, interamente in sospeso.
+Parallel stories (not coming from this audit): main.py modularization 2340 -> 753 lines (REFACTOR_PLAN.md, executed January 2026, BEFORE the v0.9.11 audit); FRONTEND_REFACTOR_PLAN only minimally executed (AnalyticsPanel remains monolithic); security (section B) never audited before today, entirely pending.
 
-#### A.1 ALTO RISCHIO: services/data_db.py (9 errori) - `get_analytics_summary`
+#### A.1 HIGH RISK: services/data_db.py (9 errors) - `get_analytics_summary`
 
-**Causa radice**: Pyright non inferisce i tipi di `defaultdict(lambda: {'delta_t_values': [], 'synced_count': 0, ...})`. Il lambda restituisce `dict[str, int | list[Any]]` (unione di tutti i value), quindi ogni accesso ai dizionari e` tipizzato come `int | list[Any]` invece del tipo specifico per chiave.
+**Root cause**: Pyright does not infer the types of `defaultdict(lambda: {'delta_t_values': [], 'synced_count': 0, ...})`. The lambda returns `dict[str, int | list[Any]]` (union of all the values), so every dictionary access is typed as `int | list[Any]` instead of the per-key specific type.
 
-**Perche`e` critico**: la funzione calcola le statistiche del dashboard (avg/min/max Delta-t, trend LEAD/REAR FASTER, synced percentage, raccomandazioni speed table). Se rotta: statistiche errate, raccomandazioni inaffidabili, errori solo a runtime.
+**Why it is critical**: the function computes the dashboard statistics (avg/min/max Delta-t, LEAD/REAR FASTER trend, synced percentage, speed table recommendations). If broken: wrong statistics, unreliable recommendations, errors only at runtime.
 
-**Fix corretto** (deferito perche` richiede refactoring strutturale + test):
+**Correct fix** (deferred because it requires structural refactoring + tests):
 
 ```python
 from typing import TypedDict
@@ -90,101 +90,101 @@ class ConsistData(TypedDict):
 consist_data: defaultdict[int, ConsistData] = defaultdict(...)
 ```
 
-**Anti-pattern da evitare**: `# type: ignore` nasconde il problema senza risolverlo, blocca il refactoring futuro e inutilizza l'autocompletamento.
+**Anti-pattern to avoid**: `# type: ignore` hides the problem without solving it, blocks future refactoring and makes autocompletion useless.
 
-**Quando fixare**: con la test suite analytics (non esiste oggi) o al refactoring analytics v1.1.0. Il codice funziona in produzione, meglio 26 errori documentati che 0 errori + bug in produzione.
+**When to fix**: with the analytics test suite (does not exist today) or at the analytics v1.1.0 refactoring. The code works in production; better 26 documented errors than 0 errors + bugs in production.
 
-#### A.2 MEDIO RISCHIO: video_feed.py (6 errori)
+#### A.2 MEDIUM RISK: video_feed.py (6 errors)
 
-**Problema 1** (`load_camera_config`, righe 73-101): firma dichiara `-> str` ma ritorna `None` su errore. Fix banale (1 riga): `-> Optional[str]`; propagazione: tutti i call site devono aggiungere il check None.
+**Problem 1** (`load_camera_config`, lines 73-101): the signature declares `-> str` but returns `None` on error. Trivial fix (1 line): `-> Optional[str]`; propagation: every call site must add the None check.
 
-**Problema 2** (`draw_detections`, righe 286-296): chiavi dei dict detection non validate prima dell'uso; `address` puo` essere None e viene passato a `COLORS.get(address, ...)`. Fix: guard`if address is None: continue` + cast `int(address)` (3 righe). Nota: cambia il comportamento (detection senza address viene skippata invece di glitch visivo) - testare con dati malformati.
+**Problem 2** (`draw_detections`, lines 286-296): detection dict keys not validated before use; `address` can be None and is passed to `COLORS.get(address, ...)`. Fix: guard`if address is None: continue` + cast `int(address)` (3 lines). Note: this changes behaviour (a detection without address is skipped instead of a visual glitch) - test with malformed data.
 
-**Quando fixare**: con test video feed o refactoring tracking_daemon output. Effort ~30 min.
+**When to fix**: with video feed tests or refactoring of the tracking_daemon output. Effort ~30 min.
 
-#### A.3 MEDIO RISCHIO: services/downsampling.py (6 errori) - algoritmo LTTB
+#### A.3 MEDIUM RISK: services/downsampling.py (6 errors) - LTTB algorithm
 
-**Causa radice**: `max_area_point` inizializzato a None; se `range_start == range_end` (bucket vuoto con `max_points` piccoli) il loop interno non gira e resta None -> `data[None]` = IndexError a runtime.
+**Root cause**: `max_area_point` initialized to None; if `range_start == range_end` (empty bucket with small `max_points`) the inner loop does not run and it stays None -> `data[None]` = IndexError at runtime.
 
-**Fix**: guard dopo il loop: `if max_area_point is None: max_area_point = range_start` (fallback al primo punto del bucket). Testare con max_points 100/500/1000/2000 e edge case `len(data) <= max_points`. Criticita` bassa (solo rendering grafici, fail-safe esiste). Effort ~30-45 min.
+**Fix**: guard after the loop: `if max_area_point is None: max_area_point = range_start` (fallback to the first point of the bucket). Test with max_points 100/500/1000/2000 and the edge case `len(data) <= max_points`. Low criticality (charts rendering only, a fail-safe exists). Effort ~30-45 min.
 
-#### A.4 BASSO RISCHIO: Others (6 errori, fix ~15-20 min, zero effetti collaterali)
+#### A.4 LOW RISK: Others (6 errors, fix ~15-20 min, zero side effects)
 
-| File | Errore | Fix |
+| File | Error | Fix |
 | --- | --- | --- |
-| routers/speed_table.py:693-694 | `vstart_int`/`vhigh_int` possibly unbound | inizializzare prima del blocco try |
-| tracking/yolo_tracker.py:245 | `yolo_obb` unbound | guard + inizializzazione |
-| tracking/yolo_tracker.py:168 | None su parametro str | guard check |
-| tracking_manager.py:97 | attributo classe non risolto | type annotation (o confermare metodo dinamico) |
-| services/speed_table_helpers.py:111 | None su Dict | Optional return type |
+| routers/speed_table.py:693-694 | `vstart_int`/`vhigh_int` possibly unbound | initialize before the try block |
+| tracking/yolo_tracker.py:245 | `yolo_obb` unbound | guard + initialization |
+| tracking/yolo_tracker.py:168 | None on str parameter | guard check |
+| tracking_manager.py:97 | unresolved class attribute | type annotation (or confirm dynamic method) |
+| services/speed_table_helpers.py:111 | None on Dict | Optional return type |
 
-#### A.5 Matrice di rischio (dal vecchio audit)
+#### A.5 Risk matrix (from the old audit)
 
-| Criterio | ALTO (data_db) | MEDIO (video/downsampling) | BASSO (others) |
+| Criterion | HIGH (data_db) | MEDIUM (video/downsampling) | LOW (others) |
 | --- | --- | --- | --- |
-| Complessita fix | TypedDict + refactoring | firma/guard + edge case | guard 3 righe |
-| Effetti collaterali | cambio data model | skip dati invalidi | zero |
-| Test necessari | obbligatori | consigliati | facoltativi |
-| Business critical | analytics dashboard | video/charts | validazione input |
+| Fix complexity | TypedDict + refactoring | signature/guard + edge case | 3-line guard |
+| Side effects | data model change | skip invalid data | zero |
+| Required tests | mandatory | recommended | optional |
+| Business critical | analytics dashboard | video/charts | input validation |
 | Effort | 1-3 h | 30-45 min | 15-20 min |
-| Priorita | al refactoring v1.1.0 | con test coverage | anytime |
+| Priority | at the v1.1.0 refactoring | with test coverage | anytime |
 
-### B. Sicurezza (Semgrep) - NOVITA di questo audit
+### B. Security (Semgrep) - NEW in this audit
 
-Mai auditati prima. Valutare nel contesto: applicazione single-user su LAN domestica + Tailscale, non esposta a internet pubblico.
+Never audited before. Evaluate in context: single-user application on a home LAN + Tailscale, not exposed to the public internet.
 
-| File | Linea | Finding | Valutazione |
+| File | Line | Finding | Assessment |
 | --- | --- | --- | --- |
-| main.py | 473 | CORS wildcard `*` | Accettabile in LAN; da rivedere se il backend diventa raggiungibile oltre tailnet |
-| roster_loader.py | 31, 125, 200 | XML nativo vulnerabile a XXE (input: roster JMRI/RoCoFo) | Fix consigliato: `defusedxml` (3 punti, costo minimo). Input semi-fidato, rischio reale basso ma non zero |
-| routers/config.py | 536 | URL costruito da dato utente (pattern SSRF) | Verificare la sorgente del dato: se e` la config locale dell'operatore, rischio trascurabile |
-| services/data_db.py | 854 | SQL con concatenazione | VERIFICATO falso positivo (vedi B.1) |
+| main.py | 473 | CORS wildcard `*` | Acceptable on the LAN; to review if the backend becomes reachable beyond the tailnet |
+| roster_loader.py | 31, 125, 200 | native XML vulnerable to XXE (input: JMRI/RoCoFo roster) | Recommended fix: `defusedxml` (3 spots, minimal cost). Semi-trusted input, real risk low but not zero |
+| routers/config.py | 536 | URL built from user data (SSRF pattern) | Verify the data source: if it is the operator's local config, risk negligible |
+| services/data_db.py | 854 | SQL with concatenation | VERIFIED false positive (see B.1) |
 
-#### B.1 Esito verifiche puntuali (2026-09-11)
+#### B.1 Outcome of the targeted verifications (2026-09-11)
 
-| Finding | Verdetto | Motivazione |
+| Finding | Verdict | Reason |
 | --- | --- | --- |
-| data_db.py:854 SQL concat | FALSO POSITIVO | La f-string interpola solo placeholder `?` (`','.join(['?']*n)`); tutti i valori passano in `params_hist` a `execute()`. Pattern sicuro standard per clausole IN |
-| AnalyticsPanel.jsx:556 .reverse() | FALSO POSITIVO | `[...sessions].reverse()`: lo spread crea una copia prima del reverse, lo stato React non viene mutato. Idioma corretto; eventuale `toReversed()` solo cosmetico |
-| config.py:536 SSRF pattern | BY DESIGN, accettabile | `test_camera_stream` costruisce RTSP da input operatore perche`e` la sua funzione (test camera con IP parametrico). Chiamante = solo operatore via LAN/Tailnet; log senza credenziali. Rafforzamento futuro opzionale: validare formato IP |
+| data_db.py:854 SQL concat | FALSE POSITIVE | The f-string only interpolates `?` placeholders (`','.join(['?']*n)`); all values go into `params_hist` to `execute()`. Standard safe pattern for IN clauses |
+| AnalyticsPanel.jsx:556 .reverse() | FALSE POSITIVE | `[...sessions].reverse()`: the spread creates a copy before the reverse, the React state is not mutated. Correct idiom; a possible `toReversed()` is only cosmetic |
+| config.py:536 SSRF pattern | BY DESIGN, acceptable | `test_camera_stream` builds RTSP from operator input because that is its function (camera test with parametric IP). Caller = operator only via LAN/Tailnet; logs without credentials. Optional future hardening: validate IP format |
 
-### C. Robustezza (ast-grep)
+### C. Robustness (ast-grep)
 
-- `config_loader.py`: 7 chiamate lancianti senza try/except (linee 71, 72, 143, 177, 188, 200, 201). Un `config.json` malformato sul PC a deploy tempo = backend giu con traceback grezzo. Candidato a guard con messaggio d'errore pulito. **Resta APERTO (backlog item 6).**
-- **Regola `unchecked-throwing-call-python` disattivata a livello progetto** (`.pi-lens.json`, 2026-09-11): genera ~40 finding baseline quasi tutti su `int()`/`float()` nei hot loop di inferenza YOLO (valori numerici, mai non-numerici in pratica). I pattern veramente utili della regola (`open()`/`json.loads`) sono gia` tracciati in backlog item 6; riesaminare la disattivazione quando item 6 lands.
+- `config_loader.py`: 7 throwing calls without try/except (lines 71, 72, 143, 177, 188, 200, 201). A malformed `config.json` on the PC at deploy time = backend down with a raw traceback. Candidate for a guard with a clean error message. **Remains OPEN (backlog item 6).**
+- **`unchecked-throwing-call-python` rule disabled at project level** (`.pi-lens.json`, 2026-09-11): it generates ~40 baseline findings almost all on `int()`/`float()` in the YOLO inference hot loops (numeric values, never non-numeric in practice). The really useful patterns of the rule (`open()`/`json.loads`) are already tracked in backlog item 6; review the disabling when item 6 lands.
 
 ---
 
-## Frontend - 0 errori, 109 warning (qualita, non bug)
+## Frontend - 0 errors, 109 warnings (quality, not bugs)
 
-Distribuzione per categoria:
+Distribution by category:
 
-| Categoria | Conteggio | File principali |
+| Category | Count | Main files |
 | --- | --- | --- |
-| console.log/debug in produzione | ~35 | App.jsx (28), VideoFeedPanel (5), GateEditor (7), SettingsModal (2) |
-| ternari annidati | ~22 | AnalyticsPanel (6), SpeedTableViewer (7), ConsistController (4), altri |
+| console.log/debug in production | ~35 | App.jsx (28), VideoFeedPanel (5), GateEditor (7), SettingsModal (2) |
+| nested ternaries | ~22 | AnalyticsPanel (6), SpeedTableViewer (7), ConsistController (4), others |
 | alert() | 11 | SettingsModal (6), ConsistManagerModal (4), SpeedTableViewer (1), AnalyticsPanel (1) |
-| isNaN/isFinite globali | 8 | SpeedTableViewer (6), DeltaTChart (2), AnalyticsPanel (2) |
-| == invece di === | 3 | AnalyticsPanel (2), HistoricalTrendChart (1) |
-| .reverse() mutante | 1 | AnalyticsPanel:556 |
-| .filter().length invece di .some() | 1 | ConsistManagerModal:220 |
+| global isNaN/isFinite | 8 | SpeedTableViewer (6), DeltaTChart (2), AnalyticsPanel (2) |
+| == instead of === | 3 | AnalyticsPanel (2), HistoricalTrendChart (1) |
+| mutating .reverse() | 1 | AnalyticsPanel:556 |
+| .filter().length instead of .some() | 1 | ConsistManagerModal:220 |
 | JSON.parse(JSON.stringify()) | 2 | SettingsModal:69,137 |
-| webkitAudioContext (hint TS) | 1 | App.jsx:106 |
+| webkitAudioContext (TS hint) | 1 | App.jsx:106 |
 
-**Segnali da non perdere**:
+**Signals not to miss**:
 
-- `AnalyticsPanel.jsx:556` - `.reverse()` su array che potrebbe essere stato React: potenziale bug sottile (mutazione di stato), non solo stile
-- `alert()` in conflitto con il sistema di notifiche esistente (`useNotification.jsx`) - refactoring meccanico a basso costo
+- `AnalyticsPanel.jsx:556` - `.reverse()` on an array that may be React state: potential subtle bug (state mutation), not just style
+- `alert()` in conflict with the existing notification system (`useNotification.jsx`) - low-cost mechanical refactoring
 
-**Hint TS utili**: AnalyticsPanel ha 6 import/variabili inutilizzate (memo, filterEventsBySession, getAddressFilter, formatOperatingTime, getSpeedTuningRecommendation, formatDuration) - pulizia immediata.
+**Useful TS hints**: AnalyticsPanel has 6 unused imports/variables (memo, filterEventsBySession, getAddressFilter, formatOperatingTime, getSpeedTuningRecommendation, formatDuration) - immediate cleanup.
 
 ---
 
-## Vista strutturale (review graph, 77/77 file)
+## Structural view (review graph, 77/77 files)
 
-### Hub ad alto fan-in (modifiche ad impatto largo)
+### High fan-in hubs (wide-impact changes)
 
-| File | Importer | Blast radius |
+| File | Importers | Blast radius |
 | --- | --- | --- |
 | backend/log_colors.py | 17 | 26 |
 | backend/config_loader.py | 15 | 22 |
@@ -192,62 +192,62 @@ Distribuzione per categoria:
 | web/src/utils/analyticsHelpers.js | 6 | 26 |
 | backend/services/data_db.py | 6 | 14 |
 
-### Risk hotspots (complessita cicomatica)
+### Risk hotspots (cyclomatic complexity)
 
-| Componente | Complessita | Righe |
+| Component | Complexity | Lines |
 | --- | --- | --- |
 | components/AnalyticsPanel.jsx | 203 | 1280+ |
 | App.jsx | 185 | 1416 |
 | components/charts/SpeedTableViewer.jsx | 182 | 1030+ |
 | components/ConsistController.jsx | 115 | - |
 
-Coerenti con `docs/FRONTEND_REFACTOR_PLAN.md` (AnalyticsPanel era 1684 righe al tempo del piano).
+Consistent with `docs/FRONTEND_REFACTOR_PLAN.md` (AnalyticsPanel was 1684 lines at the time of the plan).
 
-### Cicli e layering
+### Cycles and layering
 
-- Ciclo largo: backend <-> routers <-> services <-> tracking <-> websocket_handlers (79 archi). In parte intrinseco ai router FastAPI; quantificare con /lens-tdi prima di decidere interventi.
-- 4 layering violations minori (services -> backend, main -> routers, ecc.).
-- `main.py`: lifespan di ~285 righe (175-459) - candidato estrazione. Nota storica: dal refactor era 2340 righe, ora 782 (`docs/REFACTOR_PLAN.md` parzialmente eseguito).
-- **Verifica strutturale via lens-map payload (2026-09-11)**: zero import diretti backend<->web (le metà comunicano solo via HTTP/WS); `scripts/z21.py` confermato hub del protocollo (importato da main, routers, WS handlers, tracking - design a stella sano); hub confermati (z21_manager grado 20, log_colors 18, main 18, config_loader 17). Unico falso positivo grafico documentato: `web/src/hooks/useWebSocket.js -> backend/z21_manager.py` (impossibile: JS non importa Python - risoluzione errata di una stringa).
+- Long cycle: backend <-> routers <-> services <-> tracking <-> websocket_handlers (79 edges). Partly intrinsic to the FastAPI routers; quantify with /lens-tdi before deciding on interventions.
+- 4 minor layering violations (services -> backend, main -> routers, etc.).
+- `main.py`: lifespan of ~285 lines (175-459) - extraction candidate. Historical note: from the refactor it was 2340 lines, now 782 (`docs/REFACTOR_PLAN.md` partially executed).
+- **Structural verification via lens-map payload (2026-09-11)**: zero direct backend<->web imports (the halves communicate only via HTTP/WS); `scripts/z21.py` confirmed as the protocol hub (imported by main, routers, WS handlers, tracking - healthy star design); hubs confirmed (z21_manager degree 20, log_colors 18, main 18, config_loader 17). Only documented graphical false positive: `web/src/hooks/useWebSocket.js -> backend/z21_manager.py` (impossible: JS does not import Python - wrong resolution of a string).
 
-### Dead weight segnalato (bassa confidenza - NON cancellare senza verifica)
+### Reported dead weight (low confidence - do NOT delete without verification)
 
-Script CLI/one-off con runtime registration: `bump_version.py`, `read_cv_from_roster.py`, script training YOLO, `camera_utils.py`, `migrate_decoder_metadata.py`, `track_consist_yolo.py`. Tutti falsi positivi attesi (chiamati da shell, task scheduler o JMRI sync documentato in AGENTS.md).
+CLI/one-off scripts with runtime registration: `bump_version.py`, `read_cv_from_roster.py`, YOLO training scripts, `camera_utils.py`, `migrate_decoder_metadata.py`, `track_consist_yolo.py`. All expected false positives (called from the shell, task scheduler or the JMRI sync documented in AGENTS.md).
 
-**Verificato 2026-09-11 via lens-map payload** (grado 0 in entrata/uscita per tutti): one-off script + build config (eslint/postcss/tailwind/vite) + `__init__.py` vuoti — nessun file vivo orfano, confermati falsi positivi.
-
----
-
-## Backlog prioritario consolidato
-
-Unico elenco per futuro intervento, in ordine di valore/costo:
-
-1. ~~**Config Pyright sul venv**~~ - RISOLTO 2026-09-11: `pyrightconfig.json` (root, venvPath) + `backend/pyrightconfig.json` (nuovo, venvPath ".."). Baseline CLI: 19 errori -> 15 dopo i fix.
-2. ~~**Bug LOW risk baseline** (sez. A.4)~~ - RISOLTO 2026-09-11: 4 fix applicati e verificati col Pyright del venv (yolo_tracker Optional + yolo_obb hoist, tracking_manager set_auto_compensation, speed_table_helpers Optional). Baseline: 15 errori residui = video_feed 6 + downsampling 6 + yolo ultralytics 3.
-3. ~~Verifica SQL data_db.py:854~~ - VERIFICATO: falso positivo (B.1), archiviato.
-4. ~~**defusedxml in roster_loader.py**~~ - RISOLTO 2026-09-11: import defusedxml + 3 guard `root is None` (aggiunti perche le stub di defusedxml tipizzano getroot() Optional) + `defusedxml==0.7.1` in backend/requirements.txt e venv.
-5. ~~`.reverse()` mutante AnalyticsPanel:556~~ - VERIFICATO: falso positivo (B.1), nessun fix.
-6. **Guard su config_loader.py** (messaggi d'errore puliti su config malformata).
-7. **Pulizia frontend meccanica**: imports inutilizzati AnalyticsPanel, console.log in catch, alert() -> useNotification. (~1-2 h)
-8. **video_feed.py + downsampling.py** (MODERATE, ~1-1.5 h, preferibilmente con test).
-9. **data_db.py TypedDict + test analytics** (HIGH, ~2-3 h, agganciare a v1.1.0).
-10. **Split monoliti frontend** (vedi FRONTEND_REFACTOR_PLAN.md) e estrazione lifespan - da fare dopo /lens-tdi per quantificare.
+**Verified 2026-09-11 via lens-map payload** (in/out degree 0 for all): one-off scripts + build config (eslint/postcss/tailwind/vite) + empty `__init__.py` - no orphan living file, confirmed false positives.
 
 ---
 
-## Cross-reference documentazione esistente
+## Consolidated priority backlog
 
-| Documento | Contenuto | Relazione con questo audit |
+Single list for future work, ordered by value/cost:
+
+1. ~~**Pyright config on the venv**~~ - RESOLVED 2026-09-11: `pyrightconfig.json` (root, venvPath) + `backend/pyrightconfig.json` (new, venvPath ".."). CLI baseline: 19 errors -> 15 after the fixes.
+2. ~~**LOW risk baseline bugs** (sec. A.4)~~ - RESOLVED 2026-09-11: 4 fixes applied and verified with the venv Pyright (yolo_tracker Optional + yolo_obb hoist, tracking_manager set_auto_compensation, speed_table_helpers Optional). Baseline: 15 remaining errors = video_feed 6 + downsampling 6 + yolo ultralytics 3.
+3. ~~SQL check data_db.py:854~~ - VERIFIED: false positive (B.1), archived.
+4. ~~**defusedxml in roster_loader.py**~~ - RESOLVED 2026-09-11: defusedxml import + 3 `root is None` guards (added because the defusedxml stubs type getroot() as Optional) + `defusedxml==0.7.1` in backend/requirements.txt and venv.
+5. ~~Mutating `.reverse()` AnalyticsPanel:556~~ - VERIFIED: false positive (B.1), no fix.
+6. **Guard on config_loader.py** (clean error messages on malformed config).
+7. **Mechanical frontend cleanup**: unused imports in AnalyticsPanel, console.log in catch, alert() -> useNotification. (~1-2 h)
+8. **video_feed.py + downsampling.py** (MODERATE, ~1-1.5 h, preferably with tests).
+9. **data_db.py TypedDict + analytics tests** (HIGH, ~2-3 h, tie to v1.1.0).
+10. **Split frontend monoliths** (see FRONTEND_REFACTOR_PLAN.md) and lifespan extraction - to do after /lens-tdi to quantify.
+
+---
+
+## Cross-reference of existing documentation
+
+| Document | Content | Relation to this audit |
 | --- | --- | --- |
-| docs/PYRIGHT_ANALYSIS.md | Audit typing backend v0.9.11 (rimosso 2026-09-11) | Contenuto assorbito in sezione A di questo audit (questo file e`l'unico punto di verita`) |
-| docs/REFACTOR_PLAN.md | Modularizzazione backend (main.py 2340 -> attuale) | Parzialmente eseguito; main.py ora 782 righe |
-| docs/FRONTEND_REFACTOR_PLAN.md | Modularizzazione AnalyticsPanel | Coerente con hotspot attuali |
-| docs/DB_REFACTORING.md | Refactoring DB | Contesto per data_db.py |
-| docs/LOG_REFACTORING.md | Refactoring log | Contesto per console.log frontend / log backend |
+| docs/PYRIGHT_ANALYSIS.md | Backend typing audit v0.9.11 (removed 2026-09-11) | Content absorbed into section A of this audit (this file is the single source of truth) |
+| docs/REFACTOR_PLAN.md | Backend modularization (main.py 2340 -> current) | Partially executed; main.py now 782 lines |
+| docs/FRONTEND_REFACTOR_PLAN.md | AnalyticsPanel modularization | Consistent with current hotspots |
+| docs/DB_REFACTORING.md | DB refactoring | Context for data_db.py |
+| docs/LOG_REFACTORING.md | Log refactoring | Context for frontend console.log / backend log |
 
 ---
 
-## Come ripetere l'audit
+## How to repeat the audit
 
 ```bash
 # Backend: type check ufficiale (gate pre-commit, baseline atteso 12 errori veri:
@@ -263,18 +263,18 @@ pyright backend/
 #   project_report (hubs, cicli, hotspots, dead weight)
 ```
 
-## Esito review post-fix (2026-09-11, subagent glm-5.3 thinking high)
+## Post-fix review outcome (2026-09-11, subagent glm-5.3 thinking high)
 
-Review READ-ONLY su 54a09f7 + 63aa397: **nessun P1**. Verifica empirica del reviewer: baseline pyright 12 errori esatti sia da root sia da backend/ (config coerenti).
+READ-ONLY review on 54a09f7 + 63aa397: **no P1**. Reviewer's empirical check: pyright baseline exactly 12 errors both from root and from backend/ (consistent configs).
 
-- **P2.1 (operativo, prima del deploy PC)**: defusedxml deve essere installato nel venv del PC PRIMA del restart, altrimenti il backend non parte (roster_loader lo importa a livello modulo; gli alias di deploy non fanno pip install). Comando: `ssh riccardo@gaming-pc "cd C:\z21-Terminal && .\venv\Scripts\python.exe -m pip install -r backend\requirements.txt"` poi `z21-restart`. Valutare in futuro un check requirements negli alias di deploy.
-- **P3.2 guard `root is None`**: DECISIONE = mantenuti come defense-in-depth. Il reviewer li rileva irraggiungibili (getroot() non ritorna None dopo parse riuscito), ma rimuoverli reintrodurrebbe i pyright errori da stub Optional di defusedxml. Inoffensivi e documentati.
-- **P3.3 `cast(Any, ...)`**: DECISIONE = mantenuto per ora. Alternativa futura piu` tipizzata: `cast(List["Results"], ...)` con import lazy di ultralytics.engine.results; da valutare se le stub migliorano. Nota INFO correlata: le due pyrightconfig (root + backend) vanno tenute sincronizzate a mano (rischio drift).
-- Tutti gli altri punti verificati OK (hoist yolo_obb semanticamente equivalente e NameError reale confermato con call site vivo in scripts/track_consist_yolo.py:692; set_auto_compensation firma e semantica corrette; guard roster_loader non alterano il flusso; config valide su Mac e PC).
+- **P2.1 (operational, before the PC deploy)**: defusedxml must be installed in the PC venv BEFORE the restart, otherwise the backend does not start (roster_loader imports it at module level; the deploy aliases do not run pip install). Command: `ssh riccardo@gaming-pc "cd C:\z21-Terminal && .\venv\Scripts\python.exe -m pip install -r backend\requirements.txt"` then `z21-restart`. Consider a requirements check in the deploy aliases in the future.
+- **P3.2 `root is None` guards**: DECISION = kept as defense-in-depth. The reviewer finds them unreachable (getroot() does not return None after a successful parse), but removing them would reintroduce the pyright errors from the defusedxml Optional stubs. Harmless and documented.
+- **P3.3 `cast(Any, ...)`**: DECISION = kept for now. Future alternative, more strongly typed: `cast(List["Results"], ...)` with a lazy import of ultralytics.engine.results; to evaluate if the stubs improve. Related INFO note: the two pyrightconfig (root + backend) must be kept in sync by hand (drift risk).
+- All the other points verified OK (yolo_obb hoist semantically equivalent and real NameError confirmed with a live call site in scripts/track_consist_yolo.py:692; set_auto_compensation signature and semantics correct; roster_loader guards do not alter the flow; configs valid on Mac and PC).
 
-## Baseline TDI project-wide (2026-09-11, dopo full sweep)
+## Project-wide TDI baseline (2026-09-11, after full sweep)
 
-Prima misurazione su tutto il progetto. Metodo: sweep manuale con `read limit=5` su tutti gli 80 file git-tracked (.py/.js/.jsx) — ogni lettura scatta la complexity baseline di pi-lens (tree-sitter, analisi dal disco) e cattura lo snapshot in `~/.pi-lens/projects/<slug>/metrics-history.json`. In `~/.pi-lens/projects/Users-riccardosallusti-Documents-PROGETTI-z21-Terminal/metrics-history.json`. Per aggiornare la fotografia: ripetere la sweep (i file gia` presenti prendono un nuovo snapshot e aggiornano il trend).
+First measurement on the whole project. Method: manual sweep with `read limit=5` on all 80 git-tracked files (.py/.js/.jsx); each read triggers the pi-lens complexity baseline (tree-sitter, analysis from disk) and captures the snapshot in `~/.pi-lens/projects/<slug>/metrics-history.json`. In `~/.pi-lens/projects/Users-riccardosallusti-Documents-PROGETTI-z21-Terminal/metrics-history.json`. To update the picture: repeat the sweep (files already present take a new snapshot and update the trend).
 
 ```text
 TECHNICAL DEBT INDEX: 37.1/100 (C - debito moderato)
@@ -282,11 +282,11 @@ Files analyzed: 80 | Files with debt: 66 | Avg MI: 59.7 | Total cognitive: 8901
 Breakdown: Maintainability 40% | Cognitive 34% | Nesting 27% | Max Cyclomatic 29% | Entropy 62%
 ```
 
-Scala: punteggio ALTO = piu` debito. Il campione di 6 file caldi di stamattina segnava 59 (D): il progetto intero sta meglio del suo campione caldo, come doveva essere.
+Scale: HIGH score = more debt. This morning's sample of 6 hot files scored 59 (D): the whole project is in better shape than its hot sample, as it should be.
 
-File peggiori per MI (il debito e` concentrato, ~15-20% del totale vive in 6-7 file):
+Worst files by MI (the debt is concentrated, ~15-20% of the total lives in 6-7 files):
 
-| File | MI | Cognitiva | Righe |
+| File | MI | Cognitive | Lines |
 | --- | --- | --- | --- |
 | web/src/components/SettingsModal.jsx | 35.5 | 224 | 1.244 |
 | web/src/components/AnalyticsPanel.jsx | 38.5 | 463 | 1.143 |
@@ -301,10 +301,10 @@ File peggiori per MI (il debito e` concentrato, ~15-20% del totale vive in 6-7 f
 | scripts/track_consist_yolo.py | 47.0 | 476 | 710 |
 | backend/main.py | 47.1 | 379 | 585 |
 
-Note di lettura:
-- **Entropy 62%** e` il peso dominante a livello progetto (imprevedibilita`/mischia di pattern), la complessita` cognitiva e` concentrata in pochi file, non diffusa
-- Novita` rispetto ai radar precedenti: **SettingsModal.jsx** (MI peggiore del progetto) e **z21_controller.py** (CLI, cognitiva 706) emergono solo con la sweep completa
-- I file con metriche nulle sono i 3 `__init__.py` vuoti (corretto)
-- Da qui in poi i refactor mostreranno `improving/regressing` per file in `/lens-tdi` (confronto tra snapshot storici)
+Reading notes:
+- **Entropy 62%** is the dominant weight at project level (unpredictability / mix of patterns), the cognitive complexity is concentrated in a few files, not spread out
+- New compared to the previous radars: **SettingsModal.jsx** (worst MI of the project) and **z21_controller.py** (CLI, cognitive 706) only emerge with the full sweep
+- The files with zero metrics are the 3 empty `__init__.py` (correct)
+- From here on the refactors will show `improving/regressing` per file in `/lens-tdi` (comparison between historical snapshots)
 
-Ultimo aggiornamento: 2026-09-11, audit generato da pi-lens su develop.
+Last update: 2026-09-11, audit generated by pi-lens on develop.

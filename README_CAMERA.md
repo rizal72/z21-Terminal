@@ -40,7 +40,7 @@ The system automatically merges `config.local.json` over the stored document at 
 
 If you see this error:
 ```
-❌ ERROR: Camera credentials missing
+ERROR: Camera credentials missing
    Add credentials to config.local.json (gitignored):
    { "camera": { "username": "...", "password": "..." } }
 ```

@@ -13,36 +13,36 @@ Historical, kept as a record. Not current.
 
 ## 📋 Overview
 
-**chrome-devtools-mcp** è un progetto **ufficiale Google Chrome** che permette agli AI coding agent (Claude, Cursor, Copilot, etc.) di controllare e ispezionare un browser Chrome in tempo reale tramite il **Model Context Protocol (MCP)**.
+**chrome-devtools-mcp** is an **official Google Chrome** project that lets AI coding agents (Claude, Cursor, Copilot, etc.) control and inspect a Chrome browser in real time through the **Model Context Protocol (MCP)**.
 
-### ⚠️ Importante: NO Estensione Necessaria
+### ⚠️ Important: NO Extension Needed
 
-**NON serve installare un'estensione Chrome**. È un server MCP che comunica con Chrome tramite il **Chrome DevTools Protocol (CDP)** usando Puppeteer sotto il cofano.
+**You do NOT need to install a Chrome extension**. It is an MCP server that talks to Chrome through the **Chrome DevTools Protocol (CDP)** using Puppeteer under the hood.
 
 ### Target Audience
-- Developers che vogliono ottimizzare performance frontend/backend
-- QA automation per testing E2E
-- Sysadmin per monitoraggio produzione
+- Developers who want to optimize frontend/backend performance
+- QA automation for E2E testing
+- Sysadmins for production monitoring
 
-### Prerequisiti
+### Prerequisites
 - **Node.js** v20.19+ (LTS)
-- **Chrome** current stable o newer
+- **Chrome** current stable or newer
 - **npm**
-- Backend z21-Terminal avviato (porta 8000)
+- z21-Terminal backend running (port 8000)
 
 ---
 
-## 🚀 Installazione
+## 🚀 Installation
 
-### Configurazione Claude Code
+### Claude Code Configuration
 
-Aggiungi al tuo file di configurazione MCP:
+Add it to your MCP configuration file:
 
 ```bash
 claude mcp add chrome-devtools --scope user npx chrome-devtools-mcp@latest
 ```
 
-Oppure manualmente in `~/.config/claude/claude_desktop_config.json`:
+Or manually in `~/.config/claude/claude_desktop_config.json`:
 
 ```json
 {
@@ -55,20 +55,20 @@ Oppure manualmente in `~/.config/claude/claude_desktop_config.json`:
 }
 ```
 
-### Profilo Dedicato
+### Dedicated Profile
 
-Chrome viene avviato con un profilo dedicato per non sporcare il tuo profilo principale:
+Chrome starts with a dedicated profile so your main profile stays clean:
 
 - **macOS/Linux**: `$HOME/.cache/chrome-devtools-mcp/chrome-profile-stable`
 - **Windows**: `%HOMEPATH%\.cache\chrome-devtools-mcp\chrome-profile-stable`
 
 ---
 
-## 🔧 Modalità di Connessione
+## 🔧 Connection Modes
 
-### 1. Default Mode (Avvio Automatico)
+### 1. Default Mode (Automatic Start)
 
-Il server MCP avvia automaticamente una nuova istanza di Chrome con profilo dedicato. **Modalità consigliata** per testing isolato.
+The MCP server automatically starts a new Chrome instance with a dedicated profile. **Recommended mode** for isolated testing.
 
 ```json
 {
@@ -83,13 +83,13 @@ Il server MCP avvia automaticamente una nuova istanza di Chrome con profilo dedi
 
 ### 2. Auto-Connect Mode (Chrome 144+)
 
-Si collega a un'istanza di Chrome **già in esecuzione**. Ideale per mantenere lo stato tra testing manuale e agent-driven.
+It connects to an already running Chrome instance. Ideal for keeping state between manual and agent-driven testing.
 
-**Step 1**: Abilita remote debugging in Chrome
-1. Vai a `chrome://inspect/#remote-debugging`
-2. Segui la UI per permettere connessioni debugging in arrivo
+**Step 1**: Enable remote debugging in Chrome
+1. Go to `chrome://inspect/#remote-debugging`
+2. Follow the UI to allow incoming debugging connections
 
-**Step 2**: Configura il server MCP
+**Step 2**: Configure the MCP server
 
 ```json
 {
@@ -108,9 +108,9 @@ Si collega a un'istanza di Chrome **già in esecuzione**. Ideale per mantenere l
 
 ### 3. Manual Connection (Remote Debugging Port)
 
-Si collega a Chrome tramite porta di debugging (es. `9222`). Utile per ambienti sandboxed.
+It connects to Chrome through a debugging port (e.g. `9222`). Useful for sandboxed environments.
 
-**Step 1**: Avvia Chrome con remote debugging
+**Step 1**: Start Chrome with remote debugging
 
 ```bash
 # macOS
@@ -129,7 +129,7 @@ Si collega a Chrome tramite porta di debugging (es. `9222`). Utile per ambienti 
   --user-data-dir="%TEMP%\chrome-profile-stable"
 ```
 
-**Step 2**: Configura il server MCP
+**Step 2**: Configure the MCP server
 
 ```json
 {
@@ -145,7 +145,7 @@ Si collega a Chrome tramite porta di debugging (es. `9222`). Utile per ambienti 
 }
 ```
 
-### Opzioni Configurazione Avanzate
+### Advanced Configuration Options
 
 ```json
 {
@@ -167,12 +167,12 @@ Si collega a Chrome tramite porta di debugging (es. `9222`). Utile per ambienti 
 
 ---
 
-## 🛠️ Tool Disponibili (26 totali)
+## 🛠️ Available Tools (26 total)
 
 ### Input Automation (8 tools)
-| Tool | Descrizione |
+| Tool | Description |
 |------|-------------|
-| `click` | Click su elemento (supporta double-click) |
+| `click` | Click on an element (supports double-click) |
 | `drag` | Drag element onto another |
 | `fill` | Type text in input/select |
 | `fill_form` | Fill multiple form elements at once |
@@ -182,7 +182,7 @@ Si collega a Chrome tramite porta di debugging (es. `9222`). Utile per ambienti 
 | `upload_file` | Upload file via file input |
 
 ### Navigation Automation (6 tools)
-| Tool | Descrizione |
+| Tool | Description |
 |------|-------------|
 | `close_page` | Close page by index |
 | `list_pages` | Get list of open pages |
@@ -192,26 +192,26 @@ Si collega a Chrome tramite porta di debugging (es. `9222`). Utile per ambienti 
 | `wait_for` | Wait for text to appear on page |
 
 ### Emulation (2 tools)
-| Tool | Descrizione |
+| Tool | Description |
 |------|-------------|
 | `emulate` | Emulate device, geolocation, network conditions, CPU throttling |
 | `resize_page` | Resize page window to specific dimensions |
 
 ### Performance (3 tools)
-| Tool | Descrizione |
+| Tool | Description |
 |------|-------------|
 | `performance_analyze_insight` | Analyze performance insights from trace |
 | `performance_start_trace` | Start performance trace recording |
 | `performance_stop_trace` | Stop performance trace and save to file |
 
 ### Network (2 tools)
-| Tool | Descrizione |
+| Tool | Description |
 |------|-------------|
 | `get_network_request` | Get details of specific network request |
 | `list_network_requests` | List all network requests for current page |
 
 ### Debugging (5 tools)
-| Tool | Descrizione |
+| Tool | Description |
 |------|-------------|
 | `evaluate_script` | Execute JavaScript in page context |
 | `get_console_message` | Get specific console message by ID |
@@ -221,7 +221,7 @@ Si collega a Chrome tramite porta di debugging (es. `9222`). Utile per ambienti 
 
 ---
 
-## 🎯 Use Cases per z21-Terminal
+## 🎯 Use Cases for z21-Terminal
 
 ### 1. Performance Monitoring
 
@@ -248,9 +248,9 @@ await mcp__chrome_devtools__evaluate_script({
 });
 ```
 
-**Threshold consigliati**:
+**Recommended thresholds**:
 - TCP connection: < 50ms (LAN), < 200ms (remote/Tailscale)
-- Total duration: < 100ms per messaggio WebSocket
+- Total duration: < 100ms per WebSocket message
 
 ---
 
@@ -304,9 +304,9 @@ if (growthMB > 50) {
 ```
 
 **Best practices**:
-- Limitare dimensione buffer `<img>` src
-- Usare `loading="lazy"` per frame fuori viewport
-- Cleanup event listeners su unmount
+- Limit the `<img>` src buffer size
+- Use `loading="lazy"` for frames outside the viewport
+- Clean up event listeners on unmount
 
 ---
 
@@ -415,13 +415,13 @@ for (const msg of criticalErrors) {
 
 ---
 
-## ⚠️ Limitazioni e Troubleshooting
+## ⚠️ Limitations and Troubleshooting
 
 ### Sandbox Limitation
 
-Se il client MCP usa sandbox (macOS Seatbelt, Linux containers):
-- **Problema**: Non può avviare Chrome automaticamente
-- **Soluzione**: Disabilita sandbox O usa `--browser-url`
+If the MCP client uses a sandbox (macOS Seatbelt, Linux containers):
+- **Problem**: It cannot start Chrome automatically
+- **Solution**: Disable the sandbox OR use `--browser-url`
 
 ```json
 {
@@ -439,22 +439,22 @@ Se il client MCP usa sandbox (macOS Seatbelt, Linux containers):
 
 ### Security Warning
 
-⚠️ **Remote debugging porta apre accesso completo al browser**. Non navigare su siti sensibili con la porta di debugging aperta.
+⚠️ **The remote debugging port opens full access to the browser**. Do not browse sensitive sites with the debugging port open.
 
-Usa sempre un **profilo dedicato** con `--user-data-dir`.
+Always use a **dedicated profile** with `--user-data-dir`.
 
-### Troubleshooting Comuni
+### Common Troubleshooting
 
-| Problema | Soluzione |
+| Problem | Solution |
 |----------|----------|
-| Browser non si avvia | Verifica Node.js v20+, installa Chrome stable |
-| Connessione fallisce | Controlla che nessun altro Chrome stia usando la porta |
-| Profilo sporca il tuo Chrome | Usa `--isolated=true` per profilo temporaneo |
-| Sandbox error | Usa `--browser-url` per connetterti a Chrome manuale |
+| Browser does not start | Check Node.js v20+, install Chrome stable |
+| Connection fails | Check that no other Chrome is using the port |
+| Profile dirties your Chrome | Use `--isolated=true` for a temporary profile |
+| Sandbox error | Use `--browser-url` to connect to a manual Chrome |
 
 ---
 
-## 📚 Risorse Ufficiali
+## 📚 Official Resources
 
 - **GitHub Repo**: https://github.com/ChromeDevTools/chrome-devtools-mcp
 - **Chrome DevTools Protocol**: https://chromedevtools.github.io/devtools-protocol/
@@ -465,10 +465,10 @@ Usa sempre un **profilo dedicato** con `--user-data-dir`.
 
 ## 🔄 Changelog
 
-| Versione | Data | Modifiche |
+| Version | Date | Changes |
 |----------|------|-----------|
-| 2.0.0 | 2026-01-27 | Rewrite basato su repo ufficiale ChromeDevTools |
-| 1.0.0 | 2026-01-27 | Versione iniziale |
+| 2.0.0 | 2026-01-27 | Rewrite based on the official ChromeDevTools repo |
+| 1.0.0 | 2026-01-27 | Initial version |
 
 ---
 

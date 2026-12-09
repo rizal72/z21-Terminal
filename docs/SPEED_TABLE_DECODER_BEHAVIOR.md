@@ -1,81 +1,81 @@
-# Comportamento delle speed table nei decoder
+# Speed table behaviour in decoders
 
-Non tutti i decoder DCC implementano la speed table allo stesso modo, e la differenza decide come si usa lo
-Speed Table Viewer e come si fa speed matching:
+Not every DCC decoder implements the speed table the same way, and the difference decides how the
+Speed Table Viewer is used and how speed matching is done:
 
-1. **NMRA standard**: i valori CV67-94 sono la velocità, punto.
-2. **ESU mfx (LokSound, LokPilot)**: i CV67-94 sono una curva percentuale scalata tra CV2 (Vstart) e CV5 (Vhigh).
+1. **NMRA standard**: the CV67-94 values are the speed, full stop.
+2. **ESU mfx (LokSound, LokPilot)**: CV67-94 are a percentage curve scaled between CV2 (Vstart) and CV5 (Vhigh).
 
-Il tipo di decoder di ogni locomotiva non è scritto qui: sta nella configurazione (campo `decoder` della
-locomotiva, tab Locomotives delle impostazioni) e viene mappato in `backend/services/decoder_helpers.py`
-(`DECODER_TYPE_MAP`, sottostringa del nome del decoder, default NMRA).
+Each locomotive's decoder type is not written here: it lives in the configuration (the locomotive's `decoder`
+field, Locomotives tab of the settings) and is mapped in `backend/services/decoder_helpers.py`
+(`DECODER_TYPE_MAP`, decoder name substring, default NMRA).
 
 ## ESU mfx
 
-**Come funziona**:
+**How it works**:
 
-- CV2 (Vstart) è la velocità minima, CV5 (Vhigh) quella massima.
-- CV67 (step 1) è **fisso a 1**, CV94 (step 28) **fisso a 255**, non editabili.
-- CV68-93 (step 2-27) definiscono la forma della curva.
+- CV2 (Vstart) is the minimum speed, CV5 (Vhigh) the maximum one.
+- CV67 (step 1) is **fixed at 1**, CV94 (step 28) **fixed at 255**, not editable.
+- CV68-93 (step 2-27) define the shape of the curve.
 
 ```
 velocità effettiva = Vstart + (CV[step] / 255) * (Vhigh - Vstart)
 ```
 
-Esempio con CV2=3, CV5=91, CV80 (step 14)=128: step 1 vale circa 3.3, step 14 circa 47, step 28 vale 91. Lo
-stesso CV80 in un decoder NMRA darebbe una velocità completamente diversa.
+Example with CV2=3, CV5=91, CV80 (step 14)=128: step 1 is about 3.3, step 14 about 47, step 28 is 91. The
+same CV80 in an NMRA decoder would give a completely different speed.
 
-**Perché l'ordine conta**: CV2/CV5 definiscono l'intervallo, CV68-93 la forma dentro l'intervallo. Se si
-cambiano gli estremi dopo aver tarato la curva, la curva va rifatta: ogni valore viene riscalato.
+**Why the order matters**: CV2/CV5 define the range, CV68-93 the shape inside the range. If the endpoints
+are changed after the curve has been tuned, the curve has to be redone: every value gets rescaled.
 
-L'indicazione di JMRI DecoderPro è la stessa: "When speed matching to a loco the Minimum and Maximum speeds MUST
+The guidance from JMRI DecoderPro is the same: "When speed matching to a loco the Minimum and Maximum speeds MUST
 be matched first using CVs 2 and 5 ONLY, then use CVs 68 to 93 to match the remaining 26 speed steps."
 
 ## NMRA standard
 
-CV67-94 sono velocità dirette, tutti e 28 editabili; con CV29 bit 4 attivo CV2 e CV5 sono ignorati. Non c'è
-scaling e non c'è ordine obbligato: ogni step è indipendente. Una tabella lineare di partenza è CV67=9,
-CV68=18, e così via fino a CV94=255.
+CV67-94 are direct speeds, all 28 editable; with CV29 bit 4 active CV2 and CV5 are ignored. There is no
+scaling and no mandatory order: every step is independent. A linear starting table is CV67=9,
+CV68=18, and so on up to CV94=255.
 
-## Metodo di speed matching
+## Speed matching method
 
-Vale per entrambi i tipi, cambia solo quale CV si tocca:
+It applies to both types, only which CV gets touched changes:
 
-1. **Si parte dalla velocità massima (CV5)**, non dal minimo: è il punto in cui la differenza tra le due
-   locomotive si vede meglio e in cui un errore di scala falsa tutto il resto. Su un decoder ESU si regola CV5,
-   su uno NMRA il CV94. Se il decoder è ESU si sistema poi anche CV2, che è l'altro estremo.
-2. **Poi si tara la curva**, step per step, sui punti che si usano davvero (tipicamente i decimi di
-   percentuale, cioè i checkpoint del viewer).
-3. **Si accetta quando lo stesso punto di riferimento sul plastico ripete lo stesso distacco**: si fa passare il
-   convoglio due o tre volte dallo stesso punto e si guarda se il gap tra le due locomotive è sempre quello, non
-   se è zero. Un distacco costante è una curva corretta; uno che cambia da un giro all'altro è ancora una curva
-   da toccare. Il confronto è sempre tra le due locomotive dello stesso convoglio, allo stesso punto, alla
-   stessa velocità.
+1. **Start from the maximum speed (CV5)**, not from the minimum: it is the point where the difference between the two
+   locomotives shows best and where a scale error falsifies everything else. On an ESU decoder you adjust CV5,
+   on an NMRA one CV94. If the decoder is ESU, CV2 is then also fixed, since it is the other endpoint.
+2. **Then tune the curve**, step by step, on the points actually used (typically the tenths of a
+   percent, i.e. the viewer checkpoints).
+3. **It is accepted when the same reference point on the layout repeats the same gap**: the
+   consist is sent past the same point two or three times and you check whether the gap between the two locomotives is always
+   the same, not whether it is zero. A constant gap is a correct curve; one that changes from lap to lap is still a curve
+   to work on. The comparison is always between the two locomotives of the same consist, at the same point, at the
+   same speed.
 
-Il Δt misurato dal tracking è la versione numerica di quella osservazione ([COMPUTER_VISION.md](COMPUTER_VISION.md)),
-e le raccomandazioni ne sono la traduzione in CV ([SPEED_TABLE_RECOMMENDATIONS.md](SPEED_TABLE_RECOMMENDATIONS.md)).
+The Δt measured by tracking is the numerical version of that observation ([COMPUTER_VISION.md](COMPUTER_VISION.md)),
+and the recommendations are its translation into CVs ([SPEED_TABLE_RECOMMENDATIONS.md](SPEED_TABLE_RECOMMENDATIONS.md)).
 
-## Convoglio misto (ESU + NMRA)
+## Mixed consist (ESU + NMRA)
 
-Un convoglio con una locomotiva ESU e una NMRA non si pareggia solo con i CV, perché i due decoder leggono lo
-stesso valore in modo diverso. Due strade:
+A consist with an ESU locomotive and an NMRA one is not matched with the CVs alone, because the two decoders read the
+same value differently. Two routes:
 
-* **A: forzare lo stile NMRA sulla ESU** (estremi a valori estremi, poi pareggiare CV67-94). Sconsigliata: la ESU
-  scala comunque, il comportamento resta non lineare.
-* **B: pareggiare gli estremi della ESU sui valori NMRA dell'altra e lasciare il resto al Virtual Consist Mode**,
-  che compensa in tempo reale. È la strada scelta: il tracking aggiusta ciò che i CV non possono.
+* **A: force the NMRA style onto the ESU** (endpoints at extreme values, then match CV67-94). Not recommended: the ESU
+  scales anyway, the behaviour stays non-linear.
+* **B: match the ESU endpoints to the other one's NMRA values and leave the rest to the Virtual Consist Mode**,
+  which compensates in real time. This is the chosen route: tracking adjusts what the CVs cannot.
 
-La configurazione del convoglio (Virtual Mode, auto compensazione) sta nel database e si modifica dal Consist
-Manager; i dettagli in [VIRTUAL_CONSIST_MODE.md](VIRTUAL_CONSIST_MODE.md).
+The consist configuration (Virtual Mode, auto compensation) lives in the database and is changed from the Consist
+Manager; details in [VIRTUAL_CONSIST_MODE.md](VIRTUAL_CONSIST_MODE.md).
 
 ## Zimo MX630
 
-Il decoder Zimo è trattato come NMRA (`MX630` in `DECODER_TYPE_MAP`). Se un giorno si volesse sfruttare una delle
-sue modalità di speed table estese, va prima verificato in DecoderPro quale curva usa davvero: il valore di CV29
-bit 4 e il comportamento degli estremi. Fino ad allora la mappatura NMRA è quella sicura.
+The Zimo decoder is treated as NMRA (`MX630` in `DECODER_TYPE_MAP`). If one day one of its
+extended speed table modes were to be used, it must first be checked in DecoderPro which curve it really uses: the value of CV29
+bit 4 and the behaviour of the endpoints. Until then the NMRA mapping is the safe one.
 
-## Riferimenti
+## References
 
-- JMRI DecoderPro, definizione del decoder ESU LokSound.
-- Manuale LokProgrammer, sezione mfx speed table.
+- JMRI DecoderPro, ESU LokSound decoder definition.
+- LokProgrammer manual, mfx speed table section.
 - NMRA S-9.2.2, Speed Table Configuration Variables.

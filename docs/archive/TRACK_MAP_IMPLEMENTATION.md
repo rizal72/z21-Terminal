@@ -5,53 +5,53 @@ Postponed work, its own notes said not to commit it.
 # 🗺️ Track Occupancy Map - Implementation Status
 
 **Feature**: Real-time locomotive position visualization on SVG track map
-**Status**: ⏸️ **POSTPONED** - Piano completo disponibile, implementazione rimandata
-**Data planning**: 2025-01-07
-**Motivo postpone**: Video feed esistente già sufficiente, complessità vs beneficio non giustificata al momento
+**Status**: ⏸️ **POSTPONED** - Full plan available, implementation postponed
+**Date planning**: 2026-01-07
+**Reason for postponement**: Existing video feed already sufficient, complexity vs benefit not justified at the moment
 
-**⚠️ TODO DOMANI**: Creare feature branch `feature/track-occupancy-map` da `develop`
+**⚠️ TODO TOMORROW**: Create feature branch `feature/track-occupancy-map` from `develop`
 ```bash
 git checkout develop
 git checkout -b feature/track-occupancy-map
 ```
 
-**📍 Location**: `docs/TRACK_MAP_IMPLEMENTATION.md` (workspace notes, NON committare)
+**📍 Location**: `docs/TRACK_MAP_IMPLEMENTATION.md` (workspace notes, DO NOT commit)
 
 ---
 
-## 🎯 Obiettivo
+## 🎯 Goal
 
-Visualizzazione real-time delle posizioni delle locomotive (L1, L5, L7, L8) su mappa SVG del plastico BiancAlice, con:
-- Locomotive markers (cerchi colorati con info)
+Real-time visualization of locomotive positions (L1, L5, L7, L8) on the SVG map of the BiancAlice layout, with:
+- Locomotive markers (colored circles with info)
 - Direction indicators (arrows)
-- Tunnel interpolation (C10 galleria ~5s blind spot)
-- Track paths (Tracciato Esterno ovale + Tracciato Interno figura-8)
+- Tunnel interpolation (C10 tunnel ~5s blind spot)
+- Track paths (Outer Track oval + Inner Track figure-8)
 - Gate overlays (G1-G4)
 
 ---
 
 ## ⚠️ CRITICAL: Perspective Correction
 
-**Camera**: Prospettiva obliqua da destra plastico (1280x720)
+**Camera**: Oblique perspective from the right of the layout (1280x720)
 **SVG**: Top-down orthogonal plane (600x1200)
 
-**Transform necessaria**:
-- Source points: 4 angoli plastico in camera coords
-- Dest points: rettangolo 600x1200
-- Matrix: `cv2.getPerspectiveTransform()` da commit `810404b`
-- Scale: 6 px/cm sul corrected plane
+**Transform needed**:
+- Source points: 4 layout corners in camera coords
+- Dest points: 600x1200 rectangle
+- Matrix: `cv2.getPerspectiveTransform()` from commit `810404b`
+- Scale: 6 px/cm on the corrected plane
 
-**Implementazione**: Backend transform (in `backend/main.py`)
-- Frontend riceve coordinate già trasformate
-- Single source of truth, più efficiente
+**Implementation**: Backend transform (in `backend/main.py`)
+- Frontend receives already transformed coordinates
+- Single source of truth, more efficient
 
 ---
 
-## 📋 Componenti da Creare (5 files)
+## 📋 Components to Create (5 files)
 
 1. **TrackMapView.jsx** - Main container
    - Path: `web/src/components/TrackMapView.jsx`
-   - Container con header + TrackMapSVG
+   - Container with header + TrackMapSVG
 
 2. **TrackMapSVG.jsx** - SVG rendering
    - Path: `web/src/components/TrackMapSVG.jsx`
@@ -70,11 +70,11 @@ Visualizzazione real-time delle posizioni delle locomotive (L1, L5, L7, L8) su m
 
 5. **perspectiveTransform.js** - Transform utility (optional)
    - Path: `web/src/utils/perspectiveTransform.js`
-   - Frontend fallback se backend non fa transform
+   - Frontend fallback if the backend does not transform
 
 ---
 
-## 🔧 Modifiche File Esistenti (4 files)
+## 🔧 Changes to Existing Files (4 files)
 
 1. **App.jsx**
    - Add: `currentView` state ('controllers' | 'trackmap')
@@ -85,8 +85,8 @@ Visualizzazione real-time delle posizioni delle locomotive (L1, L5, L7, L8) su m
 
 2. **MobileMenu.jsx**
    - Add props: `onViewChange`, `currentView`
-   - Add: VIEW section prima di ACTIONS
-   - Controllers/Track Map buttons con check icon
+   - Add: VIEW section before ACTIONS
+   - Controllers/Track Map buttons with check icon
 
 3. **backend/main.py**
    - Add: `transform_camera_to_plane()` function
@@ -128,7 +128,7 @@ Visualizzazione real-time delle posizioni delle locomotive (L1, L5, L7, L8) su m
 - [ ] Test: C10 through tunnel interpolates correctly
 
 ### Phase 4: Track Paths (1-2h)
-- [ ] Ridisegna tracks da PNG (SVG path editor)
+- [ ] Redraw tracks from PNG (SVG path editor)
 - [ ] Replace placeholder paths in TrackMapSVG
 - [ ] Add depot zones (red rects)
 - [ ] Test: visual accuracy vs real layout
@@ -159,8 +159,8 @@ Visualizzazione real-time delle posizioni delle locomotive (L1, L5, L7, L8) su m
 - G4: [479, 29] - C10 cyan
 
 **Locomotive markers**:
-- C10 (Tracciato Interno): cyan #00ffff
-- C11 (Tracciato Esterno): orange #ffa500
+- C10 (Inner Track): cyan #00ffff
+- C11 (Outer Track): orange #ffa500
 
 ---
 
@@ -250,26 +250,26 @@ async def broadcast_yolo_detections(detections):
 
 ---
 
-## ✅ Checklist Prima di Committare
+## ✅ Checklist Before Committing
 
-**Phase 1 completata quando**:
-- [ ] View toggle funziona (desktop buttons)
-- [ ] Mobile menu mostra VIEW section
-- [ ] SVG placeholder visibile in Track Map view
+**Phase 1 complete when**:
+- [ ] View toggle works (desktop buttons)
+- [ ] Mobile menu shows VIEW section
+- [ ] SVG placeholder visible in Track Map view
 - [ ] No console errors
 - [ ] Responsive (mobile/tablet/desktop)
 
-**Files da committare**:
+**Files to commit**:
 - `web/src/components/TrackMapView.jsx` (NEW)
 - `web/src/components/TrackMapSVG.jsx` (NEW)
 - `web/src/App.jsx` (MODIFIED)
 - `web/src/components/MobileMenu.jsx` (MODIFIED)
 
-**Files NON committare**:
-- CLAUDE.md (privato)
-- .claude/ (privato)
-- docs/TRACK_MAP_IMPLEMENTATION.md (questo file - workspace notes)
+**Files NOT to commit**:
+- CLAUDE.md (private)
+- .claude/ (private)
+- docs/TRACK_MAP_IMPLEMENTATION.md (this file - workspace notes)
 
 ---
 
-**Prossimo step**: Phase 1 Task 1 - Create TrackMapSVG.jsx 🚀
+**Next step**: Phase 1 Task 1 - Create TrackMapSVG.jsx 🚀

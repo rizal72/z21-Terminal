@@ -1,133 +1,133 @@
 # Future Ideas
 
-Idee non pianificate e non in roadmap. Nessuna di queste è stata decisa: sono qui perché il
-ragionamento fatto valga se una torna utile. Quello che è stato costruito o scartato sta
-nelle pagine di competenza, non qui.
+Unplanned ideas, not on the roadmap. None of them has been decided: they are here so that the
+reasoning holds if one becomes useful again. What has been built or discarded lives in
+the page that owns it, not here.
 
-## Notifiche
+## Notifications
 
-### Telegram o email
+### Telegram or email
 
-Notifiche remote per eventi critici:
+Remote notifications for critical events:
 
-- nessun passaggio ai gate per X minuti (consist fermo o deragliato)
-- |Δt| oltre 2,0 s per più di 30 s (speed matching fallito)
-- crash del backend, o power off inatteso dalla Z21
+- no gate crossing for X minutes (consist stopped or derailed)
+- |Δt| beyond 2,0 s for more than 30 s (speed matching failed)
+- backend crash, or unexpected power off from the Z21
 
-Config: token del bot e chat id per Telegram, oppure SMTP. UI: on/off per tipo di evento e un
-pulsante di prova. Opzionale e disattivato di default. Le credenziali vanno in
-`config.local.json`, che è gitignored.
+Config: bot token and chat id for Telegram, or SMTP. UI: on/off per event type and a
+test button. Optional and disabled by default. The credentials go in
+`config.local.json`, which is gitignored.
 
-### Notifiche push su PWA
+### Push notifications on the PWA
 
-Browser Push API con service worker, così la notifica arriva anche con la dashboard in
-background. Utile quando si è lontani dal plastico.
+Browser Push API with a service worker, so the notification arrives even with the dashboard in
+the background. Useful when you are away from the layout.
 
-## Dati e sessione
+## Data and sessions
 
 ### Session replay
 
-Rivedere una sessione passata come se fosse live: slider temporale, play/pausa, velocità
-1x/2x/5x, con il pannello Δt e le posizioni sovrapposte. Serve a capire cosa è successo
-quando il Δt è saltato, a mostrare come lavora il Virtual Mode, a confrontare prima e dopo
-una taratura.
+Review a past session as if it were live: time slider, play/pause, speed
+1x/2x/5x, with the Δt panel and the positions overlaid. It helps to understand what happened
+when the Δt jumped, to show how Virtual Mode works, to compare before and after
+a calibration.
 
-### Export CSV/JSON delle sessioni
+### CSV/JSON export of sessions
 
-La tabella `events` è già strutturata, quindi è più un lavoro di UI che di dati.
+The `events` table is already structured, so it is more a UI job than a data job.
 
-### Sync speed table dal database al roster JMRI
+### Sync speed table from database to JMRI roster
 
-`sync_speed_table_to_jmri.py`, da lanciare sul Mac dove sta il roster: legge i CV67-94 dal
-database, li scrive nell'XML della locomotiva (`<CVvalue name="N" value="V" />`), con backup
-del file prima. Toglie il programming track per la Hornby TXS, che non si legge in POM, e
-tiene il roster coerente con il reimport.
+`sync_speed_table_to_jmri.py`, to run on the Mac that holds the roster: it reads CV67-94 from
+the database, writes them into the locomotive XML (`<CVvalue name="N" value="V" />`), with a backup
+of the file first. It removes the programming track for the Hornby TXS, which cannot be read in POM, and
+keeps the roster consistent with the reimport.
 
-Contro: JMRI va chiuso durante la scrittura, o può sovrascrivere il file. Richiede SSH verso
-il PC, e il venv del PC per la query.
+Against: JMRI must be closed during the write, or it may overwrite the file. It requires SSH to
+the PC, and the PC venv for the query.
 
-## Controllo
+## Control
 
 ### Autopilot
 
-Rampa graduale invece del salto 0-60: accelerazione e decelerazione progressive, profili
-"aggressivo", "morbido", "realistico". Meno stress meccanico e operazioni più credibili.
+Gradual ramp instead of the 0-60 jump: progressive acceleration and deceleration, profiles
+"aggressive", "soft", "realistic". Less mechanical stress and more credible operations.
 
-### Stazioni virtuali e fermate programmate
+### Virtual stations and scheduled stops
 
-Un gate diventa una stazione: "consist 11, fermata al gate 1 per 10 s, poi prosegui". Fermata
-automatica, countdown, ripresa alla velocità precedente, con un route builder che ordina i
-gate.
+A gate becomes a station: "consist 11, stop at gate 1 for 10 s, then continue". Automatic
+stop, countdown, resume at the previous speed, with a route builder that orders the
+gates.
 
-### Zone di limite di velocità
+### Speed limit zones
 
-Intervallo fra due gate con un tetto di velocità, applicato in automatico dalla posizione
-YOLO. Serve per curve strette, tunnel, tratti problematici.
+Interval between two gates with a speed cap, applied automatically from the YOLO
+position. Useful for tight curves, tunnels, problematic sections.
 
-### Blocco di un consist
+### Locking a consist
 
-Un consist, un controller: chi lo prende lo blocca, gli altri lo vedono in sola lettura, con
-rilascio dopo 5 minuti di inattività e sblocco forzato. Oggi due dispositivi possono
-comandare lo stesso consist e vince l'ultimo comando.
+One consist, one controller: whoever takes it locks it, the others see it read-only, with
+release after 5 minutes of inactivity and a forced unlock. Today two devices can
+command the same consist and the last command wins.
 
-### Session sharing con QR code
+### Session sharing with QR code
 
-L'host mostra un QR, l'ospite lo scansiona e apre la stessa dashboard sincronizzata, con
-token temporanei e password opzionale.
+The host shows a QR, the guest scans it and opens the same synchronized dashboard, with
+temporary tokens and an optional password.
 
 ### Spectator mode
 
-Dashboard in sola lettura per i visitatori: video, Δt, posizioni, nessun controllo. Utile per
-uno streaming o per mostrare il plastico senza rischio di comandi accidentali.
+Read-only dashboard for visitors: video, Δt, positions, no controls. Useful for
+a stream or to show the layout without the risk of accidental commands.
 
-## Manutenzione e diagnostica
+## Maintenance and diagnostics
 
 ### Decoder health
 
-Lettura periodica di CV2, CV5, CV19, CV29 e confronto con una baseline salvata: un valore che
-cambia è un sospetto reset o una corruzione. Pulsante "restore from baseline". Ha senso solo
-per i decoder che si leggono in POM, quindi non per la Hornby.
+Periodic read of CV2, CV5, CV19, CV29 and comparison with a saved baseline: a value that
+changes is a suspected reset or a corruption. "restore from baseline" button. It only makes sense
+for decoders that can be read in POM, so not for the Hornby.
 
 ### Function test mode
 
-Ciclo F0-F28 con 1 s acceso e 1 s spento, e l'operatore segna quali funzioni non rispondono.
-Produce un report per locomotiva.
+Cycle F0-F28 with 1 s on and 1 s off, and the operator marks which functions do not respond.
+It produces a report per locomotive.
 
-### Backup e restore di tutte le CV
+### Backup and restore of all CVs
 
-"Backup all CVs" in un file JSON per locomotiva, con lista dei backup, confronto fra due e
-restore. Rete di sicurezza prima di esperimenti sulle CV, e disaster recovery dopo un reset
-accidentale del decoder.
+"Backup all CVs" into a JSON file per locomotive, with a list of backups, comparison between two and
+restore. A safety net before experimenting on CVs, and disaster recovery after an accidental
+decoder reset.
 
-## Miglioramenti tecnici rinviati
+## Technical improvements deferred
 
-### Camera I/O fuori dall'event loop (tracking daemon)
+### Camera I/O off the event loop (tracking daemon)
 
-Nessuna lettura della camera sull'event loop di FastAPI, così una camera lenta o assente non
-ritarda i comandi della dashboard.
+No camera read on the FastAPI event loop, so a slow or missing camera does not
+delay the dashboard commands.
 
-Contesto misurato 2026-12-03: il tracking daemon è un task asyncio sullo stesso loop che
-serve WebSocket, HTTP e i chunk MJPEG. Apre la camera (`setup_rtsp_stream`), la riapre dopo
-un errore (`reconnect_rtsp_stream`) e legge ogni frame in modo sincrono. Con la camera sana
-l'apertura blocca il loop circa 2,3 s a ogni avvio del daemon (apertura dashboard, modifica
-di gate o consist, cambio modello dalle Settings) e il video si ferma. Con la camera lenta o
-assente ogni apertura, riconnessione o lettura può bloccare fino al timeout RTSP (5 s), e
-finché il loop è fermo aspettano anche i comandi, stop compreso.
+Context measured 2026-12-03: the tracking daemon is an asyncio task on the same loop that
+serves WebSocket, HTTP and the MJPEG chunks. It opens the camera (`setup_rtsp_stream`), reopens it after
+an error (`reconnect_rtsp_stream`) and reads every frame synchronously. With a healthy camera
+the opening blocks the loop for about 2,3 s at every daemon start (dashboard opening, change
+of gate or consist, model change from Settings) and the video stops. With a slow or
+missing camera every opening, reconnection or read can block up to the RTSP timeout (5 s), and
+while the loop is stuck the commands wait too, stop included.
 
-Proposta minima: `await asyncio.to_thread(setup_rtsp_stream, ...)` e lo stesso per la
-riconnessione; toglie il blocco all'avvio, non quello della lettura. Completa: il daemon
-legge la camera da un thread suo che tiene l'ultimo frame, come fa già il video feed
-(`_LatestFrame` in `video_feed.py`).
+Minimal proposal: `await asyncio.to_thread(setup_rtsp_stream, ...)` and the same for the
+reconnection; it removes the block at startup, not the one on reading. Complete: the daemon
+reads the camera from its own thread that keeps the last frame, as the video feed
+already does (`_LatestFrame` in `video_feed.py`).
 
-Contro: la versione completa tocca il cuore del tracking (temporizzazione dei frame, idle a
-1 FPS, riconnessione, watchdog) e va provata staccando la camera con i treni in movimento.
-Rinviata per non rischiare prima di una demo.
+Against: the complete version touches the heart of tracking (frame timing, idle at
+1 FPS, reconnection, watchdog) and must be tested by disconnecting the camera with the trains moving.
+Deferred so as not to take risks before a demo.
 
-## Ordine di grandezza
+## Order of magnitude
 
-- **Rapide**: notifiche Telegram, autopilot, function test mode (usano comandi e eventi che
-  ci sono già).
-- **Medie**: session replay, blocco del consist, decoder health, export delle sessioni.
-- **Grandi**: stazioni e rotte, spectator mode con autenticazione.
-- **Bloccate dall'hardware**: telemetria per locomotiva, che richiede una Z21 Black o Pro
+- **Fast**: Telegram notifications, autopilot, function test mode (they use commands and events that
+  already exist).
+- **Medium**: session replay, consist locking, decoder health, session export.
+- **Large**: stations and routes, spectator mode with authentication.
+- **Blocked by hardware**: per-locomotive telemetry, which requires a Z21 Black or Pro
   (`docs/MOTOR_LOAD_MONITORING.md`).

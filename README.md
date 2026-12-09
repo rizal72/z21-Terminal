@@ -5,11 +5,11 @@
 **Version**: v1.0.0
 
 **Key Highlights**:
-- 🚂 **JMRI-Independent**: Fully autonomous operations (roster, functions, speed tables managed in web UI)
-- 🎯 **YOLO Tracking**: Custom-trained AI detection with GPU acceleration (TensorRT)
-- 📱 **Modern Web UI**: Mobile-first PWA with real-time WebSocket sync (iPad, phone, desktop)
-- ⚙️ **Complete Settings**: Edit locomotive functions F0-F28, speed tables CV67-94, consists — all in web UI
-- 🔄 **Virtual Mode**: Automatic speed compensation based on real-time Δt feedback
+- **JMRI-Independent**: Fully autonomous operations (roster, functions, speed tables managed in web UI)
+- **YOLO Tracking**: Custom-trained AI detection with GPU acceleration (TensorRT)
+- **Modern Web UI**: Mobile-first PWA with real-time WebSocket sync (iPad, phone, desktop)
+- **Complete Settings**: Edit locomotive functions F0-F28, speed tables CV67-94, consists, all in web UI
+- **Virtual Mode**: Automatic speed compensation based on real-time Δt feedback
 
 ---
 

@@ -142,8 +142,8 @@ python -m py_compile backend/main.py
 ```
 
 **PC Production**:
-- venv gestito automaticamente da Task Scheduler (`z21-restart`)
-- Per comandi manuali: `.\venv\Scripts\Activate.ps1`
+- venv managed automatically by Task Scheduler (`z21-restart`)
+- For manual commands: `.\venv\Scripts\Activate.ps1`
 
 **Why**: PyTorch, ultralytics, FastAPI installed in venv, NOT system-wide. Without venv = ModuleNotFoundError.
 

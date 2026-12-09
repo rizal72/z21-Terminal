@@ -1,56 +1,56 @@
 # Memory Testing Suite - z21-Terminal
 
-Suite completa per il testing dell'uso della memoria di z21-Terminal, pensata per valutare il deployment su Jetson Orin Nano.
+Complete suite for testing z21-Terminal's memory usage, designed to evaluate deployment on Jetson Orin Nano.
 
-## 🎯 Obiettivo
+## Objective
 
-Determinare i requisiti minimi di RAM e VRAM per eseguire z21-Terminal su:
+Determine the minimum RAM and VRAM requirements to run z21-Terminal on:
 - **Jetson Orin Nano** (8GB RAM) - Target deployment
-- Confronto con **MacBook Pro** (16GB RAM) - Ambiente sviluppo attuale
+- Comparison with **MacBook Pro** (16GB RAM) - Current development environment
 
-## 📦 Componenti Monitorati
+## Monitored Components
 
-### 1. Backend Python (FastAPI + YOLO)
+### 1. Python Backend (FastAPI + YOLO)
 
-**Processi**:
+**Processes**:
 - `backend/main.py` - FastAPI server
-- `tracking_daemon.py` - YOLO tracking daemon (se attivo)
+- `tracking_daemon.py` - YOLO tracking daemon (if active)
 
-**Metriche**:
-- RSS (Resident Set Size) - RAM fisica utilizzata
-- VMS (Virtual Memory Size) - Memoria virtuale totale
-- %RAM - Percentuale della RAM totale utilizzata
-- CPU% - Utilizzo CPU
-- Thread count - Numero di thread attivi
+**Metrics**:
+- RSS (Resident Set Size) - Physical RAM used
+- VMS (Virtual Memory Size) - Total virtual memory
+- %RAM - Percentage of total RAM used
+- CPU% - CPU usage
+- Thread count - Number of active threads
 
 **Script**: `backend_memory_monitor.py`
 
-### 2. Frontend React (Browser)
+### 2. React Frontend (Browser)
 
-**Metriche**:
-- JavaScript Heap Size - Memoria heap utilizzata dal browser
-- DOM Node Count - Numero di nodi nel DOM
-- React Component Count - Numero di componenti React montati
-- WebSocket Traffic - Dimensione messaggi scambiati
+**Metrics**:
+- JavaScript Heap Size - Heap memory used by the browser
+- DOM Node Count - Number of nodes in the DOM
+- React Component Count - Number of mounted React components
+- WebSocket Traffic - Size of exchanged messages
 
-**Strumenti**:
-- `frontend_memory_test.js` - Snippet JavaScript per Chrome DevTools MCP
-- `memory_test.html` - Dashboard per test manuali
+**Tools**:
+- `frontend_memory_test.js` - JavaScript snippet for Chrome DevTools MCP
+- `memory_test.html` - Dashboard for manual tests
 
 ### 3. YOLO Model (GPU/CPU)
 
-**Metriche**:
-- VRAM utilizzata (se TensorRT attivo)
-- RAM per model weights (PyTorch/ONNX)
+**Metrics**:
+- VRAM used (if TensorRT is active)
+- RAM for model weights (PyTorch/ONNX)
 - Inference time per frame
 
-**Note**: Richiede TensorRT GPU per misurazioni VRAM accurate
+**Note**: Requires TensorRT GPU for accurate VRAM measurements
 
-## 🚀 Guida Rapida
+## Quick Start Guide
 
-### Test Completo Automatico
+### Full Automatic Test
 
-**IMPORTANTE**: I test vanno eseguiti sul **PC server (gaming-pc)** via SSH, NON sul Mac.
+**IMPORTANT**: Tests must be run on the **PC server (gaming-pc)** via SSH, NOT on the Mac.
 
 ```bash
 # SUL MAC (sviluppo)
@@ -77,7 +77,7 @@ ssh riccardo@gaming-pc "cat C:/z21-Terminal/test/memory/results/backend_memory_*
 ssh riccardo@gaming-pc "cat C:/z21-Terminal/test/memory/results/summary_report_*.md"
 ```
 
-### Test Manuale Frontend (Chrome DevTools MCP)
+### Manual Frontend Test (Chrome DevTools MCP)
 
 ```bash
 # 1. Apri la dashboard in Chrome
@@ -92,22 +92,22 @@ open test/memory/results/memory_test.html
 #    - Analizza WebSocket traffic
 ```
 
-## 📊 Analisi Risultati
+## Results Analysis
 
 ### Backend (CSV)
 
-Il file CSV generato contiene colonne:
+The generated CSV file contains the columns:
 
-| Colonna | Descrizione |
+| Column | Description |
 |---------|-------------|
-| `timestamp` | ISO timestamp della misurazione |
-| `rss_mb` | RAM fisica utilizzata (MB) |
-| `vms_mb` | Memoria virtuale (MB) |
-| `percent` | % della RAM totale |
-| `num_threads` | Numero di thread attivi |
-| `cpu_percent` | Utilizzo CPU (%) |
+| `timestamp` | ISO timestamp of the measurement |
+| `rss_mb` | Physical RAM used (MB) |
+| `vms_mb` | Virtual memory (MB) |
+| `percent` | % of total RAM |
+| `num_threads` | Number of active threads |
+| `cpu_percent` | CPU usage (%) |
 
-**Esempio analisi**:
+**Analysis example**:
 
 ```bash
 # Statistiche RAM min/max/media
@@ -119,7 +119,7 @@ awk -F, 'NR>1 && $2>max {max=$2} END {print "Max RAM:", max " MB"}' results/back
 
 ### Frontend (Snapshots)
 
-I snapshot JavaScript sono salvati in `window.__memory_snapshots__` e includono:
+JavaScript snapshots are saved in `window.__memory_snapshots__` and include:
 
 ```json
 {
@@ -130,99 +130,99 @@ I snapshot JavaScript sono salvati in `window.__memory_snapshots__` e includono:
 }
 ```
 
-**Thresholds consigliati**:
+**Recommended thresholds**:
 - **Idle**: < 50 MB heap
 - **Active**: < 100 MB heap
-- **Leak warning**: > 10% growth tra snapshot
+- **Leak warning**: > 10% growth between snapshots
 
-## 🔬 Scenari di Test
+## Test Scenarios
 
-### 1. Idle (App avviata, nessun tracking)
+### 1. Idle (App started, no tracking)
 
-**Condizioni**:
-- Backend running, nessun WebSocket connesso
-- Frontend caricato, nessuna interazione
-- YOLO daemon non attivo
+**Conditions**:
+- Backend running, no WebSocket connected
+- Frontend loaded, no interaction
+- YOLO daemon not active
 
-**Atteso**:
+**Expected**:
 - Backend: ~150-250 MB RAM (Python + FastAPI)
 - Frontend: ~30-50 MB heap
-- Totale: < 300 MB
+- Total: < 300 MB
 
-### 2. Active (Dashboard aperta, tracking attivo)
+### 2. Active (Dashboard open, tracking active)
 
-**Condizioni**:
-- 1+ WebSocket connessi
+**Conditions**:
+- 1+ WebSockets connected
 - YOLO tracking running (30 FPS)
-- Analytics chart con dati
+- Analytics chart with data
 
-**Atteso**:
+**Expected**:
 - Backend: ~500-800 MB RAM (YOLO model loaded)
 - Frontend: ~50-80 MB heap
 - VRAM: ~500 MB (TensorRT OBB model)
 
-### 3. Peak (Tutto al massimo carico)
+### 3. Peak (Everything at maximum load)
 
-**Condizioni**:
+**Conditions**:
 - 3+ WebSocket connections (multi-device)
 - YOLO tracking 30 FPS + video feed
-- Analytics chart con 500+ events
+- Analytics chart with 500+ events
 
-**Atteso**:
+**Expected**:
 - Backend: ~1-1.5 GB RAM
 - Frontend: ~80-120 MB heap
 - VRAM: ~600-800 MB
 
-## 📈 Requisiti Jetson Orin Nano
+## Jetson Orin Nano Requirements
 
-### Stima Preliminare (da confermare con test)
+### Preliminary Estimate (to be confirmed with tests)
 
-Basato su stack tecnologico:
+Based on the technology stack:
 
-| Componente | RAM Stimata | VRAM Stimata |
+| Component | Estimated RAM | Estimated VRAM |
 |------------|-------------|--------------|
 | Ubuntu 20.04 (base) | ~500 MB | - |
 | Python runtime | ~50 MB | - |
 | FastAPI + WebSocket | ~100 MB | - |
 | YOLOv8 OBB (PyTorch) | ~400 MB | ~600 MB |
-| Database SQLite | ~10 MB | - |
+| SQLite Database | ~10 MB | - |
 | Video Feed (MJPEG) | ~50 MB | - |
-| **TOTALE** | **~1.1 GB** | **~600 MB** |
+| **TOTAL** | **~1.1 GB** | **~600 MB** |
 
-**Margini**:
-- Buffer sistema: +500 MB
-- Picchi temporanei: +300 MB
+**Margins**:
+- System buffer: +500 MB
+- Temporary peaks: +300 MB
 
-**Raccomandazione**:
-- **RAM minima**: 2 GB (consigliati 4 GB per stabilità)
-- **VRAM minima**: 1 GB (TensorRT OBB model)
+**Recommendation**:
+- **Minimum RAM**: 2 GB (4 GB recommended for stability)
+- **Minimum VRAM**: 1 GB (TensorRT OBB model)
 
 ### Jetson Orin Nano (8GB)
 
-**Verdetto**: ✅ **Più che adeguato**
+**Verdict**: **More than adequate**
 
-L'Orin Nano da 8GB ha margine più che sufficiente per:
-- Sistema operativo + applicazioni
-- YOLO tracking con TensorRT
+The 8GB Orin Nano has more than enough margin for:
+- Operating system + applications
+- YOLO tracking with TensorRT
 - Multi-device WebSocket connections
-- Future espansioni (e.g., TensorRT per altri modelli)
+- Future expansions (e.g., TensorRT for other models)
 
-## 🔧 Troubleshooting
+## Troubleshooting
 
-### psutil non installato
+### psutil not installed
 
 ```bash
 pip install psutil
 ```
 
-### Chrome DevTools MCP non connette
+### Chrome DevTools MCP does not connect
 
 ```bash
 # Verifica che il server MCP sia in esecuzione
 # Vedi: docs/archive/CHROME_DEVTOOLS_OPTIMIZATION.md
 ```
 
-### Backend crash durante test
+### Backend crash during the test
 
 ```bash
 # Controlla log
@@ -232,15 +232,15 @@ tail -f backend/z21-terminal.log
 ./run_full_memory_test.sh --interval 10  # 10 secondi invece di 5
 ```
 
-## 📝 Prossimi Passi
+## Next Steps
 
-1. **Esegui test complete** su Mac (ambiente attuale)
-2. **Analizza risultati** e conferma stime
-3. **Crea ambiente Jetson** e ripeti test
-4. **Confronta** Mac vs Jetson performance
-5. **Crea** `docs/JETSON_DEPLOYMENT.md` con guida completa setup
+1. **Run the full tests** on the Mac (current environment)
+2. **Analyze the results** and confirm the estimates
+3. **Create the Jetson environment** and repeat the tests
+4. **Compare** Mac vs Jetson performance
+5. **Create** `docs/JETSON_DEPLOYMENT.md` with a complete setup guide
 
-## 🔗 Risorse Correlate
+## Related Resources
 
 - [Chrome DevTools Optimization](../../docs/archive/CHROME_DEVTOOLS_OPTIMIZATION.md)
 - [Computer Vision - TensorRT](../../docs/TENSORRT_OPTIMIZATION.md)

@@ -2,7 +2,7 @@
 Z21Manager - Wrapper per la libreria z21.py con gestione stato consist
 
 REFACTOR HISTORY:
-- 2025-01-03: stored configuration structure refactored (see docs/CONFIG_REFACTOR.md)
+- 2026-01-03: stored configuration structure refactored (see docs/CONFIG_REFACTOR.md)
   - Hierarchical structure: debug -> consists -> gates -> tracking
   - Consolidated reference_locos inside each consist
   - Grouped settings: tracking.fps, tracking.timing_thresholds

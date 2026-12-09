@@ -1,8 +1,8 @@
 # Test Suite - z21-Terminal
 
-Questa cartella contiene gli script di testing per z21-Terminal.
+This folder contains the testing scripts for z21-Terminal.
 
-## 📁 Struttura
+## Structure
 
 ```
 test/
@@ -27,9 +27,9 @@ test/
 └── README.md                       # Questo file
 ```
 
-## 🚀 Avvio Rapido
+## Quick Start
 
-### Test Memoria Completo
+### Full Memory Test
 
 ```bash
 # SUL MAC (sviluppo)
@@ -50,7 +50,7 @@ ssh riccardo@gaming-pc "cd C:/z21-Terminal/test/memory && ./run_full_memory_test
 ssh riccardo@gaming-pc "cd C:/z21-Terminal/test/memory && ./run_full_memory_test.sh --backend-only"
 ```
 
-### Docker Build per Jetson
+### Docker Build for Jetson
 
 ```bash
 # Build immagine Docker per Jetson Orin Nano
@@ -61,7 +61,7 @@ docker-compose -f test/docker/docker-compose.jetson.yml build
 docker-compose -f test/docker/docker-compose.jetson.yml up -d
 ```
 
-### Prerequisiti
+### Prerequisites
 
 ```bash
 # Sul PC server (gaming-pc)
@@ -71,32 +71,32 @@ pip install psutil
 ssh riccardo@gaming-pc "z21-status"
 ```
 
-## 📊 Risultati
+## Results
 
-I risultati dei test sono salvati in `test/memory/results/`:
+Test results are saved in `test/memory/results/`:
 
-- `backend_memory_TIMESTAMP.csv` - Dati grezzi memoria backend
-- `summary_report_TIMESTAMP.md` - Report riassuntivo
-- `memory_test.html` - Dashboard frontend per test manuali
+- `backend_memory_TIMESTAMP.csv` - Raw backend memory data
+- `summary_report_TIMESTAMP.md` - Summary report
+- `memory_test.html` - Frontend dashboard for manual tests
 
-## 🐳 Docker per Jetson Orin Nano
+## Docker for Jetson Orin Nano
 
-### Cos'è L4T (Linux for Tegra)
+### What L4T (Linux for Tegra) Is
 
-A differenza di un PC normale, sui Jetson **non puoi usare le immagini Docker standard** di Python perché non contengono i driver per l'hardware NVIDIA.
+Unlike a normal PC, on Jetson **you cannot use the standard Docker images** for Python because they do not contain the drivers for the NVIDIA hardware.
 
-Le immagini **L4T** includono:
-- ✅ CUDA Toolkit
-- ✅ cuDNN
-- ✅ TensorRT
+The **L4T** images include:
+- CUDA Toolkit
+- cuDNN
+- TensorRT
 
-### Vantaggi Docker L4T
+### Advantages of L4T Docker
 
-| Caratteristica | Senza Docker | Con Docker L4T |
+| Feature | Without Docker | With L4T Docker |
 |----------------|--------------|----------------|
-| Installazione CUDA | Manuale, rischioso | Già incluso |
-| YOLO Performance | CPU (2-3 FPS) | GPU TensorRT (60-90 FPS) |
-| Portabilità | Hard-coded | Run ovunque |
+| CUDA installation | Manual, risky | Already included |
+| YOLO performance | CPU (2-3 FPS) | GPU TensorRT (60-90 FPS) |
+| Portability | Hard-coded | Runs anywhere |
 
 ### Quick Deploy
 
@@ -110,23 +110,23 @@ cd /home/jetson/z21-terminal
 docker-compose -f test/docker/docker-compose.jetson.yml up -d
 ```
 
-## 📖 Documentazione
+## Documentation
 
-### Testing Memoria
-- **[test/memory/README_MEMORY.md](memory/README_MEMORY.md)** - Documentazione completa test memoria
-- **[docs/MEMORY_TESTING.md](../docs/MEMORY_TESTING.md)** - Guida principale testing memoria
+### Memory Testing
+- **[test/memory/README_MEMORY.md](memory/README_MEMORY.md)** - Complete memory testing documentation
+- **[docs/MEMORY_TESTING.md](../docs/MEMORY_TESTING.md)** - Main memory testing guide
 
-### Docker Jetson
-- **[test/docker/README_JETSON_DOCKER.md](docker/README_JETSON_DOCKER.md)** - Guida completa Docker deployment
+### Jetson Docker
+- **[test/docker/README_JETSON_DOCKER.md](docker/README_JETSON_DOCKER.md)** - Complete Docker deployment guide
 
-### Altro
+### Other
 - **[Chrome DevTools Optimization](../docs/archive/CHROME_DEVTOOLS_OPTIMIZATION.md)** - MCP server setup
 - **[TensorRT Optimization](../docs/TENSORRT_OPTIMIZATION.md)** - GPU acceleration
-- **[Computer Vision](../docs/COMPUTER_VISION.md)** - YOLO training e deployment
+- **[Computer Vision](../docs/COMPUTER_VISION.md)** - YOLO training and deployment
 
-## 🔧 Troubleshooting
+## Troubleshooting
 
-### Backend non trovato
+### Backend not found
 
 ```bash
 # Verifica che il backend sia in esecuzione
@@ -136,7 +136,7 @@ ps aux | grep "python.*main.py"
 z21-backend
 ```
 
-### Frontend non accessibile
+### Frontend not reachable
 
 ```bash
 # Verifica che il frontend sia in esecuzione
@@ -146,13 +146,13 @@ curl http://localhost:5173
 z21-frontend
 ```
 
-### psutil non installato
+### psutil not installed
 
 ```bash
 pip install psutil
 ```
 
-### Docker build fallisce su Jetson
+### Docker build fails on Jetson
 
 ```bash
 # Verifica di essere sull'immagine corretta
@@ -162,14 +162,14 @@ docker pull nvcr.io/nvidia/l4t-pytorch:r36.2.0-pth2.1-py3
 docker run --rm --gpus all nvcr.io/nvidia/l4t-pytorch:r36.2.0-pth2.1-py3 nvidia-smi
 ```
 
-## 📝 Note
+## Notes
 
-- I test di memoria sono **non-invasivi** (non modificano il database o la configurazione)
-- I risultati sono automaticamente gitignored
-- Per test sul Jetson Orin Nano, copia tutta la cartella `test/` sul dispositivo
-- I file Docker sono stati generati con l'assistenza di Google Gemini per la scelta della base L4T
+- The memory tests are **non-invasive** (they do not modify the database or the configuration)
+- Results are automatically gitignored
+- For tests on the Jetson Orin Nano, copy the whole `test/` folder to the device
+- The Docker files were generated with the help of Google Gemini for the choice of the L4T base
 
-## 🔗 Risorse
+## Resources
 
 - [NVIDIA NGC L4T PyTorch](https://catalog.ngc.nvidia.com/orgs/nvidia/containers/l4t-pytorch)
 - [Jetson Orin Nano Technical Overview](https://developer.nvidia.com/embedded/jetson-orin-nano)

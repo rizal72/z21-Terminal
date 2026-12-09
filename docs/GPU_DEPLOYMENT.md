@@ -1,24 +1,24 @@
-# GPU Deployment - backend su PC Windows
+# GPU Deployment - backend on a Windows PC
 
-Il PC Windows con GPU NVIDIA è l'host di produzione del backend; il Mac resta la macchina
-di sviluppo. Il motivo è uno solo: YOLO in inferenza su CPU occupa tutti gli 8 core del Mac
-(~800% CPU, ventole sempre accese) e lascia il video a scatti. Spostare il backend sulla GPU
-porta YOLO a pochi millisecondi per frame e libera la CPU.
+The Windows PC with an NVIDIA GPU is the production host for the backend; the Mac stays the
+development machine. The reason is just one: YOLO inference on CPU occupies all 8 cores of
+the Mac (~800% CPU, fans always on) and leaves the video stuttering. Moving the backend to
+the GPU brings YOLO to a few milliseconds per frame and frees the CPU.
 
-Il Mac continua a servire il frontend in sviluppo (Vite, porta 5173); il PC serve tutto
-(frontend buildato, API, WebSocket) dalla porta 8000. Un solo backend per volta: il writer
-del database tiene un advisory lock, vedi `docs/DATABASE_POSTGRES.md`.
+The Mac keeps serving the frontend in development (Vite, port 5173); the PC serves everything
+(built frontend, API, WebSocket) from port 8000. One backend at a time: the database writer
+holds an advisory lock, see `docs/DATABASE_POSTGRES.md`.
 
 ## Hardware
 
-- GPU NVIDIA, 6 GB di VRAM consigliati (verifica con `nvidia-smi`)
-- RAM 8 GB minimo, 16 GB consigliati
-- 10 GB liberi per Python e dipendenze
-- Stessa rete del Mac, oppure Tailscale
+- NVIDIA GPU, 6 GB of VRAM recommended (check with `nvidia-smi`)
+- RAM 8 GB minimum, 16 GB recommended
+- 10 GB free for Python and dependencies
+- Same network as the Mac, or Tailscale
 
-## SSH su Windows
+## SSH on Windows
 
-OpenSSH Server è dentro Windows 10/11:
+OpenSSH Server is inside Windows 10/11:
 
 ```powershell
 Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0
@@ -26,12 +26,12 @@ Start-Service sshd
 Set-Service -Name sshd -StartupType 'Automatic'
 ```
 
-### Chiave senza password
+### Passwordless key
 
-La trappola è il percorso del file. Se l'utente Windows sta nel gruppo Administrators, la
-chiave va in `C:\ProgramData\ssh\administrators_authorized_keys`, non in
-`C:\Users\<utente>\.ssh\authorized_keys`; con il file sbagliato la connessione chiede la
-password e non si capisce perché.
+The trap is the file path. If the Windows user is in the Administrators group, the key goes
+in `C:\ProgramData\ssh\administrators_authorized_keys`, not in
+`C:\Users\<utente>\.ssh\authorized_keys`; with the wrong file the connection asks for
+the password and you cannot tell why.
 
 ```powershell
 # Sul PC, PowerShell da amministratore
@@ -45,21 +45,21 @@ icacls C:\ProgramData\ssh\administrators_authorized_keys /grant "NT AUTHORITY\SY
 Restart-Service sshd
 ```
 
-Per un utente non amministratore basta `ssh-copy-id` e i permessi sul file
+For a non-administrator user `ssh-copy-id` is enough, plus the permissions on the file
 `$env:USERPROFILE\.ssh\authorized_keys`.
 
-Con la chiave che funziona, disabilita la password in
-`C:\ProgramData\ssh\sshd_config` (`PasswordAuthentication no`) e riavvia `sshd`: restano
-solo le chiavi e spariscono gli attacchi brute force. Tieni un backup delle chiavi private
-sul Mac e sui dispositivi mobili.
+With the key working, disable the password in
+`C:\ProgramData\ssh\sshd_config` (`PasswordAuthentication no`) and restart `sshd`: only
+keys remain and brute force attacks disappear. Keep a backup of the private keys on the Mac
+and on mobile devices.
 
-## Rete
+## Network
 
-### Tailscale Serve (raccomandato)
+### Tailscale Serve (recommended)
 
-Serve espone il backend in HTTPS con certificati gestiti da Tailscale e funziona da
-qualunque rete. Servono due regole, una per il frontend sulla 443 e una per il WebSocket
-sulla 8000:
+Serve exposes the backend over HTTPS with certificates managed by Tailscale and works from
+any network. Two rules are needed, one for the frontend on 443 and one for the WebSocket on
+8000:
 
 ```powershell
 tailscale serve --https=443 --bg http://localhost:8000
@@ -67,42 +67,42 @@ tailscale serve --https=8000 --bg http://localhost:8000
 tailscale serve status
 ```
 
-- La sintassi vuole `=`: `--https=443` è corretto, `--https 443` no.
-- Non serve `tailscale cert`: quel comando scrive file `.crt`/`.key` nella directory
-  corrente che `tailscale serve` non usa; i certificati Let's Encrypt li gestisce lui, con
-  rinnovo automatico.
-- La configurazione sopravvive al reboot, ma non alla reinstallazione o alla sostituzione
-  del dispositivo: dopo, `tailscale serve reset` e riconfigura.
-- La porta 8000 resta necessaria per il WebSocket: `wss://<host>:8000/ws`.
+- The syntax wants `=`: `--https=443` is correct, `--https 443` is not.
+- No `tailscale cert` needed: that command writes `.crt`/`.key` files in the current
+  directory that `tailscale serve` does not use; the Let's Encrypt certificates are managed
+  by it, with automatic renewal.
+- The configuration survives a reboot, but not a reinstall or a device replacement: after
+  that, `tailscale serve reset` and reconfigure.
+- Port 8000 is still needed for the WebSocket: `wss://<host>:8000/ws`.
 
-Sul Mac le regole sono diverse, perché Vite e backend sono due processi:
+On the Mac the rules are different, because Vite and the backend are two processes:
 
 ```bash
 tailscale serve --bg http://localhost:5173          # dashboard
 tailscale serve --bg --https=8000 http://localhost:8000  # API, opzionale
 ```
 
-Vite accetta solo host in allowlist: `web/vite.config.js` include `.ts.net` come wildcard.
+Vite accepts only allowlisted hosts: `web/vite.config.js` includes `.ts.net` as a wildcard.
 
-### LAN diretta
+### Direct LAN
 
-Senza Tailscale, apri la porta nel firewall di Windows:
+Without Tailscale, open the port in the Windows firewall:
 
 ```powershell
 New-NetFirewallRule -DisplayName "z21-Terminal Backend" -Direction Inbound -Protocol TCP -LocalPort 8000 -Action Allow
 ```
 
-L'URL è `http://192.168.1.3:8000`, porta esplicita obbligatoria, HTTP non cifrato, e
-funziona solo a casa. Utile per un test rapido o quando Tailscale dà problemi.
+The URL is `http://192.168.1.3:8000`, explicit port mandatory, HTTP unencrypted, and it
+works only at home. Useful for a quick test or when Tailscale gives trouble.
 
-## Python e CUDA
+## Python and CUDA
 
-1. Python 3.11, con "Add Python to PATH".
-2. CUDA Toolkit (11.8 o 12.1 secondo la GPU), opzioni di default.
-3. cuDNN, opzionale ma consigliato.
-4. Verifica: `nvidia-smi` e `nvcc --version` devono rispondere.
+1. Python 3.11, with "Add Python to PATH".
+2. CUDA Toolkit (11.8 or 12.1 depending on the GPU), default options.
+3. cuDNN, optional but recommended.
+4. Check: `nvidia-smi` and `nvcc --version` must answer.
 
-## Clone e dipendenze
+## Clone and dependencies
 
 ```powershell
 git clone https://github.com/rizal72/z21-Terminal.git
@@ -115,7 +115,7 @@ pip install -r scripts\requirements.txt
 pip install -r requirements-gpu.txt
 ```
 
-Verifica GPU:
+Check the GPU:
 
 ```python
 import torch
@@ -123,45 +123,45 @@ print(torch.cuda.is_available())      # True
 print(torch.cuda.get_device_name(0))
 ```
 
-## File per macchina
+## Per-machine files
 
-La configurazione (gate, consist, locomotive, funzioni, soglie) è un documento nel
-database Postgres sul pi4: non si copia, la vede ogni host che punta allo stesso
-`DATABASE_URL`. Il seed è `config.seed.json`, e i deploy con `git reset --hard` non lo
-toccano.
+The configuration (gates, consists, locomotives, functions, thresholds) is a document in the
+Postgres database on the pi4: it is not copied, every host pointing to the same
+`DATABASE_URL` sees it. The seed is `config.seed.json`, and deploys with `git reset --hard`
+do not touch it.
 
-L'unico file per macchina è `config.local.json`, gitignored: credenziali della camera RTSP
-e `debug.enabled`. Va creato sul PC la prima volta (o copiato dal Mac), e non entra mai nel
-database. La sezione `camera` del documento salvato tiene host e nome stream, le credenziali
-stanno qui.
+The only per-machine file is `config.local.json`, gitignored: RTSP camera credentials
+and `debug.enabled`. It must be created on the PC the first time (or copied from the Mac),
+and it never enters the database. The `camera` section of the saved document holds host and
+stream name, the credentials stay here.
 
-Il roster JMRI non serve al PC: locomotive e consist arrivano dalla configurazione salvata.
-Gli XML JMRI restano solo un fallback di bootstrap quando la configurazione non ha consist,
-quindi il PC normalmente non ne ha bisogno.
+The JMRI roster is not needed by the PC: locomotives and consists come from the saved
+configuration. The JMRI XMLs remain only a bootstrap fallback when the configuration has no
+consists, so the PC normally does not need them.
 
-## Camera RTSP
+## RTSP camera
 
 ```powershell
 Test-NetConnection -ComputerName <camera-ip> -Port 554
 ```
 
-Se fallisce: firewall del PC, oppure camera e PC su VLAN diverse. Per isolare il problema,
-prova lo stream in VLC (`rtsp://<user>:<pass>@<camera-ip>:554/stream2`).
+If it fails: PC firewall, or camera and PC on different VLANs. To isolate the problem,
+try the stream in VLC (`rtsp://<user>:<pass>@<camera-ip>:554/stream2`).
 
-## Avvio del backend
+## Starting the backend
 
-Il profilo PowerShell (`scripts/pc/z21-profile.ps1`, vedi sotto) è la via normale. Per un
-avvio a mano:
+The PowerShell profile (`scripts/pc/z21-profile.ps1`, see below) is the normal route. For a
+manual start:
 
 ```powershell
 cd backend
 ..\venv\Scripts\python.exe -m uvicorn main:app --host 0.0.0.0 --port 8000
 ```
 
-`--host 0.0.0.0` espone su tutte le interfacce; con `127.0.0.1` risponde solo in locale, ed è
-la causa più frequente di "connection refused" dal Mac.
+`--host 0.0.0.0` exposes on all interfaces; with `127.0.0.1` it answers only locally, and that
+is the most frequent cause of "connection refused" from the Mac.
 
-Verifica:
+Check:
 
 ```powershell
 Invoke-WebRequest -Uri http://localhost:8000/api/status
@@ -169,53 +169,53 @@ Invoke-WebRequest -Uri http://localhost:8000/api/status
 
 ## Frontend
 
-In produzione il PC builda il frontend e lo serve lui. `backend/main.py` decide da solo:
-se `web/dist/` esiste monta gli statici e serve tutto dalla 8000 (production), altrimenti
-lascia il frontend a Vite (development). Nessuna variabile da cambiare, e `dist/` non è mai
-su git.
+In production the PC builds the frontend and serves it itself. `backend/main.py` decides on
+its own: if `web/dist/` exists it mounts the static files and serves everything from 8000
+(production), otherwise it leaves the frontend to Vite (development). No variable to change,
+and `dist/` is never on git.
 
-In sviluppo resta il Mac con `npm run dev`; se deve parlare con il backend del PC, il proxy
-in `web/vite.config.js` punta all'IP del PC o all'URL Tailscale.
+In development the Mac remains with `npm run dev`; if it must talk to the PC backend, the
+proxy in `web/vite.config.js` points to the PC's IP or to the Tailscale URL.
 
-## Il profilo PowerShell
+## The PowerShell profile
 
-Le funzioni `z21-*` vivono nel repo, in `scripts/pc/z21-profile.ps1`, che è la fonte unica:
-il profilo dell'utente (`Documents\PowerShell\Microsoft.PowerShell_profile.ps1`) lo
-dot-sourca soltanto. Si modifica il file nel repo e si fa `git pull` sul PC; mai modificare
-il profilo a mano, o al deploy successivo la modifica sparisce.
+The `z21-*` functions live in the repo, in `scripts/pc/z21-profile.ps1`, which is the single
+source: the user profile (`Documents\PowerShell\Microsoft.PowerShell_profile.ps1`) only
+dot-sources it. You edit the file in the repo and run `git pull` on the PC; never edit the
+profile by hand, or on the next deploy the change disappears.
 
-Il task `z21-backend` lancia `powershell.exe` (la 5.1) con `start-backend.ps1`. Lo script:
+The `z21-backend` task launches `powershell.exe` (the 5.1) with `start-backend.ps1`. The script:
 
-- rilegge `PATH` dal registro, perché la console del Task Scheduler può averne uno vecchio
-  (serviva a ffmpeg per l'audio della camera);
-- sincronizza le dipendenze con `pip install -r requirements.txt` (idempotente): un import
-  nuovo senza install fa morire il backend all'avvio;
-- ruota `backend.log` in `backend.log.old` e lancia uvicorn con `Tee-Object`.
+- re-reads `PATH` from the registry, because the Task Scheduler console may have an old one
+  (it was needed by ffmpeg for the camera audio);
+- syncs the dependencies with `pip install -r requirements.txt` (idempotent): a new import
+  without an install kills the backend at startup;
+- rotates `backend.log` into `backend.log.old` and launches uvicorn with `Tee-Object`.
 
-Comandi:
+Commands:
 
-| Comando | Cosa fa |
+| Command | What it does |
 |---|---|
-| `z21-backend` | backend interattivo con `--reload`, per debug |
-| `z21-start` | avvio via Task Scheduler, primo avvio della sessione |
-| `z21-restart` | stop + start, quando il backend è già su |
-| `z21-stop` | ferma il task e i processi python |
-| `z21-status` | stato del task e dei processi |
+| `z21-backend` | interactive backend with `--reload`, for debugging |
+| `z21-start` | start via Task Scheduler, first start of the session |
+| `z21-restart` | stop + start, when the backend is already up |
+| `z21-stop` | stops the task and the python processes |
+| `z21-status` | status of the task and the processes |
 | `z21-log` | `backend.log` in follow |
-| `z21-deploy` | deploy da `main` |
-| `z21-deploy-dev` | deploy da `develop` |
+| `z21-deploy` | deploy from `main` |
+| `z21-deploy-dev` | deploy from `develop` |
 | `z21-frontend` | Vite dev server |
 
-Sul Mac gli alias sono `z21` (backend e frontend in due pane tmux), `z21-kill`, `z21-env`
-(venv attivo), `z21-tracking`; dettagli in `docs/WEB_DASHBOARD.md`.
+On the Mac the aliases are `z21` (backend and frontend in two tmux panes), `z21-kill`, `z21-env`
+(venv active), `z21-tracking`; details in `docs/WEB_DASHBOARD.md`.
 
-`z21-deploy` e `z21-deploy-dev` fanno: checkout del branch, `git reset --hard
-origin/<branch>` (la configurazione è nel database, `config.local.json` è gitignored e
-sopravvive), `npm install` e `npm run build`, poi `z21-restart`.
+`z21-deploy` and `z21-deploy-dev` do: branch checkout, `git reset --hard
+origin/<branch>` (the configuration is in the database, `config.local.json` is gitignored and
+survives), `npm install` and `npm run build`, then `z21-restart`.
 
-## Git e branch
+## Git and branches
 
-Il Mac lavora su `develop`; il PC sta su `main` in produzione. Merge solo fast-forward:
+The Mac works on `develop`; the PC stays on `main` in production. Fast-forward merge only:
 
 ```bash
 git checkout main
@@ -224,40 +224,40 @@ git push origin main
 git checkout develop        # non dimenticarlo
 ```
 
-In sviluppo sul PC, `z21-deploy-dev` porta il PC su `develop`, che è quello che serve per
-provare una modifica prima della release.
+In development on the PC, `z21-deploy-dev` brings the PC to `develop`, which is what you need
+to try a change before the release.
 
-## Cosa deployare
+## What to deploy
 
-- solo backend (`.py`): `git pull` e `z21-restart`
-- frontend o dipendenze: `z21-deploy` / `z21-deploy-dev`, perché `dist/` va ricostruito
-- solo documentazione: `git pull`
+- backend only (`.py`): `git pull` and `z21-restart`
+- frontend or dependencies: `z21-deploy` / `z21-deploy-dev`, because `dist/` must be rebuilt
+- documentation only: `git pull`
 
-Un riavvio del backend butta via la sessione aperta che non ha ancora un Δt. Con
-`--reload` attivo e un video viewer aperto il reload si blocca su "Waiting for connections
-to close", perché lo stream MJPEG non chiude mai: si spegne a mano.
+A backend restart throws away the open session that does not have a Δt yet. With
+`--reload` active and a video viewer open the reload hangs on "Waiting for connections
+to close", because the MJPEG stream never closes: you turn it off by hand.
 
-## Prestazioni
+## Performance
 
-L'inferenza non è il collo di bottiglia: misurata 2026-09-10 su RTX 2060 Super con
-TensorRT, ~3.9 ms mediana / 4.3 ms p95 per frame (frame 480x640, imgsz 640). Il resto è
-decodifica RTSP e rendering.
+Inference is not the bottleneck: measured 2026-09-10 on RTX 2060 Super with
+TensorRT, ~3.9 ms median / 4.3 ms p95 per frame (frame 480x640, imgsz 640). The rest is
+RTSP decoding and rendering.
 
-Il guadagno rispetto al Mac è sulla CPU: da ~800% (8 core occupati dall'inferenza) a circa
-un core, con YOLO sulla GPU.
+The gain over the Mac is on the CPU: from ~800% (8 cores occupied by inference) to about
+one core, with YOLO on the GPU.
 
 ## Decisions and dead ends
 
-- **`Start-Process` non è detached**: tentato per lanciare il backend da SSH, ma il
-  processo resta legato alla sessione: chiudendo SSH il backend muore. Sostituito da
-  Windows Task Scheduler (`Register-ScheduledTask`), che sopravvive a SSH, logout e reboot.
-- **Task Scheduler con PowerShell 7 e colori ANSI non funziona**: la console del task
-  interpreta la codepage 850/1252, non ANSI, e mostra i codici grezzi. Soluzione ibrida:
-  PowerShell 5.1 per il task (colori corretti in codepage nativa), PS7 per SSH (sintassi
-  migliore). `start-backend.ps1` forza la codepage 850 e spegne ANSI se gira su PS7.
-- **`--reload` + `Tee-Object` rompono il file di log**: per questo il task di produzione non
-  usa `--reload` e un cambio di backend richiede `z21-restart`.
-- **`tailscale cert` è inutile con `tailscale serve`**: scrive certificati che serve non
-  legge. Rimane solo per server web propri (nginx, Caddy).
-- **Il backend serve il frontend o no in base a `web/dist/`**: scelta per non avere due
-  configurazioni tra Mac e PC, ed è il motivo per cui `dist/` resta gitignored.
+- **`Start-Process` is not detached**: attempted to launch the backend from SSH, but the
+  process stays bound to the session: closing SSH kills the backend. Replaced by
+  Windows Task Scheduler (`Register-ScheduledTask`), which survives SSH, logout and reboot.
+- **Task Scheduler with PowerShell 7 and ANSI colours does not work**: the task console
+  interprets codepage 850/1252, not ANSI, and shows the raw codes. Hybrid solution:
+  PowerShell 5.1 for the task (correct colours in the native codepage), PS7 for SSH (better
+  syntax). `start-backend.ps1` forces codepage 850 and turns ANSI off if it runs on PS7.
+- **`--reload` + `Tee-Object` break the log file**: this is why the production task does not
+  use `--reload` and a backend change requires `z21-restart`.
+- **`tailscale cert` is useless with `tailscale serve`**: it writes certificates that serve
+  does not read. It remains only for your own web servers (nginx, Caddy).
+- **The backend serves the frontend or not based on `web/dist/`**: chosen to avoid having two
+  configurations between Mac and PC, and it is why `dist/` stays gitignored.

@@ -2,10 +2,10 @@ Historical, kept as a record. Not current.
 
 # Frontend Refactor Plan: AnalyticsPanel Modularization
 
-> **STATUS (2026-09-11): piano parzialmente eseguito, dati stanti.** Stato corrente in `docs/CODE_AUDIT_2026-09-11.md`
-> (TDI project-wide 37.1/C, per-file MI/complessità con trend). Fase grafici eseguita: estratti in `components/charts/`.
-> AnalyticsPanel residuo: 1.143 righe (MI 38.5, cognitiva 463). Nuovo target emerso dal TDI e assente dal piano originale:
-> **SettingsModal.jsx** (1.244 righe, MI 35.5 — MI peggiore del progetto). Da revisionare prima del prossimo giro di refactor.
+> **STATUS (2026-09-11): plan partially executed, facts as they stand.** Current state in `docs/CODE_AUDIT_2026-09-11.md`
+> (TDI project-wide 37.1/C, per-file MI/complexity with trend). Chart phase executed: extracted into `components/charts/`.
+> AnalyticsPanel remaining: 1.143 lines (MI 38.5, cognitive 463). New target emerged from the TDI and absent from the original plan:
+> **SettingsModal.jsx** (1.244 lines, MI 35.5, the project's worst MI). To be reviewed before the next refactoring round.
 
 ## Executive Summary
 
@@ -1465,7 +1465,7 @@ Verify refactoring complete, update documentation, merge to develop
    - ✅ Collapsible panels
 
 4. ✅ **Update CLAUDE.md**
-   - Add frontend refactor completion entry (2025-01-15)
+   - Add frontend refactor completion entry (2026-01-15)
    - Document files created (5 charts, 1 constants, 1 helpers)
    - Benefits: DRY, maintainability, testability
 

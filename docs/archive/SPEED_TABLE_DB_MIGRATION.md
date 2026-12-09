@@ -3,7 +3,7 @@ Historical, kept as a record. Not current.
 # Speed Table Database Migration + Config Refactoring
 
 **Status**: ✅ **IMPLEMENTED AND DEPLOYED** (v1.0.0)
-**Date**: 2025-01-17
+**Date**: 2026-01-17
 **Implementation Time**: ~8 hours (design → code → test → deploy → bugfixes)
 **Version**: v1.0.0 (Production Ready)
 
@@ -632,6 +632,6 @@ sqlite3 backend/analytics.db "DROP TABLE IF EXISTS locomotive_speed_table;"
 ## References
 
 - **SPEED_TABLE_VIEWER.md** - Phase 1 & 2 features
-- **CONFIG_REFACTOR.md** - Config structure evolution (2025-01-03)
+- **CONFIG_REFACTOR.md** - Config structure evolution (2026-01-03)
 - **CHANGELOG_ARCHIVE.md** - Historical changes
 - **Z21_PROTOCOL.md** - POM operations mode details
