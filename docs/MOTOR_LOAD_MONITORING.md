@@ -72,8 +72,8 @@ CV106) and a 60 s listen on subscription flag `0x00000008`: zero `0x0088` packet
 works internally (POM read and write work), it just never reaches the LAN. Per-locomotive
 telemetry needs a Z21 Black or Pro.
 
-The two scripts used for the test, `scripts/utils/enable_railcom_plus.py` and
-`scripts/utils/test_railcom_listener.py`, are kept as the record of it.
+The two scripts used for the test, `enable_railcom_plus.py` and `test_railcom_listener.py`, were removed
+with the utils cleanup; git history keeps them.
 
 ### Not built, and why
 

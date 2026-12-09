@@ -289,10 +289,9 @@ deploy:
 
 ## Related Documentation
 
-- **[Docker Performance](../docs/DOCKER_PERFORMANCE.md)** - Advanced Docker optimizations
-- **[TensorRT Optimization](../docs/TENSORRT_OPTIMIZATION.md)** - TensorRT export workflow
-- **[Computer Vision](../docs/COMPUTER_VISION.md)** - YOLO training and tuning
-- **[Test Suite](../test/README.md)** - Memory and performance testing
+- **[TensorRT Optimization](../../docs/TENSORRT_OPTIMIZATION.md)** - TensorRT export workflow
+- **[Computer Vision](../../docs/COMPUTER_VISION.md)** - YOLO training and tuning
+- **[Test Suite](../README.md)** - Memory and performance testing
 
 ## External Resources
 

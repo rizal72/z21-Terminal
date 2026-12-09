@@ -114,7 +114,6 @@ docker-compose -f test/docker/docker-compose.jetson.yml up -d
 
 ### Memory Testing
 - **[test/memory/README_MEMORY.md](memory/README_MEMORY.md)** - Complete memory testing documentation
-- **[docs/MEMORY_TESTING.md](../docs/MEMORY_TESTING.md)** - Main memory testing guide
 
 ### Jetson Docker
 - **[test/docker/README_JETSON_DOCKER.md](docker/README_JETSON_DOCKER.md)** - Complete Docker deployment guide
