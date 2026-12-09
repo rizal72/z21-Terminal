@@ -77,5 +77,8 @@ package-lock.json
 AGENTS.md
 CLAUDE.md
 
+# Vendor manuals: local only, never tracked
+docs/manuals/
+
 # Playwright MCP output (screenshots, console logs)
 .playwright-mcp/

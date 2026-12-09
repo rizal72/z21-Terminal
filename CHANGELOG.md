@@ -5,6 +5,12 @@ Format: `## [YYYY-MM-DD] type | title`, where type is one of feature, fix, decis
 The period up to January 2026, in raw detail, lives in
 [docs/archive/CHANGELOG_ARCHIVE.md](docs/archive/CHANGELOG_ARCHIVE.md).
 
+## [2026-12-09] decision | Vendor manuals leave git
+
+The repository is public and the PDFs are copyrighted, so `docs/manuals/` is ignored and no longer tracked;
+the files stay on disk and are read in place. What is already on GitHub stays: history was not rewritten.
+Tracking them "for now" was rejected, since nothing but the Mac reads them.
+
 ## [2026-12-07] decision | One camera connection for everything, weighed and dropped
 
 A relay (MediaMTX, go2rtc) or a single reader in the backend would cut the three camera connections to

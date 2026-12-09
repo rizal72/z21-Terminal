@@ -67,4 +67,4 @@ rules: no log entries, no lint.
 - [`../README.md`](../README.md): what the project is and how to run it
 - [`../INSTALL.md`](../INSTALL.md): requirements and setup on macOS and the PC
 - [`../README_CAMERA.md`](../README_CAMERA.md): camera credentials
-- [`manuals/`](manuals/): vendor PDFs (Z21, decoders), raw reference
+- `manuals/`: vendor PDFs (Z21, decoders), raw reference. Local only, not in git (copyrighted); redownload from the vendor
