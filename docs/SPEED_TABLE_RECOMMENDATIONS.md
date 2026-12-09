@@ -18,7 +18,7 @@ every speed, not only at the ends.
 
 The three-point curve is a two-parameter fix: CV5 sets the top speed, CV2 the start, CV6 one midpoint. It cannot
 correct a motor that is right at 40-60 and drifts at 80+, which is exactly the failure of the loco with the
-detached SMD capacitor (see [CONSISTS.md](CONSISTS.md)).
+detached SMD capacitor (see [LOCOMOTIVES.md](LOCOMOTIVES.md)).
 
 With CV29 bit 4 set, CV67-94 hold 28 independent values, one per speed step, so any non-linear curve can be
 followed. The same reason makes it the permanent fix for a hardware-level quirk: it lives in the decoder and

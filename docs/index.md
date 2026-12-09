@@ -29,6 +29,7 @@ skill.
 - [Speed Table Viewer](SPEED_TABLE_VIEWER.md): what the CV67-94 editor shows, how checkpoints and floats work, how a write reaches the decoder
 - [Speed table recommendations](SPEED_TABLE_RECOMMENDATIONS.md): how Δt becomes weighted CV advice, and the tuning loop
 - [Decoder speed table behaviour](SPEED_TABLE_DECODER_BEHAVIOR.md): ESU mfx versus NMRA rules, and the manual speed-matching method
+- [Locomotives](LOCOMOTIVES.md): what failed or was repaired on locos 7 and 1, what stays unfixed and why, what to remember when reading their speed
 - [Vendor manuals](MANUALS.md): which manual is on the Mac, what it covers and does not, where to download it again
 - [CV3/CV4 editor](CV3_CV4_EDITOR.md): why momentum is edited from the dashboard, and the TEST-mode trap
 

@@ -5,6 +5,12 @@ Format: `## [YYYY-MM-DD] type | title`, where type is one of feature, fix, decis
 The period up to January 2026, in raw detail, lives in
 [docs/archive/CHANGELOG_ARCHIVE.md](docs/archive/CHANGELOG_ARCHIVE.md).
 
+## [2026-12-09] decision | Locomotive faults and repairs get a page of their own
+
+The capacitor fault of loco 7 sat in a paragraph of the consist page, and the loco 1 repair was not
+written anywhere; a cause that is not written down cannot be cited. Both now live in one page, per
+locomotive, and the consist page only points to it. Current values stay in the database.
+
 ## [2026-12-09] decision | The documentation is in English, the archive included
 
 Pages, READMEs, test and script docs were partly Italian, which would mix two languages in a search

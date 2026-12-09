@@ -82,12 +82,10 @@ The roster itself (addresses, CV values, speed tables) lives in the database; se
   `Z21_PROTOCOL.md` records for CV reads.
 - **Zimo MX630 CV writes were never tested** (the locomotive carrying it is not in service), so
   the mode toggle is unverified on it.
-- **Loco 7 has a detached SMD capacitor** (~0.5 mm, motor power smoothing, on the PCB side
-  opposite the decoder). Its speed drifts at constant DCC speed, and the fault is not repairable by
-  hand: the part is too small for manual soldering and the sound decoder is not replaceable on a
-  whim. Virtual Mode compensation is the working around it. This fault is why YOLO tracking and
-  automatic speed compensation exist at all; a consist that uses that locomotive without
-  compensation runs out of sync.
+- **Loco 7 has a detached SMD capacitor** that makes its speed drift at constant DCC speed, and the
+  fault is not repairable by hand. Virtual Mode compensation works around it, and a consist that uses
+  that locomotive without compensation runs out of sync. The fault and its history are in
+  [Locomotives](LOCOMOTIVES.md).
 
 ## Decisions and dead ends
 
