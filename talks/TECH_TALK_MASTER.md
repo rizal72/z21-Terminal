@@ -491,15 +491,15 @@ limite che chiunque lavori con gli impianti industriali conosce a memoria: **i d
 rispondono solo alle domande per cui hai già programmato un grafico**.
 
 Se vuoi vedere la curva dello scarto di ieri, apri la scheda Analytics e la trovi. Ma se la domanda
-è *"perché la locomotiva 7 resta sempre indietro rispetto alla 8, soprattutto quando gira a media
-velocità?"*, nessun grafico da solo ti dà la risposta. La risposta vera è divisa in due mondi che di
-solito non si parlano: da una parte ci sono le serie temporali nel database (che mostrano come il
-ritardo della 7 sia sistematico al 60, 70 e 80 per cento del gas su tutte le sessioni passate, al
-netto del rumore di una singola corsa dovuto a luci, suono o lubrificazione); dall'altra parte c'è la
-conoscenza testuale sparsa nei manuali dei decoder, nei ticket di manutenzione e in una nota tecnica
-scritta dopo un intervento, dove è annotato che la locomotiva 7 ha un difetto elettrico legato
-all'installazione del decoder e al condensatore, e che quel decoder non supporta la lettura dei
-registri in modalità operativa.
+è *"perché la locomotiva 7 continua ad andare a velocità irregolare, se in media ormai tiene il passo
+della 8?"*, nessun grafico da solo ti dà la risposta. La risposta vera è divisa in due mondi che di
+solito non si parlano. Da una parte ci sono le serie temporali nel database: prima di un paio di
+correzioni alle CV la 7 era stabilmente più lenta della 8 al 60, 70 e 80 per cento del gas, dopo la
+segue quasi esattamente. Dall'altra c'è la conoscenza scritta, sparsa fra manuali dei decoder e note
+sui guasti, dove è annotata la causa che le correzioni non possono togliere: un condensatore SMD di
+circa mezzo millimetro, che serviva a livellare la corrente del motore, si è staccato dalla scheda.
+Da allora luci e suono, accesi o spenti, cambiano la corrente assorbita e la velocità oscilla un po'
+sopra e un po' sotto.
 
 Nel modellismo è una curiosità tecnica; in uno stabilimento produttivo è la differenza fra
 risolvere un fermo linea in dieci minuti o tenerlo bloccato mezza giornata aspettando l'unico
@@ -509,41 +509,123 @@ Da questa osservazione nasce il livello successivo, che vive nel progetto gemell
 `z21-OpenSearch`: sopra i dati vivi di Z21-Terminal, un blocco di **ricerca ibrida, agenti AI e
 controllo decisionale per flotte IoT**.
 
-L'architettura rispetta una separazione ferrea delle responsabilità:
+L'architettura rispetta una separazione ferrea delle responsabilità. È costruito il primo pezzo, la
+ricerca sui documenti; il resto è progettato ed è il passo successivo.
 
 1. **Z21-Terminal resta l'unica fonte di verità e l'unico componente che comanda l'hardware**:
    continua a scrivere gli eventi nel PostgreSQL condiviso sul Raspberry Pi e a governare i treni.
    Non subisce alcuna modifica al proprio schema dati.
-2. **Raccogliere numeri e documenti in un unico motore di ricerca (OpenSearch)**: un servizio legge
-   in automatico i nuovi eventi dal database sul Raspberry Pi in sola lettura (senza mai bloccarlo o
-   modificarlo) e li copia dentro OpenSearch, dove vengono caricati anche i manuali tecnici dei
-   decoder, lo storico delle manutenzioni e le note sui guasti. Quando il plastico gira, l'indice si
-   aggiorna in pochi secondi; quando è fermo non consuma risorse, e alla ripartenza recupera da solo
-   gli eventi arretrati.
+2. **Un unico motore di ricerca (OpenSearch) per documenti e, poi, numeri**: oggi contiene la
+   documentazione del progetto, i manuali dei decoder, le definizioni delle CV prese da JMRI, i
+   valori letti dalle locomotive e le note sui guasti, caricati con un comando. Il passo successivo è
+   un servizio che segue il database sul Raspberry Pi in sola lettura e copia nell'indice le corse dei
+   treni, recuperando alla ripartenza gli eventi arretrati.
 3. **Cercare contemporaneamente per codice esatto e per significato (ricerca ibrida)**: un database
    relazionale è ottimo per fare conti sui numeri, ma fatica a cercare concetti dentro un manuale.
-   OpenSearch unisce nello stesso motore la ricerca esatta per parola chiave (indispensabile per
-   trovare una sigla precisa come `CV67` o `POM`) e la ricerca semantica per significato sui
-   documenti tecnici (per trovare un concetto come *"perdita di spunto a caldo"* o una nota su un
-   condensatore difettoso anche quando la domanda usa parole diverse).
-4. **Un assistente AI che incrocia lo storico con i manuali**: invece di generare risposte a caso o
-   scrivere query libere sul database, l'assistente usa quattro funzioni dedicate (collegate tramite
-   lo standard MCP): controlla nelle sessioni passate a quali regimi la locomotiva 7 accumula
-   ritardo, recupera dai documenti tecnici la nota sul difetto elettrico e mette insieme la diagnosi
-   spiegando il perché con le fonti alla mano.
-5. **Un filtro di sicurezza prima di qualsiasi modifica alle CV**: prima ancora che una proposta di
-   ritocco dei 28 registri CV venga mostrata all'operatore, interviene un modello di verifica che
-   legge la curva attuale dal database, controlla i limiti fisici del decoder e le note di
-   manutenzione, classifica la causa del problema (meccanica o elettrica) e valuta se la modifica è
-   sicura. Nel caso della locomotiva 7, rileva dalle note tecniche che la causa è un problema
-   elettrico hardware e non una curva tarata male: blocca quindi la proposta di scrittura sulle CV e
-   mostra solo una simulazione della modifica, lasciando sempre all'operatore la decisione finale.
+   OpenSearch unisce nello stesso motore la ricerca per parola chiave (indispensabile per trovare una
+   sigla precisa come `CV67` o `POM`) e la ricerca per significato: chiedendo quale CV regola la
+   velocità massima si arriva al CV5 senza conoscerne il numero.
+4. **Un assistente AI che risponde con le fonti**: invece di generare risposte a caso o scrivere
+   query libere, usa funzioni dedicate, collegate tramite lo standard MCP. Oggi ne ha una,
+   `hybrid_search`, che cerca nei documenti. Il disegno ne prevede altre tre: aggregare le corse,
+   leggere la storia di una locomotiva e proporre una correzione delle CV.
+5. **Un filtro di sicurezza prima di qualsiasi modifica alle CV** (progettato): prima che una
+   proposta venga mostrata all'operatore, un modello decisionale riceve curva attuale, limiti del
+   decoder e note sui guasti, classifica la causa e valuta se la modifica è sicura. Per la locomotiva
+   7 dovrebbe fermare un'altra correzione che insegua l'andamento irregolare, perché un pezzo staccato
+   non si ripara con una CV. In ogni caso la proposta è solo una simulazione: sulla locomotiva non si
+   scrive niente. Il modello è Jev, l'unico pezzo non aperto, e va dichiarato; resta solo se in prova
+   blocca ciò che un normale modello, obbligato a rispondere in formato fisso, lascerebbe passare.
 
 Così il percorso iniziato con quel primo script da terminale arriva a compimento. Un trenino chiuso
 in un armadio di legno al piano di sopra diventa una linea IoT completa, dal singolo
 pacchetto UDP mandato sui binari fino alla diagnosi assistita sui manuali di manutenzione:
 abbastanza piccola da stare in una stanza di casa, e abbastanza vera da mostrare come si governa una
 flotta industriale.
+
+---
+
+## 14. Come funziona: il giro di una domanda
+
+*Nota di scaletta: nel talk dedicato a OpenSearch questa parte potrà essere anticipata verso l'inizio,
+perché è ciò che interessa a quel pubblico.*
+
+### 14.1 Dalla domanda alla risposta
+
+```mermaid
+sequenceDiagram
+    participant T as Tu
+    participant D as DeepSeek
+    participant M as z21-ops (MCP)
+    participant Q as Qwen Embedding
+    participant O as OpenSearch
+    T->>D: domanda in italiano
+    D->>M: hybrid_search, domanda in inglese
+    M->>Q: testo della domanda
+    Q-->>M: vettore
+    M->>O: testo e vettore
+    O-->>M: brani trovati
+    M-->>D: brani con le fonti
+    D-->>T: risposta in italiano
+```
+
+DeepSeek traduce, Qwen trasforma il testo in numeri, OpenSearch cerca. I risultati tornano a DeepSeek
+senza ripassare da Qwen.
+
+### 14.2 Come si riempie l'indice
+
+```mermaid
+flowchart LR
+    F["Wiki, manuali,<br/>definizioni, roster"] --> C[Caricatore]
+    C -->|testo| Q[Qwen Embedding]
+    Q -->|vettori| C
+    C -->|testi e vettori| O[(OpenSearch)]
+```
+
+### 14.3 Chi fa cosa
+
+| Chi | Cosa fa |
+|---|---|
+| DeepSeek, il modello di chat (open-weight) | Non cerca. Traduce la domanda in inglese, chiama lo strumento di ricerca, legge i brani trovati e scrive la risposta con le fonti |
+| Il server MCP `z21-ops`, con lo strumento `hybrid_search` | È il punto di contatto: chiede il vettore al modello di embedding e interroga OpenSearch |
+| Qwen3 Embedding 8B, il modello di embedding (open-weight) | Trasforma il testo in vettori, cioè in numeri che ne rappresentano il significato. Non traduce |
+| OpenSearch (open source) | Conserva testi e vettori ed esegue la ricerca, per parole e per significato, poi unisce le due classifiche |
+
+Qwen lavora anche prima, quando si carica l'indice: ogni brano di documento diventa un vettore, e lì è
+il caricatore a chiamarlo, fuori dall'MCP. Cambiare modello di embedding significa ricaricare l'indice;
+il modello di chat si cambia quando si vuole.
+
+Per le domande del pubblico: il modello di embedding non fa parte di OpenSearch, è un modello
+open-weight che abbiamo scelto noi, chiamato via rete e sostituibile. OpenSearch conserva i vettori e
+fa la ricerca.
+
+### 14.4 Dove gira: perché Colima
+
+Il filo conduttore è l'open source. I container sono processi Linux, quindi su un
+Mac serve una macchina virtuale Linux che faccia girare il motore Docker. La creiamo con Colima
+(licenza MIT, solo riga di comando) al posto di Docker Desktop, che è proprietario e per le aziende
+grandi è a pagamento. Il motore e il comando `docker` restano, e sono open source anche loro. Colima
+si accende e si spegne da script, senza niente che parta al login. In produzione su Linux non serve,
+e i file Compose restano gli stessi.
+
+### 14.5 La demo: domande di esempio
+
+I numeri dei CV non si ricordano: si descrive quello che si vuole fare e
+l'assistente trova il CV. Va nominata la locomotiva, perché lo stesso numero cambia da un produttore
+all'altro.
+
+| | Domanda | Cosa deve dire |
+|---|---|---|
+| 1 | Quale CV devo modificare per cambiare la velocità minima della locomotiva 1? | CV2 (Vstart), default 3 |
+| 2 | Quale CV definisce la velocità massima della locomotiva 5? | CV5 (Vhigh) |
+| 3 | Quale CV devo modificare per rendere più graduale la partenza della locomotiva 6? | CV3, default 11; CV4 fa lo stesso in frenata |
+| 4 | Che valore ha il CV29 nella locomotiva 8 e cosa significa? | 30: 28/128 passi, analogico e RailCom attivi, tabella di velocità in uso, indirizzo corto |
+| 5 | Come scelgo quali fischi e trombe suonano con F2 sul decoder Hornby? | CV205 sceglie i suoni inclusi, CV206 la sequenza o l'ordine casuale |
+| 6 | Quanto vale adesso il CV5 della locomotiva 1? | Che il valore attuale non è nell'indice; l'ultimo documentato è 137 |
+
+La sesta chiude apposta il giro: l'assistente sa che cosa fa il CV5, e dice di non sapere quanto vale
+oggi invece di inventarlo. L'elenco completo, con le cose da non chiedere, è in
+`../../z21-OpenSearch/docs/demo-questions.md`.
 
 ---
 
@@ -599,6 +681,6 @@ la scheda grafica Nvidia del PC di produzione e per l'Apple Neural Engine del Ma
 nella dashboard per comprimere migliaia di eventi conservando i picchi e la forma visiva del
 grafico.
 
-**MCP (Model Context Protocol)**: il protocollo standard che espone all'agente quattro strumenti
-controllati con interfaccia definita per interrogare OpenSearch e il database condiviso, impedendo
-accessi diretti o scritture non autorizzate sull'impianto.
+**MCP (Model Context Protocol)**: il protocollo standard con cui un agente usa funzioni esterne dotate
+di un'interfaccia definita. Qui espone la ricerca su OpenSearch, e nel disegno altri tre strumenti,
+impedendo all'agente di interrogare liberamente indice e database.

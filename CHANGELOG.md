@@ -5,6 +5,11 @@ Format: `## [YYYY-MM-DD] type | title`, where type is one of feature, fix, decis
 The period up to January 2026, in raw detail, lives in
 [docs/archive/CHANGELOG_ARCHIVE.md](docs/archive/CHANGELOG_ARCHIVE.md).
 
+## [2026-12-10] decision | The manuals of the decoders in use are on the Mac
+
+An answer about a CV has to cite a manual, and three decoders in the roster had none here. The ESU
+ones come under a personal-use licence with no public performance, one more reason they stay out of git.
+
 ## [2026-12-09] decision | Locomotive faults and repairs get a page of their own
 
 The capacitor fault of loco 7 sat in a paragraph of the consist page, and the loco 1 repair was not
