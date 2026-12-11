@@ -45,6 +45,14 @@ disconnect or a long idle closes it.
 - The lock holder is the writer. On a host that lost the advisory lock, the logger does nothing at
   all: no session, no events (`DATABASE_POSTGRES.md`, "One writer").
 
+**A running backend with no client has no session.** The tracking daemon, and with it the logger and
+its session row, starts when the first dashboard client connects (`TrackingManager.should_track()` is
+"at least one WebSocket client"), not when the backend starts. So a backend left on with nobody
+connected records nothing: no session, no events, no tracking, and nothing to clean up later. The
+idle timeout above applies only while a client is connected and quiet. When the last client
+disconnects the daemon stops and the session closes at once, and an unvalidated one is deleted; the
+next client connection starts a new daemon and a new session.
+
 **A page refresh is a session boundary**, deliberately. `App.jsx` posts
 `navigator.sendBeacon('/api/close-session')` on `beforeunload`; the endpoint stops tracking, which
 closes the session, and the reloaded page opens a new one. Fetch or XHR would be cancelled during
