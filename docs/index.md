@@ -41,7 +41,7 @@ skill.
 
 ## Dashboard and backend
 
-- [Web dashboard](WEB_DASHBOARD.md): how the dashboard is built, why the backend port stays 8000, the UI traps solved
+- [Web dashboard](WEB_DASHBOARD.md): how the dashboard is built, why the backend port stays 8000, the UI traps solved, how the optional assistant widget is configured and why its panel owns the keyboard
 - [Locomotive pictures](LOCO_IMAGES.md): where loco pictures come from, how to regenerate them, how the picker works
 - [Backend conventions](BACKEND.md): logging, ASCII output, import cycles, the missing-global bug
 

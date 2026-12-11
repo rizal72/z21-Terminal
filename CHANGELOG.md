@@ -5,6 +5,16 @@ Format: `## [YYYY-MM-DD] type | title`, where type is one of feature, fix, decis
 The period up to January 2026, in raw detail, lives in
 [docs/archive/CHANGELOG_ARCHIVE.md](docs/archive/CHANGELOG_ARCHIVE.md).
 
+## [2026-12-11] feature | An assistant inside the dashboard, off unless configured
+
+A chat panel answers questions about CVs, decoders, manuals and locomotive notes from the search
+project, with sources, read only. It exists only when `VITE_CHAT_URL` is set in an ignored file, so the
+public repository and a clone without the assistant look as before, and the dashboard never holds a
+model key. While the panel is open no dashboard shortcut fires, because a sentence typed into it
+would otherwise toggle test mode or drive trains, and Escape closes the panel instead of cutting the
+track power. Making Escape the emergency stop from the chat was tried and rejected: people press it to
+close a window.
+
 ## [2026-12-10] decision | The manuals of the decoders in use are on the Mac
 
 An answer about a CV has to cite a manual, and three decoders in the roster had none here. The ESU

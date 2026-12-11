@@ -9,6 +9,7 @@ import Z21HealthPopover from './components/Z21HealthPopover';
 import WebSocketStatsPopover from './components/WebSocketStatsPopover';
 import AnalyticsPanel from './components/AnalyticsPanel';
 import Notification from './components/Notification';
+import ChatWidget from './components/ChatWidget';
 import { useWebSocket } from './hooks/useWebSocket';
 import { useNotification } from './hooks/useNotification.jsx';
 
@@ -1414,6 +1415,9 @@ function App() {
         isConnected={isConnected}
         isHover={window.innerWidth >= 768}
       />
+
+      {/* Assistant (renders nothing without VITE_CHAT_URL) */}
+      <ChatWidget />
 
       {/* Notification overlay (generic system) */}
       <Notification notifications={notifications} />

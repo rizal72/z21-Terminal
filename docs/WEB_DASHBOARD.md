@@ -108,6 +108,55 @@ below 768 px. Component: `web/src/components/GateEditor.jsx`.
 - Debug toggle (D key) synced with the backend: the backend is the source of truth, so it
   does not get out of sync
 
+## Assistant
+
+A floating button at the bottom right opens a chat panel that answers questions about the layout
+(a CV, a decoder reset, a manual, the notes on a locomotive) with its sources. It only reads. The
+chat service, the agent and the model key live in the sibling project `z21-OpenSearch`, on the
+Mac; the dashboard knows two endpoints of it, `/health` and `/chat`, and nothing else. Components:
+`web/src/components/ChatWidget.jsx`, `web/src/utils/chatClient.js`, `web/src/utils/chatKeyGuard.js`.
+
+- **Optional, and off by default.** The widget exists only when `VITE_CHAT_URL` is set in
+  `web/.env.local` (the service's base URL on the tailnet). The file is ignored by git because the
+  repository is public. Without the variable nothing is drawn and the dashboard is unchanged. It is
+  read at build time, so a host that serves a built page needs it in its own `web/.env.local`
+  before `npm run build`.
+- **No key in the dashboard, ever.** A `VITE_` variable is compiled into the page and readable by
+  anyone who opens it, so the widget sends no credential: the service holds the model key.
+- **Off is visible.** The button turns grey when `/health` does not answer `ready` within 3 s (checked
+  on load, every 30 s while the tab is visible, after a failed question) and says how to start the
+  service. With the Mac asleep or the search block stopped, nothing else changes.
+- **One question at a time.** The answer arrives whole, in about 8 s, and the widget gives up
+  after 70 s. A failed question goes back into the input for a retry, unless something else was
+  typed there meanwhile. Collapsing the panel keeps the conversation; a reload loses it.
+
+### Keyboard while the panel is open
+
+The dashboard binds letters, digits, Tab and the arrows to trains and test mode, so a sentence typed
+into the chat would otherwise act on them. While the panel is open, wherever the focus is, **no
+dashboard shortcut fires and Escape closes the panel**: it is the key people press to close a
+window, so it must not cut the track power at the same time. The stop button in the header is the way
+to stop. Collapsed, the keyboard behaves as before, Escape as emergency stop included.
+
+- **One listener, before the dashboard's.** A capture-phase `keydown` listener on `window` asks the
+  guard (`chatKeyGuard.js`) and stops the event before `App.jsx`, `ConsistController.jsx` and
+  `AnalyticsPanel.jsx` see it. Keys typed inside the widget are stopped at its own root instead, so
+  the input still receives them, and only while the panel is open: after Escape closes it the focus
+  stays on the round button, and the next Escape must still reach the emergency stop. Nothing in `App.jsx` knows about the widget: an earlier version
+  made Escape the emergency stop from the chat input too, and the contract changed.
+- **A held Escape never reaches the stop.** The press that closes the panel starts key repeats that
+  arrive after the panel is gone; the guard swallows them (`event.repeat`) until a fresh press
+  arrives. It does not wait for the key release, because a lost release would leave the emergency
+  stop disabled.
+- **The panel does not use `useEscapeToClose`.** The guard closes it, and it is also closed with
+  its button, which gives the focus back to the assistant button.
+- **Synthetic keys pass.** The Test button dispatches a synthetic `T`; only real key presses
+  (`isTrusted`) are stopped.
+- **Checked offline** by `node test/check_chat_widget.mjs` (guard and client logic, no browser). The
+  real propagation in a browser has to be tried by hand: with the panel open, type a sentence with
+  digits, press Tab and the arrows (nothing moves), then Escape, tapped and held (the panel closes
+  and the track stays powered); closed, Escape cuts the power as before.
+
 ## Design "Control Room Noir"
 
 Palette in `tailwind.config.js`: `control-black` `#0a0a0a` background, `control-dark`

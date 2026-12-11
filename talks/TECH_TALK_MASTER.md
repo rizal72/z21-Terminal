@@ -528,7 +528,10 @@ ricerca sui documenti; il resto è progettato ed è il passo successivo.
 4. **Un assistente AI che risponde con le fonti**: invece di generare risposte a caso o scrivere
    query libere, usa funzioni dedicate, collegate tramite lo standard MCP. Oggi ne ha una,
    `hybrid_search`, che cerca nei documenti. Il disegno ne prevede altre tre: aggregare le corse,
-   leggere la storia di una locomotiva e proporre una correzione delle CV.
+   leggere la storia di una locomotiva e proporre una correzione delle CV. A guidarlo nella chat è
+   l'agente di OpenSearch (ML Commons, dentro la distribuzione): tiene la conversazione e decide
+   quando cercare. La chat si apre da un pulsante della dashboard e risponde nella lingua di chi
+   chiede.
 5. **Un filtro di sicurezza prima di qualsiasi modifica alle CV** (progettato): prima che una
    proposta venga mostrata all'operatore, un modello decisionale riceve curva attuale, limiti del
    decoder e note sui guasti, classifica la causa e valuta se la modifica è sicura. Per la locomotiva
@@ -555,24 +558,62 @@ perché è ciò che interessa a quel pubblico.*
 ```mermaid
 sequenceDiagram
     participant T as Tu
+    participant A as Agente OpenSearch
     participant D as DeepSeek
     participant M as z21-ops (MCP)
     participant Q as Qwen Embedding
     participant O as OpenSearch
-    T->>D: domanda in italiano
-    D->>M: hybrid_search, domanda in inglese
+    T->>A: domanda, in italiano o in inglese
+    A->>D: istruzioni e domanda
+    D-->>A: cerca con questa domanda in inglese
+    A->>M: hybrid_search
     M->>Q: testo della domanda
     Q-->>M: vettore
     M->>O: testo e vettore
     O-->>M: brani trovati
-    M-->>D: brani con le fonti
-    D-->>T: risposta in italiano
+    M-->>A: brani con le fonti
+    A->>D: brani trovati
+    D-->>A: risposta
+    A-->>T: risposta e fonti, nella lingua della domanda
 ```
 
-DeepSeek traduce, Qwen trasforma il testo in numeri, OpenSearch cerca. I risultati tornano a DeepSeek
-senza ripassare da Qwen.
+L'agente di OpenSearch fa il giro, DeepSeek traduce e scrive, Qwen trasforma il testo in numeri,
+OpenSearch cerca. I risultati tornano a DeepSeek senza ripassare da Qwen.
 
-### 14.2 Come si riempie l'indice
+### 14.2 L'agente di OpenSearch e le due porte dell'MCP
+
+L'agente non lo abbiamo programmato: è una funzione di ML Commons, il plugin incluso in OpenSearch. Lo
+abbiamo registrato dandogli quattro cose: il modello di chat (un connettore verso DeepSeek), le
+istruzioni, la memoria delle conversazioni, salvata in indici di OpenSearch, e un solo strumento, la
+ricerca.
+
+La ricerca non è stata convertita: ha una porta in più. In modalità `stdio` il programma lancia lo
+strumento sul proprio computer, ed è così che la usa OpenCode dal terminale. L'agente sta in un
+contenitore e non può lanciare niente sul Mac, quindi il servizio di chat espone la stessa ricerca in
+`Streamable HTTP`, in ascolto solo sul Mac.
+
+```mermaid
+flowchart LR
+    D[Dashboard] --> S[Servizio di chat]
+    subgraph O[OpenSearch]
+        A[Agente]
+        I[(Indice)]
+    end
+    S --> A
+    A <--> L[DeepSeek]
+    A -->|MCP via HTTP| R["Ricerca, sul Mac"]
+    R <-->|testo e vettore| Q[Qwen Embedding]
+    R -->|cerca| I
+```
+
+OpenSearch esce per chiamare noi, e noi rientriamo in OpenSearch a cercare. Il motivo è che la nostra
+ricerca ha regole che una ricerca generica non ha: la famiglia del decoder, le note della locomotiva,
+un valore vecchio mai spacciato per attuale.
+
+Il disegno non è finito: il prossimo strumento leggerà dal database i valori registrati dalla
+dashboard.
+
+### 14.3 Come si riempie l'indice
 
 ```mermaid
 flowchart LR
@@ -582,11 +623,12 @@ flowchart LR
     C -->|testi e vettori| O[(OpenSearch)]
 ```
 
-### 14.3 Chi fa cosa
+### 14.4 Chi fa cosa
 
 | Chi | Cosa fa |
 |---|---|
-| DeepSeek, il modello di chat (open-weight) | Non cerca. Traduce la domanda in inglese, chiama lo strumento di ricerca, legge i brani trovati e scrive la risposta con le fonti |
+| L'agente di OpenSearch (open source) | Riceve la domanda, passa al modello le istruzioni e la conversazione, esegue lo strumento che il modello chiede. Ne ha uno solo |
+| DeepSeek, il modello di chat (open-weight) | Non cerca. Traduce la domanda in inglese, chiede lo strumento di ricerca, legge i brani trovati e scrive la risposta |
 | Il server MCP `z21-ops`, con lo strumento `hybrid_search` | È il punto di contatto: chiede il vettore al modello di embedding e interroga OpenSearch |
 | Qwen3 Embedding 8B, il modello di embedding (open-weight) | Trasforma il testo in vettori, cioè in numeri che ne rappresentano il significato. Non traduce |
 | OpenSearch (open source) | Conserva testi e vettori ed esegue la ricerca, per parole e per significato, poi unisce le due classifiche |
@@ -599,7 +641,7 @@ Per le domande del pubblico: il modello di embedding non fa parte di OpenSearch,
 open-weight che abbiamo scelto noi, chiamato via rete e sostituibile. OpenSearch conserva i vettori e
 fa la ricerca.
 
-### 14.4 Dove gira: perché Colima
+### 14.5 Dove gira: perché Colima
 
 Il filo conduttore è l'open source. I container sono processi Linux, quindi su un
 Mac serve una macchina virtuale Linux che faccia girare il motore Docker. La creiamo con Colima
@@ -608,7 +650,7 @@ grandi è a pagamento. Il motore e il comando `docker` restano, e sono open sour
 si accende e si spegne da script, senza niente che parta al login. In produzione su Linux non serve,
 e i file Compose restano gli stessi.
 
-### 14.5 La demo: domande di esempio
+### 14.6 La demo: domande di esempio
 
 I numeri dei CV non si ricordano: si descrive quello che si vuole fare e
 l'assistente trova il CV. Va nominata la locomotiva, perché lo stesso numero cambia da un produttore
