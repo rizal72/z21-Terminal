@@ -5,6 +5,11 @@ Format: `## [YYYY-MM-DD] type | title`, where type is one of feature, fix, decis
 The period up to January 2026, in raw detail, lives in
 [docs/archive/CHANGELOG_ARCHIVE.md](docs/archive/CHANGELOG_ARCHIVE.md).
 
+## [2026-12-11] fix | The sound list of loco 7 is the E656 one
+
+The list on the Mac was of class E645 and E646. Hornby publishes one for E656: whistles and horns carry
+the same names and numbers, the other functions do not all match.
+
 ## [2026-12-11] feature | An assistant inside the dashboard, off unless configured
 
 A chat panel answers questions about CVs, decoders, manuals and locomotive notes from the search

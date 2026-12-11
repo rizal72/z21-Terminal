@@ -26,6 +26,10 @@ Hornby TXS Class 91 Electric, sound, address 7.
   type is not set in the configuration, the speed-table code treats it as NMRA by default.
 - **To remember.** A single reading varies with lights, sound and lubrication; the trend across
   sessions does not.
+- **Sounds.** The Hornby profile of the class E656, function list SD500 (`MANUALS.md`). CV205 picks the
+  whistles of F2 and CV207 the horns of F3, adding 1, 2, 4, 8... in the order of the list; CV206 and
+  CV208 choose in sequence (0) or random (1). Read in the Hornby app on 2026-12-11: CV205=18, CV206=0,
+  CV207=1, CV208=0. The JMRI roster holds an older reading.
 
 ## Loco 1, Gr.675 017
 

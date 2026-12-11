@@ -526,9 +526,10 @@ ricerca sui documenti; il resto è progettato ed è il passo successivo.
    sigla precisa come `CV67` o `POM`) e la ricerca per significato: chiedendo quale CV regola la
    velocità massima si arriva al CV5 senza conoscerne il numero.
 4. **Un assistente AI che risponde con le fonti**: invece di generare risposte a caso o scrivere
-   query libere, usa funzioni dedicate, collegate tramite lo standard MCP. Oggi ne ha una,
-   `hybrid_search`, che cerca nei documenti. Il disegno ne prevede altre tre: aggregare le corse,
-   leggere la storia di una locomotiva e proporre una correzione delle CV. A guidarlo nella chat è
+   query libere, usa funzioni dedicate, collegate tramite lo standard MCP. Oggi ne ha due:
+   `hybrid_search`, che cerca nei documenti, e `device_history`, che legge dal database i valori delle
+   CV registrati dalla dashboard. Il disegno ne prevede altre due, aggregare le corse e proporre una
+   correzione delle CV, più la storia delle corse di una locomotiva. A guidarlo nella chat è
    l'agente di OpenSearch (ML Commons, dentro la distribuzione): tiene la conversazione e decide
    quando cercare. La chat si apre da un pulsante della dashboard e risponde nella lingua di chi
    chiede.
@@ -584,8 +585,8 @@ OpenSearch cerca. I risultati tornano a DeepSeek senza ripassare da Qwen.
 
 L'agente non lo abbiamo programmato: è una funzione di ML Commons, il plugin incluso in OpenSearch. Lo
 abbiamo registrato dandogli quattro cose: il modello di chat (un connettore verso DeepSeek), le
-istruzioni, la memoria delle conversazioni, salvata in indici di OpenSearch, e un solo strumento, la
-ricerca.
+istruzioni, la memoria delle conversazioni, salvata in indici di OpenSearch, e due strumenti: la
+ricerca nei documenti e la lettura dei valori registrati nel database.
 
 La ricerca non è stata convertita: ha una porta in più. In modalità `stdio` il programma lancia lo
 strumento sul proprio computer, ed è così che la usa OpenCode dal terminale. L'agente sta in un
@@ -604,14 +605,16 @@ flowchart LR
     A -->|MCP via HTTP| R["Ricerca, sul Mac"]
     R <-->|testo e vettore| Q[Qwen Embedding]
     R -->|cerca| I
+    A -->|MCP via HTTP| V["Valori registrati, sul Mac"]
+    V -->|sola lettura| P[(Postgres sul Raspberry Pi)]
 ```
 
 OpenSearch esce per chiamare noi, e noi rientriamo in OpenSearch a cercare. Il motivo è che la nostra
 ricerca ha regole che una ricerca generica non ha: la famiglia del decoder, le note della locomotiva,
 un valore vecchio mai spacciato per attuale.
 
-Il disegno non è finito: il prossimo strumento leggerà dal database i valori registrati dalla
-dashboard.
+Il secondo strumento passa dalla stessa porta e legge il database in sola lettura: l'assistente dice
+l'ultimo valore registrato e avverte che fuori dalla dashboard può essere cambiato.
 
 ### 14.3 Come si riempie l'indice
 
@@ -629,7 +632,7 @@ flowchart LR
 |---|---|
 | L'agente di OpenSearch (open source) | Riceve la domanda, passa al modello le istruzioni e la conversazione, esegue lo strumento che il modello chiede. Ne ha uno solo |
 | DeepSeek, il modello di chat (open-weight) | Non cerca. Traduce la domanda in inglese, chiede lo strumento di ricerca, legge i brani trovati e scrive la risposta |
-| Il server MCP `z21-ops`, con lo strumento `hybrid_search` | È il punto di contatto: chiede il vettore al modello di embedding e interroga OpenSearch |
+| Il server MCP `z21-ops`, con gli strumenti `hybrid_search` e `device_history` | È il punto di contatto: chiede il vettore al modello di embedding, interroga OpenSearch e legge i valori registrati nel database |
 | Qwen3 Embedding 8B, il modello di embedding (open-weight) | Trasforma il testo in vettori, cioè in numeri che ne rappresentano il significato. Non traduce |
 | OpenSearch (open source) | Conserva testi e vettori ed esegue la ricerca, per parole e per significato, poi unisce le due classifiche |
 
@@ -663,10 +666,10 @@ all'altro.
 | 3 | Quale CV devo modificare per rendere più graduale la partenza della locomotiva 6? | CV3, default 11; CV4 fa lo stesso in frenata |
 | 4 | Che valore ha il CV29 nella locomotiva 8 e cosa significa? | 30: 28/128 passi, analogico e RailCom attivi, tabella di velocità in uso, indirizzo corto |
 | 5 | Come scelgo quali fischi e trombe suonano con F2 sul decoder Hornby? | CV205 sceglie i suoni inclusi, CV206 la sequenza o l'ordine casuale |
-| 6 | Quanto vale adesso il CV5 della locomotiva 1? | Che il valore attuale non è nell'indice; l'ultimo documentato è 137 |
+| 6 | Quanto vale adesso il CV5 della locomotiva 1? | 137, registrato dalla dashboard; fuori dalla dashboard può essere cambiato |
 
-La sesta chiude apposta il giro: l'assistente sa che cosa fa il CV5, e dice di non sapere quanto vale
-oggi invece di inventarlo. L'elenco completo, con le cose da non chiedere, è in
+La sesta chiude apposta il giro: il valore non sta in nessun documento, l'assistente lo legge dal
+database e avverte che può essere stato cambiato, invece di spacciarlo per certo. L'elenco completo, con le cose da non chiedere, è in
 `../../z21-OpenSearch/docs/demo-questions.md`.
 
 ---
